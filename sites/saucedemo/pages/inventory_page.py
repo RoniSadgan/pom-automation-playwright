@@ -55,6 +55,19 @@ class InventoryPage(BasePage):
     def item_images(self) -> Locator:
         return self.loc("item_images")
 
+    def wait_until_loaded(self) -> Self:
+        """The URL changes before the product list renders: wait for the cards too.
+
+        Without this, list reads like product_names() can run against an empty page and return [].
+        """
+        super().wait_until_loaded()
+        self.inventory_items.first.wait_for()
+        return self
+
+    def open(self) -> Self:
+        super().open()
+        return self.wait_until_loaded()
+
     def item(self, product_name: str) -> Locator:
         return self.inventory_items.filter(has=self.page.get_by_text(product_name, exact=True))
 
