@@ -10,15 +10,15 @@ pytestmark = pytest.mark.live
 
 
 def test_valid_login_reaches_secure_area(login_page: LoginPage, site_config: SiteConfig) -> None:
-    creds = site_config.credentials
-    secure = login_page.login(creds["username"], creds["password"])
+    user = site_config.user()
+    secure = login_page.login(user.username, user.password)
     expect(secure.heading).to_be_visible()
     expect(secure.flash_message).to_contain_text("You logged into a secure area!")
 
 
 def test_logout_returns_to_login(login_page: LoginPage, site_config: SiteConfig) -> None:
-    creds = site_config.credentials
-    login_again = login_page.login(creds["username"], creds["password"]).logout()
+    user = site_config.user()
+    login_again = login_page.login(user.username, user.password).logout()
     expect(login_again.flash_message).to_contain_text("You logged out of the secure area!")
 
 

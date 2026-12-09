@@ -10,14 +10,14 @@ pytestmark = pytest.mark.live
 
 
 def test_standard_user_can_log_in(login_page: LoginPage, site_config: SiteConfig) -> None:
-    creds = site_config.credentials
-    inventory = login_page.login(creds["username"], creds["password"])
+    user = site_config.user()
+    inventory = login_page.login(user.username, user.password)
     expect(inventory.title).to_have_text("Products")
 
 
 def test_locked_out_user_sees_error(login_page: LoginPage, site_config: SiteConfig) -> None:
-    creds = site_config.credentials
-    login_page.attempt_login(creds["locked_out_username"], creds["password"])
+    user = site_config.user("locked_out")
+    login_page.attempt_login(user.username, user.password)
     expect(login_page.error_message).to_contain_text("this user has been locked out")
 
 

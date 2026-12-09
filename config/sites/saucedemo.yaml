@@ -1,13 +1,19 @@
 # Swag Labs demo shop: https://www.saucedemo.com
 base_url: https://www.saucedemo.com
 
-# Page name -> path. Page names are used by page objects (PAGE_NAME) and locator files.
+# Page name -> path. `auth: true` marks pages that need a logged-in session (scanner and fixtures log in first).
 pages:
   login: /
-  inventory: /inventory.html
+  inventory: {path: /inventory.html, auth: true}
 
-# Real values come from env vars; defaults are the public demo credentials.
-credentials:
-  username: {env: SAUCEDEMO_USERNAME, default: standard_user}
-  password: {env: SAUCEDEMO_PASSWORD, default: secret_sauce}
-  locked_out_username: {env: SAUCEDEMO_LOCKED_USERNAME, default: locked_out_user}
+# Test users. Any value can be {env: VAR, default: value}; the env var wins when set.
+default_user: standard
+password: {env: SAUCEDEMO_PASSWORD, default: secret_sauce}  # shared by all users below
+users:
+  standard: {username: standard_user}
+  locked_out: {username: locked_out_user}  # login is rejected
+  # The users below log in but have deliberate bugs, for bug-detection practice.
+  problem: {username: problem_user}
+  performance_glitch: {username: performance_glitch_user}
+  error: {username: error_user}
+  visual: {username: visual_user}
