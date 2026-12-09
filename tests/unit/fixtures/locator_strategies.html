@@ -1,0 +1,37 @@
+<!doctype html>
+<html>
+<head><title>Locator strategy fixture</title></head>
+<body>
+  <!-- 1. test id wins over everything else -->
+  <button data-testid="save-btn" id="save">Save</button>
+
+  <!-- 2. role + accessible name (no test id) -->
+  <button>Cancel</button>
+
+  <!-- 3. label -->
+  <label for="email-1234567">Email address</label>
+  <input id="email-1234567" type="email">
+
+  <!-- 4. placeholder only. role+name also comes from the placeholder, so role wins -->
+  <input type="text" placeholder="Search products">
+
+  <!-- 5. icon-font glyph in the name: role match must not be exact -->
+  <button>&#xf090; Sign in</button>
+
+  <!-- 6. duplicates: nothing unique -> flagged -->
+  <ul>
+    <li><input type="checkbox"></li>
+    <li><input type="checkbox"></li>
+  </ul>
+
+  <!-- 7. generic container with a test id: must not take its child's role -->
+  <div data-test="intro-panel"><h2>Welcome</h2></div>
+
+  <!-- 8. hidden elements are ignored -->
+  <button style="display:none">Hidden</button>
+
+  <!-- 9. two links with the same text, one has a stable id -->
+  <a href="/a">Details</a>
+  <a href="/b" id="details-b">Details</a>
+</body>
+</html>

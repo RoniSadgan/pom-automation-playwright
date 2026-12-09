@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pom-automation-playwright"
+version = "0.1.0"
+description = "Page Object Model framework for Playwright + pytest, with a locator scanner and a POM scaffolding generator."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "playwright>=1.45",
+    "pytest>=8",
+    "pytest-playwright>=0.5",
+    "pyyaml>=6",
+    "jinja2>=3.1",
+]
+
+[project.scripts]
+pom-scan = "scanner.cli:main"
+pom-generate = "generator.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["framework*", "scanner*", "generator*"]
+
+[tool.setuptools.package-data]
+generator = ["templates/*.j2"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "sites"]
+pythonpath = ["."]
+# Screenshots and traces of failed tests go to test-results/ (open a trace with `playwright show-trace`).
+addopts = "--browser chromium --screenshot only-on-failure --tracing retain-on-failure"
+filterwarnings = [
+    # Comes from pytest-playwright's own base_url fixture, not from this project.
+    "ignore:Session-scoped fixtures defined as instance methods:pytest.PytestRemovedIn10Warning",
+]
+markers = [
+    "smoke: generated smoke tests (page loads, key elements visible)",
+    "live: tests that hit a real website over the network",
+]

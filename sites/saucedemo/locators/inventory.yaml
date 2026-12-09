@@ -1,0 +1,20 @@
+# Written by hand: this page needs a login, and the MVP scanner only scans public pages.
+page: inventory
+# Opening this page directly redirects to login, so a generated smoke test would always fail.
+smoke_test: false
+locators:
+  title:
+    strategy: test_id
+    value: title
+    attribute: data-test
+    unique: true
+  inventory_items:
+    strategy: test_id
+    value: inventory-item
+    attribute: data-test
+    unique: false  # intentionally a list; filter by product name in the page object
+  cart_badge:
+    strategy: test_id
+    value: shopping-cart-badge
+    attribute: data-test
+    unique: true

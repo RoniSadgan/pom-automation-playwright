@@ -1,0 +1,21 @@
+"""Generated smoke test for the {{ site }} "{{ page }}" page: it loads and its key elements are visible.
+
+Write behaviour tests (what should happen when a user does something) by hand in a separate file.
+"""
+
+import pytest
+from playwright.sync_api import Page, expect
+
+from framework.config import SiteConfig
+from sites.{{ site }}.pages.{{ module }} import {{ class_name }}
+
+pytestmark = [pytest.mark.smoke, pytest.mark.live]
+
+
+def test_{{ page }}_page_loads(page: Page, site_config: SiteConfig) -> None:
+    {{ var }} = {{ class_name }}(page, site_config).open()
+{% for name in key_locators %}
+    expect({{ var }}.{{ name }}).to_be_visible()
+{% else %}
+    expect(page).to_have_url({{ var }}.url)
+{% endfor %}

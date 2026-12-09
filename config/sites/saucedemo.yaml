@@ -1,0 +1,13 @@
+# Swag Labs demo shop: https://www.saucedemo.com
+base_url: https://www.saucedemo.com
+
+# Page name -> path. Page names are used by page objects (PAGE_NAME) and locator files.
+pages:
+  login: /
+  inventory: /inventory.html
+
+# Real values come from env vars; defaults are the public demo credentials.
+credentials:
+  username: {env: SAUCEDEMO_USERNAME, default: standard_user}
+  password: {env: SAUCEDEMO_PASSWORD, default: secret_sauce}
+  locked_out_username: {env: SAUCEDEMO_LOCKED_USERNAME, default: locked_out_user}
