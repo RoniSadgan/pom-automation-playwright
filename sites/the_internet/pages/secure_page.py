@@ -32,13 +32,13 @@ class SecurePage(BasePage):
         return self.loc("flash_message")
 
     @property
-    def logout_button(self) -> Locator:
-        return self.loc("logout_button")
+    def logout_link(self) -> Locator:
+        return self.loc("logout_link")
 
     # --- Actions -------------------------------------------------------------------------------
 
     def logout(self) -> LoginPage:
         from sites.the_internet.pages.login_page import LoginPage
 
-        self.logout_button.click()
+        self.logout_link.click()
         return LoginPage(self.page, self.site).wait_until_loaded()

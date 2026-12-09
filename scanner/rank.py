@@ -95,7 +95,7 @@ def choose_locator(page: Page, el: ElementInfo) -> tuple[LocatorSpec, bool, list
     return candidates[0], False, []
 
 
-def to_snake(text: str, max_words: int = 5) -> str:
+def to_snake(text: str, max_words: int = 8) -> str:
     words = re.findall(r"[a-z0-9]+", re.sub(r"([a-z])([A-Z])", r"\1 \2", text).lower())
     name = "_".join(words[:max_words])
     return f"el_{name}" if name and name[0].isdigit() else name
@@ -129,15 +129,25 @@ def element_name(el: ElementInfo) -> str:
 def suggest_locators(page: Page, elements: list[ElementInfo]) -> list[LocatorSuggestion]:
     suggestions: list[LocatorSuggestion] = []
     used_names: set[str] = set()
+    lists: dict[str, LocatorSuggestion] = {}  # repeated elements (e.g. product cards) -> one list entry
     for el in elements:
         choice = choose_locator(page, el)
         if choice is None:
             continue
         spec, unique, fallbacks = choice
+        if not unique:
+            key = repr(spec)
+            if key in lists:
+                continue  # same locator as an element we already listed: it's one more match of that list
+            matches = spec.resolve(page).count()
         name = base = element_name(el)
         counter = 2
         while name in used_names:
             name, counter = f"{base}_{counter}", counter + 1
         used_names.add(name)
-        suggestions.append(LocatorSuggestion(name=name, spec=spec, unique=unique, fallbacks=fallbacks))
+        suggestion = LocatorSuggestion(name=name, spec=spec, unique=unique, fallbacks=fallbacks)
+        if not unique:
+            suggestion.matches = matches
+            lists[repr(spec)] = suggestion
+        suggestions.append(suggestion)
     return suggestions

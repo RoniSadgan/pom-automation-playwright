@@ -47,10 +47,12 @@ def test_icon_glyph_names_use_loose_matching(suggestions):
     assert sign_in.unique
 
 
-def test_duplicates_are_flagged_not_unique(suggestions):
+def test_repeated_elements_become_one_flagged_list_entry(suggestions):
     checkboxes = [s for s in suggestions.values() if s.spec == LocatorSpec("role", "checkbox")]
-    assert len(checkboxes) == 2
-    assert not any(s.unique for s in checkboxes)
+    assert len(checkboxes) == 1
+    assert not checkboxes[0].unique
+    assert checkboxes[0].matches == 2
+    assert checkboxes[0].to_dict()["matches"] == 2
 
 
 def test_container_does_not_inherit_child_role(suggestions):

@@ -19,9 +19,10 @@ dependencies = [
 [project.scripts]
 pom-scan = "scanner.cli:main"
 pom-generate = "generator.cli:main"
+pom-auth = "framework.auth:main"
 
 [tool.setuptools.packages.find]
-include = ["framework*", "scanner*", "generator*"]
+include = ["framework*", "scanner*", "generator*", "sites*"]
 
 [tool.setuptools.package-data]
 generator = ["templates/*.j2"]
