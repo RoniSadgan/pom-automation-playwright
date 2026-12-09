@@ -1,5 +1,7 @@
 # POM Automation with Playwright + pytest
 
+[![Tests](https://github.com/RoniSadgan/pom-automation-playwright/actions/workflows/tests.yml/badge.svg)](https://github.com/RoniSadgan/pom-automation-playwright/actions/workflows/tests.yml)
+
 A Page Object Model test framework for Python that **discovers locators automatically** and **scaffolds
 page objects and tests** for any website, instead of hand-coding everything for one site.
 
@@ -165,4 +167,3 @@ Users are named in the site config (`site_config.user("locked_out")`). Any value
   replaces these with list locators. Next: detect repeated subtrees and suggest a component object.
 - `pom-scan --verify`: re-check committed YAML against the live site and report broken locators.
 - Shadow DOM and iframes aren't scanned.
-- GitHub Actions CI.
