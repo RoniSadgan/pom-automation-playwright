@@ -11,14 +11,23 @@ import yaml
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 CONFIG_DIR = PROJECT_ROOT / "config" / "sites"
 SITES_DIR = PROJECT_ROOT / "sites"
+AUTH_DIR = PROJECT_ROOT / ".auth"  # saved login state (session cookies): gitignored
+
+
+@dataclass(frozen=True)
+class Credentials:
+    username: str
+    password: str
 
 
 @dataclass(frozen=True)
 class SiteConfig:
     name: str
     base_url: str
-    pages: dict[str, str]
-    credentials: dict[str, str] = field(default_factory=dict)
+    pages: dict[str, str]  # page name -> path
+    protected_pages: frozenset[str] = frozenset()  # pages that need a logged-in session
+    users: dict[str, Credentials] = field(default_factory=dict)
+    default_user: str | None = None
 
     def url_for(self, page_name: str) -> str:
         """Absolute URL of a named page, e.g. url_for("login")."""
@@ -31,20 +40,51 @@ class SiteConfig:
             ) from None
         return self.base_url.rstrip("/") + "/" + path.lstrip("/")
 
+    def requires_auth(self, page_name: str) -> bool:
+        return page_name in self.protected_pages
+
+    def user(self, name: str | None = None) -> Credentials:
+        """Credentials for a named user. With no name, the site's default user."""
+        key = name or self.default_user
+        if key is None or key not in self.users:
+            raise KeyError(f"No user '{key}' for site '{self.name}'. Known users: {sorted(self.users)}")
+        return self.users[key]
+
     @property
     def site_dir(self) -> Path:
         return SITES_DIR / self.name
 
 
-def _resolve_credentials(raw: dict) -> dict[str, str]:
-    """Each credential is {env: VAR_NAME, default: value}; the env var wins when set."""
-    resolved = {}
-    for key, spec in (raw or {}).items():
+def _resolve(value) -> str:
+    """A config value is either a literal or {env: VAR_NAME, default: value}; the env var wins when set."""
+    if isinstance(value, dict):
+        return os.environ.get(value.get("env", ""), str(value.get("default", "")))
+    return "" if value is None else str(value)
+
+
+def _parse_pages(raw: dict) -> tuple[dict[str, str], frozenset[str]]:
+    """Pages are `name: /path` or `name: {path: /path, auth: true}`."""
+    paths, protected = {}, set()
+    for name, spec in (raw or {}).items():
         if isinstance(spec, dict):
-            resolved[key] = os.environ.get(spec.get("env", ""), spec.get("default", ""))
+            paths[name] = spec["path"]
+            if spec.get("auth"):
+                protected.add(name)
         else:
-            resolved[key] = str(spec)
-    return resolved
+            paths[name] = spec
+    return paths, frozenset(protected)
+
+
+def _parse_users(data: dict) -> dict[str, Credentials]:
+    """Users share the site-level `password` unless they set their own."""
+    shared_password = data.get("password")
+    users = {}
+    for name, spec in (data.get("users") or {}).items():
+        users[name] = Credentials(
+            username=_resolve(spec.get("username")),
+            password=_resolve(spec.get("password", shared_password)),
+        )
+    return users
 
 
 def load_site(name: str, config_dir: Path = CONFIG_DIR) -> SiteConfig:
@@ -53,10 +93,13 @@ def load_site(name: str, config_dir: Path = CONFIG_DIR) -> SiteConfig:
         available = sorted(p.stem for p in config_dir.glob("*.yaml"))
         raise FileNotFoundError(f"No config for site '{name}' at {path}. Available: {available}")
     data = yaml.safe_load(path.read_text()) or {}
-    env_prefix = name.upper()
+    pages, protected = _parse_pages(data.get("pages", {}))
+    users = _parse_users(data)
     return SiteConfig(
         name=name,
-        base_url=os.environ.get(f"{env_prefix}_BASE_URL", data["base_url"]),
-        pages=data.get("pages", {}),
-        credentials=_resolve_credentials(data.get("credentials", {})),
+        base_url=os.environ.get(f"{name.upper()}_BASE_URL", data["base_url"]),
+        pages=pages,
+        protected_pages=protected,
+        users=users,
+        default_user=data.get("default_user") or next(iter(users), None),
     )

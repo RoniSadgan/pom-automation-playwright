@@ -3,9 +3,11 @@ base_url: https://the-internet.herokuapp.com
 
 pages:
   login: /login
-  secure: /secure
+  secure: {path: /secure, auth: true}
   checkboxes: /checkboxes
 
-credentials:
-  username: {env: THE_INTERNET_USERNAME, default: tomsmith}
-  password: {env: THE_INTERNET_PASSWORD, default: SuperSecretPassword!}
+default_user: standard
+users:
+  standard:
+    username: {env: THE_INTERNET_USERNAME, default: tomsmith}
+    password: {env: THE_INTERNET_PASSWORD, default: SuperSecretPassword!}

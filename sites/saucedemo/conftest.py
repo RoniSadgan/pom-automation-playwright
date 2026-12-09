@@ -16,5 +16,5 @@ def login_page(page: Page, site_config: SiteConfig) -> LoginPage:
 @pytest.fixture
 def inventory_page(login_page: LoginPage, site_config: SiteConfig) -> InventoryPage:
     """Start a test already logged in as the standard user."""
-    creds = site_config.credentials
-    return login_page.login(creds["username"], creds["password"])
+    user = site_config.user()
+    return login_page.login(user.username, user.password)
