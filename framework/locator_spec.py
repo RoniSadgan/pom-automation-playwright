@@ -78,6 +78,8 @@ class LocatorEntry:
     spec: LocatorSpec
     unique: bool = True
     fallbacks: list[LocatorSpec] = field(default_factory=list)
+    dynamic: bool = False  # only present after a user action (e.g. an error message); verify allows it missing
+    matches: int | None = None  # element count the scanner saw, recorded for lists (unique: false)
 
 
 def load_locators(path: Path) -> dict[str, LocatorEntry]:
@@ -91,5 +93,7 @@ def load_locators(path: Path) -> dict[str, LocatorEntry]:
             spec=LocatorSpec.from_dict(raw),
             unique=raw.get("unique", True),
             fallbacks=[LocatorSpec.from_dict(f) for f in raw.get("fallbacks", [])],
+            dynamic=raw.get("dynamic", False),
+            matches=raw.get("matches"),
         )
     return entries

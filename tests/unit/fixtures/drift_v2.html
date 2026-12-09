@@ -1,0 +1,22 @@
+<!doctype html>
+<html><body>
+  <h1>Orders</h1>
+  <form>
+    <label for="q">Search</label><input id="q" type="text">
+    <!-- test ids renamed: save keeps a working fallback, delete is found again by name -->
+    <button data-testid="save-button">Save</button>
+    <button data-testid="remove-order">Remove order</button>
+    <!-- a second Cancel makes the old role locator ambiguous -->
+    <button>Cancel</button>
+    <button>Cancel</button>
+    <!-- brand new -->
+    <button>Export</button>
+  </form>
+  <!-- a test id was added: a better locator than text -->
+  <a href="/help" data-testid="help-link">Help</a>
+  <ul>
+    <li class="order">Order 1 <button>Open</button></li>
+    <li class="order">Order 2 <button>Open</button></li>
+  </ul>
+  <footer><a href="/about">About us</a><a href="/jobs">Jobs</a></footer>
+</body></html>

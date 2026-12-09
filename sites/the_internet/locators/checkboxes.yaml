@@ -5,6 +5,10 @@
 page: checkboxes
 url: https://the-internet.herokuapp.com/checkboxes
 scanned_at: '2026-12-09T16:25:41+00:00'
+# Elements left out on purpose; `pom-scan --verify` won't report them as new.
+ignore:
+- a.skip-link
+- '#page-footer'
 locators:
   checkboxes:
     strategy: css

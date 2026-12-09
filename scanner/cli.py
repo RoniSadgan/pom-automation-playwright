@@ -1,4 +1,8 @@
-"""pom-scan: open a site's page, discover locators, and write them to sites/<site>/locators/<page>.yaml."""
+"""pom-scan: open a site's page, discover locators, and write them to sites/<site>/locators/<page>.yaml.
+
+With --verify, compare existing locator files (and page objects) against the live page instead:
+exit 0 = no drift, 1 = drift, 2 = a page couldn't be checked. --fix updates the locator files.
+"""
 
 from __future__ import annotations
 
@@ -6,48 +10,94 @@ import argparse
 import sys
 from pathlib import Path
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import Browser, Page, sync_playwright
 
 from framework.auth import create_storage_state
-from framework.config import load_site
+from framework.config import SiteConfig, load_site
 from scanner import RedirectedError, ensure_on_page, scan_page, write_locator_file
 
+EXIT_OK, EXIT_DRIFT, EXIT_ERROR = 0, 1, 2
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="pom-scan", description=__doc__)
-    parser.add_argument("--site", required=True, help="site name, matching config/sites/<site>.yaml")
-    parser.add_argument("--page", required=True, help="page name from the site config's 'pages'")
-    parser.add_argument("--user", help="log in as this user first (default for `auth: true` pages: the site's default_user)")
-    parser.add_argument("--storage-state", type=Path,
-                        help="use a saved login (e.g. from `pom-auth --manual`) instead of logging in")
-    parser.add_argument("--headed", action="store_true", help="show the browser while scanning")
-    args = parser.parse_args(argv)
 
-    site = load_site(args.site)
-    url = site.url_for(args.page)
-    out_path = site.site_dir / "locators" / f"{args.page}.yaml"
+class PageOpener:
+    """Opens a site's pages in fresh contexts, logging in where needed (once per user per run)."""
 
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=not args.headed)
-        state = args.storage_state
-        if state is None and (args.user or site.requires_auth(args.page)):
-            # Log in fresh on every scan: cheap, and saved sessions expire (saucedemo's after 10 minutes).
-            state = create_storage_state(browser, site, args.user)
-            print(f"Logged in as '{args.user or site.default_user}' (session saved to {state})")
-        context = browser.new_context(storage_state=state)
-        page = context.new_page()
+    def __init__(self, browser: Browser, site: SiteConfig, user: str | None, storage_state: Path | None):
+        self.browser, self.site, self.user, self.storage_state = browser, site, user, storage_state
+        self._states: dict[str | None, Path] = {}
+
+    def _state_for(self, page_name: str) -> Path | None:
+        if self.storage_state is not None:
+            return self.storage_state
+        if not (self.user or self.site.requires_auth(page_name)):
+            return None
+        if self.user not in self._states:
+            # Log in fresh on every run: cheap, and saved sessions expire (saucedemo's after 10 minutes).
+            self._states[self.user] = create_storage_state(self.browser, self.site, self.user)
+            print(f"Logged in as '{self.user or self.site.default_user}' (session saved to {self._states[self.user]})",
+                  file=sys.stderr)
+        return self._states[self.user]
+
+    def open(self, page_name: str) -> Page:
+        """Go to the page and wait for it to settle. Raises RedirectedError (with a hint) if bounced."""
+        url = self.site.url_for(page_name)
+        state = self._state_for(page_name)
+        page = self.browser.new_context(storage_state=state).new_page()
         page.goto(url)
         page.wait_for_load_state("networkidle")
         try:
             ensure_on_page(page, url)
         except RedirectedError as exc:
+            page.context.close()
             hint = (
                 "The saved login may have expired: run `pom-auth` again."
                 if state
-                else f"Does it need a login? Mark it `auth: true` in config/sites/{site.name}.yaml."
+                else f"Does it need a login? Mark it `auth: true` in config/sites/{self.site.name}.yaml."
             )
-            print(f"error: {exc}\n{hint}\nNothing was written.", file=sys.stderr)
-            return 2
+            raise RedirectedError(f"{exc}\n{hint}") from None
+        return page
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="pom-scan", description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--site", required=True, help="site name, matching config/sites/<site>.yaml")
+    parser.add_argument("--page", help="page name from the site config's 'pages' (optional with --verify: all pages)")
+    parser.add_argument("--user", help="log in as this user first (default for `auth: true` pages: the site's default_user)")
+    parser.add_argument("--storage-state", type=Path,
+                        help="use a saved login (e.g. from `pom-auth --manual`) instead of logging in")
+    parser.add_argument("--headed", action="store_true", help="show the browser while scanning")
+    verify = parser.add_argument_group("drift detection")
+    verify.add_argument("--verify", action="store_true",
+                        help="compare existing locator files and page objects with the live page; exit 1 on drift")
+    verify.add_argument("--fix", action="store_true",
+                        help="with --verify: update locator files (comments and hand edits are kept)")
+    verify.add_argument("--strict", action="store_true",
+                        help="with --verify: list size changes count as drift too")
+    verify.add_argument("--json", action="store_true", help="with --verify: print the report as JSON")
+    args = parser.parse_args(argv)
+
+    if (args.fix or args.strict or args.json) and not args.verify:
+        parser.error("--fix, --strict and --json need --verify")
+    if not args.verify and not args.page:
+        parser.error("--page is required (unless you use --verify)")
+
+    site = load_site(args.site)
+    if args.verify:
+        return run_verify(site, args)
+    return run_scan(site, args)
+
+
+def run_scan(site: SiteConfig, args: argparse.Namespace) -> int:
+    url = site.url_for(args.page)
+    out_path = site.site_dir / "locators" / f"{args.page}.yaml"
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=not args.headed)
+        try:
+            page = PageOpener(browser, site, args.user, args.storage_state).open(args.page)
+        except RedirectedError as exc:
+            print(f"error: {exc}\nNothing was written.", file=sys.stderr)
+            return EXIT_ERROR
         suggestions = scan_page(page)
         browser.close()
 
@@ -59,7 +109,69 @@ def main(argv: list[str] | None = None) -> int:
         flag = "" if s.unique else "   <-- NOT UNIQUE, needs review"
         print(f"  {s.name:<{width}}  {s.spec.describe()}{flag}")
     print(f"\nWrote {out_path}")
-    return 0
+    return EXIT_OK
+
+
+def verify_targets(site: SiteConfig, page: str | None) -> list[str]:
+    """Pages to verify: the one asked for, or every configured page that has a locator file."""
+    locator_dir = site.site_dir / "locators"
+    if page:
+        site.url_for(page)  # raises a clear KeyError for unknown pages
+        if not (locator_dir / f"{page}.yaml").exists():
+            raise FileNotFoundError(f"No locator file {locator_dir / page}.yaml: run `pom-scan` first.")
+        return [page]
+    return [p for p in site.pages if (locator_dir / f"{p}.yaml").exists()]
+
+
+def run_verify(site: SiteConfig, args: argparse.Namespace) -> int:
+    # Imported here so a plain scan doesn't need ruamel.yaml loaded.
+    from scanner.fix import apply_fixes
+    from scanner.report import render_json, render_text
+    from scanner.verify import PageReport, verify_locator_file
+
+    try:
+        pages = verify_targets(site, args.page)
+    except (KeyError, FileNotFoundError) as exc:
+        print(f"error: {exc.args[0]}", file=sys.stderr)
+        return EXIT_ERROR
+    if not pages:
+        print(f"error: no locator files in {site.site_dir / 'locators'}", file=sys.stderr)
+        return EXIT_ERROR
+
+    reports, exit_code, blocks = [], EXIT_OK, []
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=not args.headed)
+        opener = PageOpener(browser, site, args.user, args.storage_state)
+        for name in pages:
+            locator_file = site.site_dir / "locators" / f"{name}.yaml"
+            report = PageReport(site.name, name, site.url_for(name), locator_file)
+            try:
+                page = opener.open(name)
+            except RedirectedError as exc:
+                report.error = str(exc)
+            else:
+                report.findings, info = verify_locator_file(page, locator_file, site.site_dir / "pages")
+                if info:
+                    report.page_object, report.page_object_class = info.path, info.class_name
+                    report.page_object_locs = frozenset(info.loc_names)
+                page.context.close()
+            applied = []
+            if args.fix and not report.error:
+                applied = apply_fixes(locator_file, report.findings)
+                # A new entry can also supply a name the page object was missing.
+                added = {f.name for f in applied if f.kind == "new"}
+                applied += [f for f in report.findings if f.kind == "missing_key" and f.name in added]
+            reports.append(report)
+            blocks.append(render_text(report, args.strict, applied))
+            remaining = [f for f in report.drift(args.strict) if f not in applied]
+            if report.error:
+                exit_code = EXIT_ERROR
+            elif remaining and exit_code == EXIT_OK:
+                exit_code = EXIT_DRIFT
+        browser.close()
+
+    print(render_json(reports, args.strict) if args.json else "\n\n".join(blocks))
+    return exit_code
 
 
 if __name__ == "__main__":

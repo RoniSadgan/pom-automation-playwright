@@ -34,3 +34,4 @@ locators:
     value: error
     attribute: data-test
     unique: true
+    dynamic: true
