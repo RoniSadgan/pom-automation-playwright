@@ -51,6 +51,13 @@ jobs:
         run: playwright install --with-deps chromium
       - name: Run page object, smoke and multi-user tests
         run: pytest sites -rxX
+      - name: Check committed locators for drift against the live sites
+        if: ${{ !cancelled() }}  # run even when tests failed: drift often explains the failure
+        run: |
+          status=0  # check both sites even if the first one drifted
+          pom-scan --site saucedemo --verify || status=1
+          pom-scan --site the_internet --verify || status=1
+          exit $status
       - name: Upload screenshots and traces of failed tests
         if: failure()
         uses: actions/upload-artifact@v4

@@ -60,6 +60,59 @@ If nothing is unique, the element is still written, flagged `unique: false`, so 
 Repeated elements (six product cards with the same `data-test`) become **one list entry** with a
 `matches: 6` count, not six entries. The page object then narrows the list by content, e.g. `item("Sauce Labs Backpack")`.
 
+### Drift detection (`pom-scan --verify`)
+
+Sites change after the YAML was reviewed. `pom-scan --verify` re-checks the committed locator files
+(and the page objects that use them) against the live page, without rewriting anything:
+
+```
+$ pom-scan --site saucedemo --page login --verify
+saucedemo/login  https://www.saucedemo.com/
+  ~ changed    username_input  placeholder="Username"  ->  data-test="username"
+                               a more stable locator is available (test_id instead of placeholder)
+  - broken     login_button    data-test="login-btn"
+                               matches no elements; a fallback still finds it
+                               fix: data-test="login-button"
+  + new        password_input  data-test="password"
+  ! page obj   password_input
+                               LoginPage uses self.loc("password_input") (line 28) but login.yaml has no such entry
+  i dynamic    error_message   data-test="error"
+                               dynamic, not on the page right now
+  => DRIFT: 4 issues need attention (3 fixable with --fix)
+```
+
+| Finding | Meaning | Drift? | `--fix` |
+|---|---|---|---|
+| `- broken` | matches nothing (a list: matches nothing) | yes | uses the best locator for the element a fallback still finds, or for a rescanned element with the same name (e.g. a renamed test id) |
+| `- ambiguous` | a `unique: true` entry matches several elements | yes | same as broken, if a fallback is unique |
+| `~ changed` | still works, but a more stable strategy now exists (e.g. a test id was added) | yes | switches to it |
+| `+ new` | an interactive element no entry covers | yes | appends it, marked `# added by pom-scan --verify` |
+| `! page obj` | a page object calls `self.loc("x")` and the YAML has no `x` | yes | resolved only if a new entry supplies `x` |
+| `i list` | a list's `matches:` count changed (that's data, not structure) | with `--strict` | updates `matches:` |
+| `i dynamic` | a `dynamic: true` entry isn't on the page right now | no | - |
+
+Exit codes: `0` no drift, `1` drift (after `--fix`: drift that still needs a human), `2` a page couldn't be
+checked (e.g. redirected to a login page). Without `--page`, every page with a locator file is checked.
+`--json` prints a machine-readable report.
+
+Two locator file keys keep the baseline clean:
+
+```yaml
+ignore:                  # elements left out on purpose: never reported as new (descendants included)
+- '#page-footer'         # a plain string is CSS; a {strategy: ...} mapping works too
+locators:
+  flash_message:
+    strategy: css
+    value: '#flash'
+    unique: true
+    dynamic: true        # only appears after an action, so being absent isn't drift
+```
+
+Elements inside something a list entry matches (the add-to-cart buttons inside `inventory_items`) belong
+to that list and aren't reported as new. `--fix` edits YAML with ruamel.yaml's round-trip mode, so
+comments, key order and quoting survive and the diff shows only real changes. It never deletes a broken
+entry and never edits page objects: it prints `@property` stubs for new entries instead.
+
 ## Multi-user bug detection (SauceDemo)
 
 SauceDemo has test users with deliberate bugs. `sites/saucedemo/tests/test_users.py` runs **the same
@@ -94,6 +147,7 @@ framework/                   site-agnostic core
   config.py                  SiteConfig + load_site(): pages, protected pages, named users
   auth.py                    log in + save storage state; `pom-auth` command
 scanner/                     locator discovery (extract.py -> rank.py -> YAML) + redirect guard
+  verify.py, fix.py, report.py   drift detection (`--verify`), comment-preserving YAML fixes, report
 generator/                   Jinja2 templates + render.py
 sites/<site>/
   locators/<page>.yaml       locator data (scanned, then reviewed)
@@ -130,6 +184,11 @@ pom-scan --site the_internet --page login      # writes sites/the_internet/locat
 pom-scan --site saucedemo --page inventory     # `auth: true` page: logs in first
 pom-scan --site saucedemo --page inventory --user visual   # scan as another user
 pom-generate --site the_internet               # scaffolds missing page objects + smoke tests
+
+# Check committed locators against the live site (exit 1 on drift)
+pom-scan --site saucedemo --verify             # every page with a locator file
+pom-scan --site saucedemo --page login --verify --fix   # update the YAML, keep comments
+pom-scan --site saucedemo --verify --strict --json      # list size changes count too; JSON report
 pom-auth --site saucedemo [--user problem] [--manual]      # just save a login session
 ```
 
@@ -150,7 +209,8 @@ Users are named in the site config (`site_config.user("locked_out")`). Any value
 - **Fallbacks are informational, not "self-healing".** The scanner records alternative unique
   locators, but they're never tried automatically at runtime. A silently-switched locator hides real UI
   changes and can make tests pass for the wrong reason. When the main locator breaks, the test fails,
-  and the YAML already lists vetted replacements.
+  and the YAML already lists vetted replacements. `pom-scan --verify --fix` uses them to locate the
+  element and propose a fix, which shows up as a reviewable YAML diff, never as a runtime switch.
 - **Generated tests only check the basics.** A tool can see *what is on* a page, not *what should
   happen*. Behaviour assertions (locked-out user sees an error) are written by hand.
 - **Actions in pages, assertions in tests.** Page methods return the next page object
@@ -161,9 +221,8 @@ Users are named in the site config (`site_config.user("locked_out")`). Any value
 ## Limitations / next steps
 
 - The scanner sees one page in one state. Elements that only appear after an action (error messages,
-  cart badge) are still added to the YAML by hand.
+  cart badge) are still added to the YAML by hand, marked `dynamic: true` so `--verify` allows them to be absent.
 - No component detection: inside repeated cards, the scanner still lists per-item elements (one
   add-to-cart button per product) and sometimes picks content as a locator (`text="$29.99"`). Review
   replaces these with list locators. Next: detect repeated subtrees and suggest a component object.
-- `pom-scan --verify`: re-check committed YAML against the live site and report broken locators.
 - Shadow DOM and iframes aren't scanned.

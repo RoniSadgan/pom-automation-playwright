@@ -1,0 +1,43 @@
+# Hand-reviewed locators for the drift fixture. This comment must survive --fix.
+page: orders
+url: https://example.test/orders
+ignore:
+- footer  # links we don't automate
+locators:
+  search_input:
+    strategy: role
+    value: textbox
+    name: Search
+    unique: true
+  save_button:  # primary action
+    strategy: test_id
+    value: save-btn
+    attribute: data-testid
+    unique: true
+    fallbacks:
+    - {strategy: role, value: button, name: Save}
+  remove_order_button:
+    strategy: test_id
+    value: delete-btn
+    attribute: data-testid
+    unique: true
+  cancel_button:
+    strategy: role
+    value: button
+    name: Cancel
+    unique: true
+  help_link:
+    strategy: role
+    value: link
+    name: Help
+    unique: true
+  orders:
+    strategy: css
+    value: li.order  # one per order
+    unique: false
+    matches: 3
+  toast:  # appears after saving
+    strategy: css
+    value: '#toast'
+    unique: true
+    dynamic: true
