@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from framework.locator_spec import LocatorSpec
+from framework.naming import component_class_name
 
 
 @dataclass
@@ -22,6 +23,7 @@ class ElementInfo:
     placeholder: str | None = None
     text: str | None = None
     test_ids: dict[str, str] = field(default_factory=dict)  # attribute -> value
+    classes: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -42,3 +44,33 @@ class LocatorSuggestion:
         if self.fallbacks:
             data["fallbacks"] = [f.to_dict() for f in self.fallbacks]
         return data
+
+
+@dataclass
+class ComponentSuggestion:
+    """A repeated structure (e.g. product cards): one root locator plus locators scoped to an instance."""
+
+    name: str  # e.g. "inventory_item"
+    root: LocatorSpec  # matches every instance's root, and nothing else
+    matches: int  # number of instances
+    locators: list[LocatorSuggestion] = field(default_factory=list)  # resolved inside one instance
+    root_fallbacks: list[LocatorSpec] = field(default_factory=list)
+    skipped: list[str] = field(default_factory=list)  # elements with no locator shared by every instance
+
+    @property
+    def class_name(self) -> str:
+        return component_class_name(self.name)
+
+    def to_dict(self) -> dict:
+        data: dict = {"root": self.root.to_dict()}
+        if self.root_fallbacks:
+            data["root_fallbacks"] = [f.to_dict() for f in self.root_fallbacks]
+        data["matches"] = self.matches
+        data["locators"] = {s.name: s.to_dict() for s in self.locators}
+        return data
+
+
+@dataclass
+class ScanResult:
+    suggestions: list[LocatorSuggestion]  # page-level elements
+    components: list[ComponentSuggestion] = field(default_factory=list)

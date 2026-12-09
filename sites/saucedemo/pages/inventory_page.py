@@ -1,7 +1,8 @@
 """Page object for the saucedemo "inventory" (product list) page.
 
 Scaffolded by pom-generate, then edited by hand to add actions.
-Locators live in ../locators/inventory.yaml (scanned while logged in, then reviewed).
+Locators live in ../locators/inventory.yaml (scanned while logged in, then reviewed). The product cards
+are an `inventory_item` component there, wrapped by InventoryItem below.
 """
 
 from pathlib import Path
@@ -9,12 +10,57 @@ from typing import Self
 
 from playwright.sync_api import Locator
 
+from framework.base_component import BaseComponent
 from framework.base_page import BasePage
+
+LOCATORS_FILE = Path(__file__).parent.parent / "locators" / "inventory.yaml"
+
+
+class InventoryItem(BaseComponent):
+    """One product card. Locators resolve inside this card only.
+
+    Wrapping the root of *every* card also works, and gives list locators, e.g. all product names.
+    """
+
+    COMPONENT_NAME = "inventory_item"
+    LOCATORS_FILE = LOCATORS_FILE
+
+    @property
+    def name(self) -> Locator:
+        return self.loc("name")
+
+    @property
+    def description(self) -> Locator:
+        return self.loc("description")
+
+    @property
+    def price(self) -> Locator:
+        return self.loc("price")
+
+    @property
+    def image(self) -> Locator:
+        return self.loc("image")
+
+    @property
+    def add_to_cart_button(self) -> Locator:
+        return self.loc("add_to_cart_button")
+
+    @property
+    def remove_button(self) -> Locator:
+        return self.loc("remove_button")
+
+    def add_to_cart(self) -> Self:
+        self.add_to_cart_button.click()
+        return self
+
+    def remove_from_cart(self) -> Self:
+        self.remove_button.click()
+        return self
 
 
 class InventoryPage(BasePage):
     PAGE_NAME = "inventory"
-    LOCATORS_FILE = Path(__file__).parent.parent / "locators" / "inventory.yaml"
+    LOCATORS_FILE = LOCATORS_FILE
 
     # --- Locators ------------------------------------------------------------------------------
 
@@ -38,22 +84,40 @@ class InventoryPage(BasePage):
     def sort_select(self) -> Locator:
         return self.loc("sort_select")
 
-    # Lists on purpose: narrow them by product name with item(), so tests don't depend on order.
+    # --- Product cards (the inventory_item component) ------------------------------------------
+
     @property
     def inventory_items(self) -> Locator:
-        return self.loc("inventory_items")
+        """The root of every product card."""
+        return self.component_roots("inventory_item")
+
+    @property
+    def _all_items(self) -> InventoryItem:
+        """Every card at once: its locators match one element per card (lists, in page order)."""
+        return InventoryItem(self.inventory_items, self)
 
     @property
     def item_names(self) -> Locator:
-        return self.loc("item_names")
+        return self._all_items.name
 
     @property
     def item_prices(self) -> Locator:
-        return self.loc("item_prices")
+        return self._all_items.price
 
     @property
     def item_images(self) -> Locator:
-        return self.loc("item_images")
+        return self._all_items.image
+
+    def product(self, product_name: str) -> InventoryItem:
+        """The card whose name is exactly product_name (so tests don't depend on order)."""
+        return self.component(InventoryItem, has=self.page.get_by_text(product_name, exact=True))
+
+    def products(self) -> list[InventoryItem]:
+        return self.components(InventoryItem)
+
+    def item(self, product_name: str) -> Locator:
+        """The root of one card. Prefer product(), which gives the card's own locators and actions."""
+        return self.product(product_name).root
 
     def wait_until_loaded(self) -> Self:
         """The URL changes before the product list renders: wait for the cards too.
@@ -68,17 +132,14 @@ class InventoryPage(BasePage):
         super().open()
         return self.wait_until_loaded()
 
-    def item(self, product_name: str) -> Locator:
-        return self.inventory_items.filter(has=self.page.get_by_text(product_name, exact=True))
-
     # --- Actions -------------------------------------------------------------------------------
 
     def add_to_cart(self, product_name: str) -> Self:
-        self.item(product_name).get_by_role("button", name="Add to cart").click()
+        self.product(product_name).add_to_cart()
         return self
 
     def remove_from_cart(self, product_name: str) -> Self:
-        self.item(product_name).get_by_role("button", name="Remove").click()
+        self.product(product_name).remove_from_cart()
         return self
 
     def sort_by(self, option_label: str) -> Self:
@@ -96,7 +157,4 @@ class InventoryPage(BasePage):
 
     def image_sources(self) -> dict[str, str]:
         """Product name -> image src."""
-        return {
-            item.locator(self.item_names).inner_text(): item.locator(self.item_images).get_attribute("src") or ""
-            for item in self.inventory_items.all()
-        }
+        return {item.name.inner_text(): item.image.get_attribute("src") or "" for item in self.products()}

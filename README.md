@@ -24,7 +24,8 @@ It's demonstrated on two practice sites with different markup styles:
    and keeps the best one that matches **exactly that element and nothing else**. The result is a YAML file.
 2. **You review the YAML**: delete clutter, rename keys, add elements that only appear later (error
    messages), fix anything flagged `unique: false`.
-3. **`pom-generate`** turns each YAML into a page object (one property per locator) and a smoke test.
+3. **`pom-generate`** turns each YAML into a page object (one property per locator, one class per
+   component) and a smoke test.
 4. **You own the generated code**: add actions (`login()`, `add_to_cart()`) and write behaviour tests.
    The generator never overwrites existing files unless you pass `--force`.
 
@@ -57,8 +58,42 @@ Mark the page in the site config: `inventory: {path: /inventory.html, auth: true
 
 XPath and `nth()` are never generated, because they encode page structure, and structure changes most often.
 If nothing is unique, the element is still written, flagged `unique: false`, so a human decides.
-Repeated elements (six product cards with the same `data-test`) become **one list entry** with a
-`matches: 6` count, not six entries. The page object then narrows the list by content, e.g. `item("Sauce Labs Backpack")`.
+Repeated single elements (two identical checkboxes) become **one list entry** with a `matches: 2`
+count, not two entries. Repeated *structures*, such as product cards, become components (below).
+
+### Components (repeated cards and rows)
+
+Without grouping, six product cards scan as six copies of every element, each with a per-item locator
+(`add-to-cart-sauce-labs-backpack`, `text="$29.99"`): 54 entries for SauceDemo's inventory page. The
+scanner now groups them into one component instead (16 page-level entries + 1 component):
+
+```yaml
+components:
+  inventory_item:
+    root: {strategy: test_id, value: inventory-item, attribute: data-test}  # every card, nothing else
+    matches: 6
+    locators:                      # resolved inside ONE card, and the same for every card
+      name:  {strategy: test_id, value: inventory-item-name, attribute: data-test, unique: true}
+      image: {strategy: role, value: img, unique: true}
+      add_to_cart_button: {strategy: role, value: button, name: Add to cart, unique: true}
+```
+
+- **Detection:** sibling elements with the same tag skeleton (2 levels deep, ignoring text and attribute
+  values), at least 2 of them, each containing at least 2 scanned elements. The second rule keeps simple
+  repeats (a list of single links) flat. When groups nest, the outermost one wins.
+- **Locators inside a component** must find exactly one element in *every* instance, so per-item values
+  (product names, per-product test ids) are ruled out automatically. Priority: test id, then a **bare
+  role** (the card already narrows the search, and names are copy that varies or changes with state),
+  then the usual order, then classes (`img.inventory_item_img`, `.inventory_item_label a`). Children
+  with no shared locator are printed as `skipped`, never dropped silently. Names lose the component
+  prefix (`inventory_item_price` -> `price`).
+- **Runtime:** `BaseComponent(root)` resolves its `loc(name)` inside the root. `BasePage` adds
+  `component_roots(name)`, `components(Cls)` (every instance) and `component(Cls, has_text=..., has=...)`.
+  Wrapping the root of *every* card gives list locators: `InventoryItem(page.inventory_items).name`
+  matches all six names.
+- **Generated code:** the component class goes in the page module, and the page gets `inventory_items`
+  (all roots), `inventory_item_list()` and `inventory_item(has_text)`.
+- `pom-scan --flat` turns grouping off.
 
 ### Drift detection (`pom-scan --verify`)
 
@@ -108,8 +143,10 @@ locators:
     dynamic: true        # only appears after an action, so being absent isn't drift
 ```
 
-Elements inside something a list entry matches (the add-to-cart buttons inside `inventory_items`) belong
-to that list and aren't reported as new. `--fix` edits YAML with ruamel.yaml's round-trip mode, so
+Elements inside something a list entry or a component root matches belong to it and aren't reported as
+new. For components, the root must still match (a changed instance count is `i list`), and each component
+locator must find exactly one element in every instance (`- broken  inventory_item.price  missing in 1 of
+6 instances`). `--fix` edits YAML with ruamel.yaml's round-trip mode, so
 comments, key order and quoting survive and the diff shows only real changes. It never deletes a broken
 entry and never edits page objects: it prints `@property` stubs for new entries instead.
 
@@ -142,11 +179,14 @@ Why `xfail(strict=True)` and not separate "assert the bug exists" tests:
 ```
 config/sites/<site>.yaml     base URL, page paths, credential env vars. Everything site-specific starts here
 framework/                   site-agnostic core
-  base_page.py               BasePage: open(), wait_until_loaded(), loc(name)
+  base_page.py               BasePage: open(), wait_until_loaded(), loc(name), components
+  base_component.py          BaseComponent: one repeated structure (card, row); loc(name) inside its root
+  naming.py                  what a component's members are called in generated page objects
   locator_spec.py            LocatorSpec: strategy + value -> Playwright Locator; YAML loading
   config.py                  SiteConfig + load_site(): pages, protected pages, named users
   auth.py                    log in + save storage state; `pom-auth` command
 scanner/                     locator discovery (extract.py -> rank.py -> YAML) + redirect guard
+  components.py              groups repeated structures into components
   verify.py, fix.py, report.py   drift detection (`--verify`), comment-preserving YAML fixes, report
 generator/                   Jinja2 templates + render.py
 sites/<site>/
@@ -183,6 +223,7 @@ pytest sites/saucedemo --headed --slowmo 300   # watch it run
 pom-scan --site the_internet --page login      # writes sites/the_internet/locators/login.yaml
 pom-scan --site saucedemo --page inventory     # `auth: true` page: logs in first
 pom-scan --site saucedemo --page inventory --user visual   # scan as another user
+pom-scan --site saucedemo --page inventory --flat          # no component grouping
 pom-generate --site the_internet               # scaffolds missing page objects + smoke tests
 
 # Check committed locators against the live site (exit 1 on drift)
@@ -222,7 +263,7 @@ Users are named in the site config (`site_config.user("locked_out")`). Any value
 
 - The scanner sees one page in one state. Elements that only appear after an action (error messages,
   cart badge) are still added to the YAML by hand, marked `dynamic: true` so `--verify` allows them to be absent.
-- No component detection: inside repeated cards, the scanner still lists per-item elements (one
-  add-to-cart button per product) and sometimes picks content as a locator (`text="$29.99"`). Review
-  replaces these with list locators. Next: detect repeated subtrees and suggest a component object.
+- Components are found only among siblings with the same tag skeleton: a card with an extra badge
+  falls out of its group. Component locators are taken from the first instance, so an element that
+  exists only in some instances isn't suggested. `--verify` doesn't suggest *new* component locators.
 - Shadow DOM and iframes aren't scanned.
