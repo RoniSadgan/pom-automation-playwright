@@ -12,10 +12,13 @@ from sites.{{ site }}.pages.{{ module }} import {{ class_name }}
 pytestmark = [pytest.mark.smoke, pytest.mark.live]
 
 
-def test_{{ page }}_page_loads(page: Page, site_config: SiteConfig) -> None:
-    {{ var }} = {{ class_name }}(page, site_config).open()
+{% if requires_auth %}
+# This page needs a login: `logged_in_page` reuses a saved session for the site's default user.
+{% endif %}
+def test_{{ page }}_page_loads({{ page_fixture }}: Page, site_config: SiteConfig) -> None:
+    {{ var }} = {{ class_name }}({{ page_fixture }}, site_config).open()
 {% for name in key_locators %}
     expect({{ var }}.{{ name }}).to_be_visible()
 {% else %}
-    expect(page).to_have_url({{ var }}.url)
+    expect({{ page_fixture }}).to_have_url({{ var }}.url)
 {% endfor %}

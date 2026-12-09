@@ -12,11 +12,11 @@ from pathlib import Path
 import yaml
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
-from framework.config import SITES_DIR
+from framework.config import CONFIG_DIR, SITES_DIR, load_site
 from framework.locator_spec import load_locators
 
 TEMPLATES = Path(__file__).parent / "templates"
-KEY_SUFFIXES = ("_input", "_button", "_select", "_checkbox", "_radio")
+KEY_SUFFIXES = ("_input", "_button", "_link", "_select", "_checkbox", "_radio")
 MAX_KEY_LOCATORS = 5
 
 _env = Environment(
@@ -60,7 +60,8 @@ def _ensure_package(directory: Path) -> None:
     (directory / "__init__.py").touch()
 
 
-def generate_page(site: str, page: str, force: bool = False, sites_dir: Path = SITES_DIR) -> list[GeneratedFile]:
+def generate_page(site: str, page: str, force: bool = False, sites_dir: Path = SITES_DIR,
+                  requires_auth: bool = False) -> list[GeneratedFile]:
     site_dir = sites_dir / site
     locator_file = site_dir / "locators" / f"{page}.yaml"
     entries = load_locators(locator_file)
@@ -77,6 +78,8 @@ def generate_page(site: str, page: str, force: bool = False, sites_dir: Path = S
         "var": f"{page}_page",
         "locators": locators,
         "key_locators": pick_key_locators(locators),
+        "requires_auth": requires_auth,
+        "page_fixture": "logged_in_page" if requires_auth else "page",
     }
     for package in (site_dir, site_dir / "pages", site_dir / "tests"):
         _ensure_package(package)
@@ -90,7 +93,7 @@ def generate_page(site: str, page: str, force: bool = False, sites_dir: Path = S
 
 
 def generate_site(site: str, pages: list[str] | None = None, force: bool = False,
-                  sites_dir: Path = SITES_DIR) -> list[GeneratedFile]:
+                  sites_dir: Path = SITES_DIR, config_dir: Path = CONFIG_DIR) -> list[GeneratedFile]:
     """Generate every page that has a locator file (or only `pages`, if given)."""
     available = sorted(p.stem for p in (sites_dir / site / "locators").glob("*.yaml"))
     if not available:
@@ -98,7 +101,9 @@ def generate_site(site: str, pages: list[str] | None = None, force: bool = False
     missing = set(pages or []) - set(available)
     if missing:
         raise FileNotFoundError(f"No locator file for page(s) {sorted(missing)}. Available: {available}")
+    config = load_site(site, config_dir)
     results = []
     for page in pages or available:
-        results += generate_page(site, page, force=force, sites_dir=sites_dir)
+        results += generate_page(site, page, force=force, sites_dir=sites_dir,
+                                 requires_auth=config.requires_auth(page))
     return results
