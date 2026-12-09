@@ -9,6 +9,7 @@ from playwright.sync_api import Page
 from scanner.models import ElementInfo
 
 SCAN_ATTR = "data-pom-scan-id"
+COMPONENT_ATTR = "data-pom-component"  # "<group>:<instance>" on repeated-structure roots, during a scan
 TEST_ID_ATTRIBUTES = ("data-testid", "data-test", "data-qa", "data-cy")
 
 INTERACTIVE_SELECTOR = ", ".join(
@@ -58,6 +59,7 @@ _COLLECT_JS = """
       placeholder: el.getAttribute('placeholder'),
       text: ['INPUT', 'SELECT', 'TEXTAREA'].includes(el.tagName) ? null : clean(el.innerText),
       test_ids: testIds,
+      classes: [...el.classList],
     });
   }
   return out;
@@ -98,6 +100,6 @@ def collect_elements(page: Page) -> list[ElementInfo]:
 
 def clear_marks(page: Page) -> None:
     page.evaluate(
-        "(attr) => document.querySelectorAll(`[${attr}]`).forEach(el => el.removeAttribute(attr))",
-        SCAN_ATTR,
+        "(attrs) => attrs.forEach(a => document.querySelectorAll(`[${a}]`).forEach(el => el.removeAttribute(a)))",
+        [SCAN_ATTR, COMPONENT_ATTR],
     )

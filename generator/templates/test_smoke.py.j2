@@ -19,6 +19,10 @@ def test_{{ page }}_page_loads({{ page_fixture }}: Page, site_config: SiteConfig
     {{ var }} = {{ class_name }}({{ page_fixture }}, site_config).open()
 {% for name in key_locators %}
     expect({{ var }}.{{ name }}).to_be_visible()
-{% else %}
-    expect({{ page_fixture }}).to_have_url({{ var }}.url)
 {% endfor %}
+{% for comp in components %}
+    expect({{ var }}.{{ comp.plural }}.first).to_be_visible()
+{% endfor %}
+{% if not key_locators and not components %}
+    expect({{ page_fixture }}).to_have_url({{ var }}.url)
+{% endif %}

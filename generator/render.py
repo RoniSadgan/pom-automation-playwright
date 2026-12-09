@@ -13,7 +13,8 @@ import yaml
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
 from framework.config import CONFIG_DIR, SITES_DIR, load_site
-from framework.locator_spec import load_locators
+from framework.locator_spec import load_components, load_locators
+from framework.naming import component_class_name, plural
 
 TEMPLATES = Path(__file__).parent / "templates"
 KEY_SUFFIXES = ("_input", "_button", "_link", "_select", "_checkbox", "_radio")
@@ -70,6 +71,18 @@ def generate_page(site: str, page: str, force: bool = False, sites_dir: Path = S
     locators = [
         {"name": name, "unique": e.unique, "describe": e.spec.describe()} for name, e in entries.items()
     ]
+    components = [
+        {
+            "name": name,
+            "class_name": component_class_name(name),
+            "plural": plural(name),
+            "root": comp.root.spec.describe(),
+            "matches": comp.root.matches or "several",
+            "locators": [{"name": n, "unique": e.unique, "describe": e.spec.describe()}
+                         for n, e in comp.locators.items()],
+        }
+        for name, comp in load_components(locator_file).items()
+    ]
     context = {
         "site": site,
         "page": page,
@@ -78,6 +91,7 @@ def generate_page(site: str, page: str, force: bool = False, sites_dir: Path = S
         "var": f"{page}_page",
         "locators": locators,
         "key_locators": pick_key_locators(locators),
+        "components": components,
         "requires_auth": requires_auth,
         "page_fixture": "logged_in_page" if requires_auth else "page",
     }
