@@ -39,4 +39,5 @@ filterwarnings = [
 markers = [
     "smoke: generated smoke tests (page loads, key elements visible)",
     "live: tests that hit a real website over the network",
+    "users: the SauceDemo multi-user matrix (known bugs are strict xfails)",
 ]
