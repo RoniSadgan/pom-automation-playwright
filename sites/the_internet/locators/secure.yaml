@@ -5,6 +5,10 @@
 #   and the flash only appears right after logging in
 page: secure
 url: https://the-internet.herokuapp.com/secure
+# Elements left out on purpose; `pom-scan --verify` won't report them as new.
+ignore:
+- a.skip-link
+- '#page-footer'
 locators:
   heading:
     strategy: role
@@ -15,6 +19,7 @@ locators:
     strategy: css
     value: '#flash'
     unique: true
+    dynamic: true  # only shown right after logging in
   logout_link:
     strategy: role
     value: link

@@ -27,6 +27,7 @@ See README.md for the workflow and design decisions.
 .venv/bin/pytest path/to/test_file.py::test_name  # single test
 .venv/bin/pom-scan --site <site> --page <page>    # writes sites/<site>/locators/<page>.yaml
 .venv/bin/pom-scan --site <site> --page <p> --user <u>   # scan as a user (auto for `auth: true` pages)
+.venv/bin/pom-scan --site <site> [--page p] --verify [--fix] [--strict] [--json]   # drift check: exit 1 on drift
 .venv/bin/pom-generate --site <site> [--page p]   # scaffolds missing page objects + smoke tests
 .venv/bin/pom-auth --site <site> [--user u] [--manual]   # save a login session to .auth/ (gitignored)
 ```
@@ -39,6 +40,9 @@ See README.md for the workflow and design decisions.
 - Generated files (`pages/*_page.py`, `tests/test_*_smoke.py`) are owned by humans after creation. Never run
   `pom-generate --force` on them without asking. Hand-written behaviour tests go in `tests/test_<page>.py`.
 - Hand-written YAML entries skip the scanner's uniqueness check, so verify new ones by running the tests.
+  Mark entries that only appear after an action `dynamic: true`, and list elements left out on purpose
+  under the file's top-level `ignore:`, so `pom-scan --verify` stays clean (exit 0) on an unchanged site.
+- `pom-scan --verify --fix` only edits locator YAML (comments are kept). It never edits page objects.
 - Users come from `site_config.user(name)`. Never hard-code credentials in tests.
 - In `sites/saucedemo/tests/test_users.py`, add an `xfail(strict=True)` only for a failure you have seen on the live site,
   and give it a reason.

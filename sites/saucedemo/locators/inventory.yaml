@@ -8,6 +8,9 @@
 # - cart_badge was added by hand: it only appears after adding a product.
 page: inventory
 url: https://www.saucedemo.com/inventory.html
+# Elements left out on purpose; `pom-scan --verify` won't report them as new.
+ignore:
+- {strategy: test_id, value: footer, attribute: data-test}  # social links
 locators:
   title:
     strategy: test_id
@@ -29,6 +32,7 @@ locators:
     value: shopping-cart-badge
     attribute: data-test
     unique: true
+    dynamic: true  # only shown while the cart has items
   sort_select:
     strategy: test_id
     value: product-sort-container

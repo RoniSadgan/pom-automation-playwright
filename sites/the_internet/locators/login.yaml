@@ -4,6 +4,10 @@
 page: login
 url: https://the-internet.herokuapp.com/login
 scanned_at: '2026-12-09T16:25:39+00:00'
+# Elements left out on purpose; `pom-scan --verify` won't report them as new.
+ignore:
+- a.skip-link
+- '#page-footer'
 locators:
   username_input:
     strategy: role
@@ -31,3 +35,4 @@ locators:
     strategy: css
     value: '#flash'
     unique: true
+    dynamic: true  # only shown after submitting
