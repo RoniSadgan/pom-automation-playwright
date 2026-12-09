@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import yaml
 from playwright.sync_api import Page
@@ -12,7 +13,25 @@ from scanner.extract import clear_marks, collect_elements
 from scanner.models import LocatorSuggestion
 from scanner.rank import suggest_locators
 
-__all__ = ["scan_page", "write_locator_file"]
+__all__ = ["RedirectedError", "ensure_on_page", "scan_page", "write_locator_file"]
+
+
+class RedirectedError(RuntimeError):
+    """The browser didn't stay on the page we meant to scan (usually: bounced to a login page)."""
+
+
+def _normalise(url: str) -> tuple[str, str]:
+    parts = urlsplit(url)
+    return parts.netloc.lower(), parts.path.rstrip("/") or "/"
+
+
+def ensure_on_page(page: Page, expected_url: str) -> None:
+    """Raise RedirectedError if the page isn't at expected_url (query string and fragment ignored).
+
+    Without this check, scanning a protected page silently scans the login page it redirects to.
+    """
+    if _normalise(page.url) != _normalise(expected_url):
+        raise RedirectedError(f"Expected {expected_url} but the browser ended up on {page.url}")
 
 
 def scan_page(page: Page) -> list[LocatorSuggestion]:

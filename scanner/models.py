@@ -32,10 +32,13 @@ class LocatorSuggestion:
     spec: LocatorSpec  # best locator found
     unique: bool  # False means no strategy matched exactly this one element
     fallbacks: list[LocatorSpec] = field(default_factory=list)  # other unique options, best first
+    matches: int = 1  # how many elements the locator matches (>1 for lists and flagged duplicates)
 
     def to_dict(self) -> dict:
         data = self.spec.to_dict()
         data["unique"] = self.unique
+        if self.matches > 1:
+            data["matches"] = self.matches
         if self.fallbacks:
             data["fallbacks"] = [f.to_dict() for f in self.fallbacks]
         return data
