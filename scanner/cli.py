@@ -67,6 +67,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--storage-state", type=Path,
                         help="use a saved login (e.g. from `pom-auth --manual`) instead of logging in")
     parser.add_argument("--headed", action="store_true", help="show the browser while scanning")
+    parser.add_argument("--flat", action="store_true",
+                        help="don't group repeated structures (cards, rows) into components")
     verify = parser.add_argument_group("drift detection")
     verify.add_argument("--verify", action="store_true",
                         help="compare existing locator files and page objects with the live page; exit 1 on drift")
@@ -98,16 +100,24 @@ def run_scan(site: SiteConfig, args: argparse.Namespace) -> int:
         except RedirectedError as exc:
             print(f"error: {exc}\nNothing was written.", file=sys.stderr)
             return EXIT_ERROR
-        suggestions = scan_page(page)
+        result = scan_page(page, components=not args.flat)
         browser.close()
 
-    write_locator_file(out_path, args.page, url, suggestions)
+    suggestions, components = result.suggestions, result.components
+    write_locator_file(out_path, args.page, url, suggestions, components)
 
-    width = max((len(s.name) for s in suggestions), default=10)
-    print(f"Scanned {url}: {len(suggestions)} elements\n")
+    names = [s.name for s in suggestions] + [f"  {s.name}" for c in components for s in c.locators]
+    width = max(map(len, names), default=10)
+    print(f"Scanned {url}: {len(suggestions)} elements, {len(components)} components\n")
     for s in suggestions:
         flag = "" if s.unique else "   <-- NOT UNIQUE, needs review"
         print(f"  {s.name:<{width}}  {s.spec.describe()}{flag}")
+    for c in components:
+        print(f"\n  component {c.name} ({c.class_name}): {c.root.describe()}, {c.matches} instances")
+        for s in c.locators:
+            print(f"    {s.name:<{width}}{s.spec.describe()}")
+        for skipped in c.skipped:
+            print(f"    skipped: {skipped}  <-- no locator shared by every instance")
     print(f"\nWrote {out_path}")
     return EXIT_OK
 
@@ -160,7 +170,8 @@ def run_verify(site: SiteConfig, args: argparse.Namespace) -> int:
                 applied = apply_fixes(locator_file, report.findings)
                 # A new entry can also supply a name the page object was missing.
                 added = {f.name for f in applied if f.kind == "new"}
-                applied += [f for f in report.findings if f.kind == "missing_key" and f.name in added]
+                applied += [f for f in report.findings
+                            if f.kind == "missing_key" and f.component is None and f.name in added]
             reports.append(report)
             blocks.append(render_text(report, args.strict, applied))
             remaining = [f for f in report.drift(args.strict) if f not in applied]

@@ -58,9 +58,18 @@ def _set_spec(entry: CommentedMap, spec: LocatorSpec, fallbacks: list[LocatorSpe
 def _set_matches(entry: CommentedMap, count: int) -> None:
     if "matches" in entry:
         entry["matches"] = count
-    else:
-        position = list(entry).index("unique") + 1 if "unique" in entry else len(entry)
-        entry.insert(position, "matches", count)
+        return
+    keys = list(entry)
+    after = next((k for k in ("unique", "root_fallbacks", "root") if k in entry), None)
+    entry.insert(keys.index(after) + 1 if after else len(keys), "matches", count)
+
+
+def _target(data: CommentedMap, f: Finding) -> CommentedMap:
+    """The YAML mapping a finding is about: a page locator, a component, or a locator inside one."""
+    if f.component is None:
+        return data["locators"][f.name]
+    component = data["components"][f.component]
+    return component["locators"][f.name] if f.name else component
 
 
 def _new_entry(finding: Finding) -> CommentedMap:
@@ -87,10 +96,11 @@ def apply_fixes(locator_file: Path, findings: list[Finding]) -> list[Finding]:
             # column: two spaces after "  <name>:", matching hand-written comments
             locators.yaml_add_eol_comment(ADDED_COMMENT, f.name, column=len(f.name) + 5)
         elif f.kind == "list_count":
-            _set_matches(locators[f.name], f.matches)
+            _set_matches(_target(data, f), f.matches)
         else:  # broken / ambiguous / changed with a replacement
-            _set_spec(locators[f.name], f.new, f.fallbacks)
-            locators[f.name]["unique"] = True
+            entry = _target(data, f)
+            _set_spec(entry, f.new, f.fallbacks)
+            entry["unique"] = True
         applied.append(f)
     if applied:
         buf = io.StringIO()

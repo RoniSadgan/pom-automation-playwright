@@ -17,7 +17,7 @@ FIXTURE = Path(__file__).parent / "fixtures" / "locator_strategies.html"
 @pytest.fixture
 def suggestions(page: Page):
     page.set_content(FIXTURE.read_text())
-    return {s.name: s for s in scan_page(page)}
+    return {s.name: s for s in scan_page(page).suggestions}
 
 
 # --- browser-based: full scan of the fixture page -------------------------------------------------
@@ -78,7 +78,7 @@ def test_scan_cleans_up_its_marker_attribute(page: Page):
 
 def test_every_unique_suggestion_resolves_to_one_element(page: Page):
     page.set_content(FIXTURE.read_text())
-    for s in scan_page(page):
+    for s in scan_page(page).suggestions:
         if s.unique:
             assert s.spec.resolve(page).count() == 1, s.name
 

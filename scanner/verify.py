@@ -9,6 +9,10 @@ Locator file keys that only verify reads (load_locators ignores the rest):
   ignore: [...]   top-level list of locators (a plain string is CSS) for elements left out on purpose.
                   An ignored element's descendants are ignored too, e.g. `- footer` skips footer links.
 Elements inside something a list entry (unique: false) matches belong to that list, not reported as new.
+
+Components (the `components:` section): the root must match at least one instance (a changed count is
+info, like a list), and each component locator must find exactly one element in *every* instance
+(`unique: false` ones: at least one). Everything inside an instance is covered, never reported as new.
 """
 
 from __future__ import annotations
@@ -18,20 +22,18 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import yaml
-from playwright.sync_api import Page
+from playwright.sync_api import Locator, Page
 
-from framework.locator_spec import STRATEGIES, LocatorEntry, LocatorSpec, load_locators
-from scanner.extract import SCAN_ATTR, clear_marks, collect_elements
+from framework.locator_spec import STRATEGIES, ComponentDef, LocatorEntry, LocatorSpec, load_components, load_locators
+from scanner.components import hits_per_instance
+from scanner.extract import COMPONENT_ATTR, SCAN_ATTR, clear_marks, collect_elements
 from scanner.models import ElementInfo
-from scanner.rank import ROLE_SUFFIX, choose_locator, element_name
+from scanner.rank import choose_locator, element_name, is_interactive
 
 # Drift: the locator file no longer describes the page. Info: worth knowing, not a failure by default.
 DRIFT_KINDS = ("broken", "ambiguous", "changed", "new", "missing_key")
 INFO_KINDS = ("list_count", "dynamic_absent")
 STRICT_KINDS = ("list_count",)  # info that --strict promotes to drift
-
-INTERACTIVE_TAGS = {"a", "button", "input", "select", "textarea"}
-INTERACTIVE_ROLES = (set(ROLE_SUFFIX) - {"heading"}) | {"menuitem"}
 
 # Scan ids of every element a locator matches (and optionally their marked descendants).
 _SCAN_IDS_JS = """
@@ -46,19 +48,29 @@ _SCAN_IDS_JS = """
 @dataclass
 class Finding:
     kind: str  # one of DRIFT_KINDS or INFO_KINDS
-    name: str  # locator name (for "new": the suggested name)
+    name: str  # locator name (for "new": the suggested name; "" for a component's root)
     detail: str
     old: LocatorSpec | None = None
     new: LocatorSpec | None = None  # proposed replacement, or the suggestion for a new element
     fallbacks: list[LocatorSpec] = field(default_factory=list)  # go with `new`
     matches: int | None = None  # list_count: the live count
+    component: str | None = None  # set for findings about a component (its root, or a locator inside it)
 
     @property
     def fixable(self) -> bool:
         return self.new is not None or self.kind == "list_count"
 
+    @property
+    def label(self) -> str:
+        """How the report names it: 'login_button', 'inventory_item' (root), 'inventory_item.price'."""
+        if self.component is None:
+            return self.name
+        return f"{self.component}.{self.name}" if self.name else self.component
+
     def to_dict(self) -> dict:
-        data: dict = {"kind": self.kind, "name": self.name, "detail": self.detail, "fixable": self.fixable}
+        data: dict = {"kind": self.kind, "name": self.label, "detail": self.detail, "fixable": self.fixable}
+        if self.component:
+            data["component"] = self.component
         if self.old:
             data["old"] = self.old.describe()
         if self.new:
@@ -112,10 +124,6 @@ def _scan_ids(page: Page, spec: LocatorSpec, with_descendants: bool = False) -> 
     return locator.count(), set(locator.evaluate_all(_SCAN_IDS_JS, [SCAN_ATTR, with_descendants]))
 
 
-def _is_interactive(el: ElementInfo) -> bool:
-    return el.tag in INTERACTIVE_TAGS or (el.role or "") in INTERACTIVE_ROLES
-
-
 def _rank(spec: LocatorSpec) -> int:
     return STRATEGIES.index(spec.strategy)
 
@@ -128,21 +136,26 @@ def _working_fallback(page: Page, entry: LocatorEntry) -> tuple[LocatorSpec, lis
     return None
 
 
-def verify_page(page: Page, entries: dict[str, LocatorEntry], ignore: list[LocatorSpec] = ()) -> list[Finding]:
-    """Compare locator entries with the page in its current state. Returns findings in entry order, new last."""
+def verify_page(page: Page, entries: dict[str, LocatorEntry], ignore: list[LocatorSpec] = (),
+                components: dict[str, ComponentDef] | None = None) -> list[Finding]:
+    """Compare locator entries (and components) with the page in its current state.
+    Returns findings in entry order, then components, new elements last."""
     elements = collect_elements(page)
     try:
-        return _verify(page, elements, entries, ignore)
+        return _verify(page, elements, entries, ignore, components or {})
     finally:
         clear_marks(page)
 
 
 def _verify(page: Page, elements: list[ElementInfo], entries: dict[str, LocatorEntry],
-            ignore: list[LocatorSpec]) -> list[Finding]:
+            ignore: list[LocatorSpec], components: dict[str, ComponentDef]) -> list[Finding]:
     by_id = {el.scan_id: el for el in elements}
     covered: set[str] = set()
     for spec in ignore:
         covered |= _scan_ids(page, spec, with_descendants=True)[1]
+    component_findings: list[Finding] = []
+    for name, component in components.items():
+        component_findings += _verify_component(page, name, component, covered)
 
     findings: list[Finding] = []
     unresolved: list[Finding] = []  # broken with no fallback fix yet
@@ -197,7 +210,51 @@ def _verify(page: Page, elements: list[ElementInfo], entries: dict[str, LocatorE
         if f.name in entries:  # same name as an entry that still works: a different element
             f.name = _free_name(f.name, taken)
             taken.add(f.name)
-    return findings + new
+    return findings + component_findings + new
+
+
+def _verify_component(page: Page, name: str, component: ComponentDef, covered: set[str]) -> list[Finding]:
+    """Root and per-instance locator checks. Adds every element inside an instance to `covered`."""
+    root = component.root
+    count, ids = _scan_ids(page, root.spec, with_descendants=True)
+    covered |= ids
+    if count == 0:
+        return [Finding("broken", "", "component root matches no elements", old=root.spec, component=name)]
+    findings = []
+    if root.matches is not None and count != root.matches:
+        findings.append(Finding("list_count", "", f"{count} instances (was {root.matches})",
+                                old=root.spec, matches=count, component=name))
+    roots = root.spec.resolve(page)
+    marks = [f"{name}:{i}" for i in range(count)]
+    roots.evaluate_all("(els, [a, n]) => els.forEach((e, i) => e.setAttribute(a, `${n}:${i}`))",
+                       [COMPONENT_ATTR, name])
+    for slot, entry in component.locators.items():
+        finding = _check_slot(roots, marks, slot, entry)
+        if finding:
+            finding.component = name
+            findings.append(finding)
+    return findings
+
+
+def _check_slot(roots: Locator, marks: list[str], slot: str, entry: LocatorEntry) -> Finding | None:
+    counts = hits_per_instance(roots, entry.spec, marks)
+    missing = sum(c == 0 for c in counts)
+    if missing == len(counts):
+        if entry.dynamic:
+            return Finding("dynamic_absent", slot, "dynamic, in no instance right now", old=entry.spec)
+        finding = Finding("broken", slot, "matches nothing in any instance", old=entry.spec)
+    elif missing and not entry.dynamic:
+        finding = Finding("broken", slot, f"missing in {missing} of {len(counts)} instances", old=entry.spec)
+    elif entry.unique and any(c > 1 for c in counts):
+        finding = Finding("ambiguous", slot, f"matches up to {max(counts)} elements in one instance", old=entry.spec)
+    else:
+        return None
+    for i, spec in enumerate(entry.fallbacks):
+        if all(c == 1 for c in hits_per_instance(roots, spec, marks)):
+            finding.new, finding.fallbacks = spec, entry.fallbacks[:i] + entry.fallbacks[i + 1 :]
+            finding.detail += "; a fallback works in every instance"
+            break
+    return finding
 
 
 def _better_locator(page: Page, name: str, entry: LocatorEntry, el: ElementInfo) -> list[Finding]:
@@ -219,7 +276,7 @@ def _new_elements(page: Page, uncovered: list[ElementInfo]) -> list[Finding]:
     names: set[str] = set()
     repeated: set[str] = set()  # non-unique locators already reported: one finding per group
     for el in uncovered:
-        if not _is_interactive(el):
+        if not is_interactive(el):
             continue
         choice = choose_locator(page, el)
         if choice is None:
@@ -251,53 +308,91 @@ def _free_name(base: str, taken: set[str]) -> str:
 
 
 @dataclass
+class ComponentClassInfo:
+    class_name: str
+    component: str  # its COMPONENT_NAME
+    loc_names: dict[str, int]
+
+
+@dataclass
 class PageObjectInfo:
     path: Path
     class_name: str
     loc_names: dict[str, int]  # locator name -> first line it's used on
+    component_roots: dict[str, int] = field(default_factory=dict)  # self.component_roots("x") calls
+    component_classes: list[ComponentClassInfo] = field(default_factory=list)  # in the same module
 
 
 def find_page_object(pages_dir: Path, page_name: str) -> PageObjectInfo | None:
-    """The class in pages_dir/*.py whose PAGE_NAME is page_name, and the names it passes to self.loc()."""
+    """The class in pages_dir/*.py whose PAGE_NAME is page_name, the names it passes to self.loc(),
+    and the component classes (COMPONENT_NAME = ...) defined in the same module."""
     for path in sorted(pages_dir.glob("*.py")):
         tree = ast.parse(path.read_text(), filename=str(path))
-        for node in tree.body:
-            if isinstance(node, ast.ClassDef) and _page_name(node) == page_name:
-                return PageObjectInfo(path, node.name, _loc_names(node))
+        classes = [node for node in tree.body if isinstance(node, ast.ClassDef)]
+        page_cls = next((c for c in classes if _class_constant(c, "PAGE_NAME") == page_name), None)
+        if page_cls:
+            return PageObjectInfo(
+                path, page_cls.name, _string_calls(page_cls, "loc"), _string_calls(page_cls, "component_roots"),
+                [ComponentClassInfo(c.name, _class_constant(c, "COMPONENT_NAME"), _string_calls(c, "loc"))
+                 for c in classes if _class_constant(c, "COMPONENT_NAME")],
+            )
     return None
 
 
-def _page_name(cls: ast.ClassDef) -> str | None:
+def _class_constant(cls: ast.ClassDef, name: str) -> str | None:
     for stmt in cls.body:
-        if (isinstance(stmt, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "PAGE_NAME" for t in stmt.targets)
+        if (isinstance(stmt, ast.Assign) and any(isinstance(t, ast.Name) and t.id == name for t in stmt.targets)
                 and isinstance(stmt.value, ast.Constant)):
             return stmt.value.value
     return None
 
 
-def _loc_names(cls: ast.ClassDef) -> dict[str, int]:
+def _string_calls(cls: ast.ClassDef, method: str) -> dict[str, int]:
+    """First string argument of every `<x>.method("...")` call in the class -> first line it's on."""
     names: dict[str, int] = {}
     for node in ast.walk(cls):
-        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "loc"
+        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == method
                 and node.args and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str)):
             names.setdefault(node.args[0].value, node.lineno)
     return names
 
 
-def check_page_object(info: PageObjectInfo, entries: dict[str, LocatorEntry], locator_file: Path) -> list[Finding]:
-    return [
+def check_page_object(info: PageObjectInfo, entries: dict[str, LocatorEntry], locator_file: Path,
+                      components: dict[str, ComponentDef] | None = None) -> list[Finding]:
+    components = components or {}
+    file = locator_file.name
+    findings = [
         Finding("missing_key", name, f'{info.class_name} uses self.loc("{name}") (line {line}) '
-                                     f"but {locator_file.name} has no such entry")
+                                     f"but {file} has no such entry")
         for name, line in info.loc_names.items()
         if name not in entries
     ]
+    findings += [
+        Finding("missing_key", "", f'{info.class_name} uses component_roots("{name}") (line {line}) '
+                                   f"but {file} has no such component", component=name)
+        for name, line in info.component_roots.items()
+        if name not in components
+    ]
+    for cls in info.component_classes:
+        if cls.component not in components:
+            findings.append(Finding("missing_key", "", f"{cls.class_name} has COMPONENT_NAME = "
+                                    f'"{cls.component}" but {file} has no such component', component=cls.component))
+            continue
+        findings += [
+            Finding("missing_key", name, f'{cls.class_name} uses self.loc("{name}") (line {line}) but component '
+                                         f'"{cls.component}" in {file} has no such locator', component=cls.component)
+            for name, line in cls.loc_names.items()
+            if name not in components[cls.component].locators
+        ]
+    return findings
 
 
 def verify_locator_file(page: Page, locator_file: Path, pages_dir: Path) -> tuple[list[Finding], PageObjectInfo | None]:
     """Everything for one page: live DOM checks plus the static page-object check."""
     entries = load_locators(locator_file)
-    findings = verify_page(page, entries, load_ignore(locator_file))
+    components = load_components(locator_file)
+    findings = verify_page(page, entries, load_ignore(locator_file), components)
     info = find_page_object(pages_dir, locator_file.stem)
     if info:
-        findings += check_page_object(info, entries, locator_file)
+        findings += check_page_object(info, entries, locator_file, components)
     return findings, info

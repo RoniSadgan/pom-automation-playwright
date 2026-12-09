@@ -28,7 +28,8 @@ class LocatorSpec:
         if self.strategy not in STRATEGIES:
             raise ValueError(f"Unknown strategy '{self.strategy}'. Expected one of {STRATEGIES}")
 
-    def resolve(self, page: Page) -> Locator:
+    def resolve(self, page: Page | Locator) -> Locator:
+        """Resolve against a page, or within a Locator (a component's root): both have the same get_by_* API."""
         match self.strategy:
             case "test_id":
                 attribute = self.attribute or "data-testid"
@@ -82,18 +83,41 @@ class LocatorEntry:
     matches: int | None = None  # element count the scanner saw, recorded for lists (unique: false)
 
 
-def load_locators(path: Path) -> dict[str, LocatorEntry]:
-    """Load a locators YAML file (as written by pom-scan, or by hand) into named entries."""
+@dataclass
+class ComponentDef:
+    """A repeated structure (e.g. a product card): a root locator matching every instance, plus locators
+    resolved *inside* one instance. `unique` on those means unique within an instance."""
+
+    root: LocatorEntry
+    locators: dict[str, LocatorEntry] = field(default_factory=dict)
+
+
+def _read(path: Path) -> dict:
     if not path.exists():
         raise FileNotFoundError(f"Locator file not found: {path}. Run pom-scan to create it.")
-    data = yaml.safe_load(path.read_text()) or {}
-    entries = {}
-    for name, raw in (data.get("locators") or {}).items():
-        entries[name] = LocatorEntry(
-            spec=LocatorSpec.from_dict(raw),
-            unique=raw.get("unique", True),
-            fallbacks=[LocatorSpec.from_dict(f) for f in raw.get("fallbacks", [])],
-            dynamic=raw.get("dynamic", False),
-            matches=raw.get("matches"),
-        )
-    return entries
+    return yaml.safe_load(path.read_text()) or {}
+
+
+def _entry(raw: dict) -> LocatorEntry:
+    return LocatorEntry(
+        spec=LocatorSpec.from_dict(raw),
+        unique=raw.get("unique", True),
+        fallbacks=[LocatorSpec.from_dict(f) for f in raw.get("fallbacks", [])],
+        dynamic=raw.get("dynamic", False),
+        matches=raw.get("matches"),
+    )
+
+
+def load_locators(path: Path) -> dict[str, LocatorEntry]:
+    """Load a locators YAML file (as written by pom-scan, or by hand) into named entries."""
+    return {name: _entry(raw) for name, raw in (_read(path).get("locators") or {}).items()}
+
+
+def load_components(path: Path) -> dict[str, ComponentDef]:
+    """Load the `components:` section of a locators YAML file."""
+    components = {}
+    for name, raw in (_read(path).get("components") or {}).items():
+        root = _entry({**raw["root"], "unique": False, "matches": raw.get("matches"),
+                       "fallbacks": raw.get("root_fallbacks", [])})
+        components[name] = ComponentDef(root, {n: _entry(r) for n, r in (raw.get("locators") or {}).items()})
+    return components

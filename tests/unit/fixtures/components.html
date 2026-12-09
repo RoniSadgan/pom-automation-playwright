@@ -1,0 +1,37 @@
+<!doctype html>
+<html><body>
+  <!-- Component fixture. Expectations:
+       - the three product cards become one "product" component (root: data-test="product")
+       - inside a card a bare role wins over role + name, unless the bare role isn't unique in the card
+       - the two .qty rows per card repeat too, but they're inside a card: the outermost group wins,
+         and their buttons have no locator shared by every card, so they are reported as skipped
+       - the social links repeat with one element each: too small to be a component, they stay flat -->
+  <header><a href="/">Home</a><button>Menu</button></header>
+  <ul class="products">
+    <li class="card" data-test="product">
+      <img src="backpack.png" alt="Backpack" data-test="img-backpack">
+      <div class="title"><a href="/p/backpack">Backpack</a></div>
+      <span class="price" data-test="price">$29.99</span>
+      <button data-test="add-backpack">Add to cart</button>
+      <div class="qty"><button aria-label="Decrease">-</button><button aria-label="Increase">+</button></div>
+      <div class="qty"><button aria-label="Decrease">-</button><button aria-label="Increase">+</button></div>
+    </li>
+    <li class="card" data-test="product">
+      <img src="bike-light.png" alt="Bike Light" data-test="img-bike-light">
+      <div class="title"><a href="/p/bike-light">Bike Light</a></div>
+      <span class="price" data-test="price">$9.99</span>
+      <button data-test="add-bike-light">Add to cart</button>
+      <div class="qty"><button aria-label="Decrease">-</button><button aria-label="Increase">+</button></div>
+      <div class="qty"><button aria-label="Decrease">-</button><button aria-label="Increase">+</button></div>
+    </li>
+    <li class="card" data-test="product">
+      <img src="onesie.png" alt="Onesie" data-test="img-onesie">
+      <div class="title"><a href="/p/onesie">Onesie</a></div>
+      <span class="price" data-test="price">$7.99</span>
+      <button data-test="add-onesie">Add to cart</button>
+      <div class="qty"><button aria-label="Decrease">-</button><button aria-label="Increase">+</button></div>
+      <div class="qty"><button aria-label="Decrease">-</button><button aria-label="Increase">+</button></div>
+    </li>
+  </ul>
+  <ul class="social"><li><a href="/x">X</a></li><li><a href="/fb">Facebook</a></li></ul>
+</body></html>
