@@ -1,0 +1,11 @@
+# Heroku "The Internet" practice site: https://the-internet.herokuapp.com
+base_url: https://the-internet.herokuapp.com
+
+pages:
+  login: /login
+  secure: /secure
+  checkboxes: /checkboxes
+
+credentials:
+  username: {env: THE_INTERNET_USERNAME, default: tomsmith}
+  password: {env: THE_INTERNET_PASSWORD, default: SuperSecretPassword!}

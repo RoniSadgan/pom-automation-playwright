@@ -1,0 +1,19 @@
+# Written by hand: this page needs a login, and the MVP scanner only scans public pages.
+page: secure
+# Opening this page directly redirects to login, so a generated smoke test would always fail.
+smoke_test: false
+locators:
+  heading:
+    strategy: role
+    value: heading
+    name: Secure Area
+    unique: true
+  flash_message:
+    strategy: css
+    value: '#flash'
+    unique: true
+  logout_button:
+    strategy: role
+    value: link
+    name: Logout
+    unique: true
