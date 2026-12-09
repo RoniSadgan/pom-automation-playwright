@@ -28,7 +28,7 @@ LABEL = {
 
 def _line(f: Finding, width: int, drift: bool) -> list[str]:
     symbol = SYMBOL[f.kind] if drift else "i"
-    head = f"  {symbol} {LABEL[f.kind]:<9}  {f.name:<{width}}"
+    head = f"  {symbol} {LABEL[f.kind]:<9}  {f.label:<{width}}"
     if f.kind == "new" and f.new:
         lines = [f"{head}  {f.new.describe()}"]
     elif f.kind == "changed":
@@ -51,7 +51,7 @@ def render_text(report: PageReport, strict: bool = False, applied: list[Finding]
         out.append(f"  error: {report.error}")
         return "\n".join(out)
     drift, info = report.drift(strict), report.info(strict)
-    width = max((len(f.name) for f in report.findings), default=0)
+    width = max((len(f.label) for f in report.findings), default=0)
     for f in drift:
         out += _line(f, width, drift=True)
     for f in info:

@@ -25,7 +25,7 @@ See README.md for the workflow and design decisions.
 .venv/bin/pytest -m "not users"                   # skip the slow SauceDemo multi-user matrix
 .venv/bin/pytest -m users -rxX                    # only the matrix, with xfail reasons
 .venv/bin/pytest path/to/test_file.py::test_name  # single test
-.venv/bin/pom-scan --site <site> --page <page>    # writes sites/<site>/locators/<page>.yaml
+.venv/bin/pom-scan --site <site> --page <page>    # writes sites/<site>/locators/<page>.yaml (--flat: no components)
 .venv/bin/pom-scan --site <site> --page <p> --user <u>   # scan as a user (auto for `auth: true` pages)
 .venv/bin/pom-scan --site <site> [--page p] --verify [--fix] [--strict] [--json]   # drift check: exit 1 on drift
 .venv/bin/pom-generate --site <site> [--page p]   # scaffolds missing page objects + smoke tests
@@ -36,6 +36,9 @@ See README.md for the workflow and design decisions.
 
 - `framework/` must stay site-agnostic. Site specifics belong in `config/sites/*.yaml` and `sites/<site>/`.
 - Locators live only in `sites/<site>/locators/*.yaml`. Page objects access them via `self.loc(name)` properties and never hold raw selectors.
+- Repeated structures (cards, rows) are components: a `components:` section in the YAML, and a `BaseComponent`
+  subclass in the page module whose `loc(name)` resolves inside one instance (see `InventoryItem`). Keep the page's
+  public API stable when moving lists to components; wrap all roots in the component for list reads.
 - Page objects have actions only and return the next page object. `expect` assertions belong in tests.
 - Generated files (`pages/*_page.py`, `tests/test_*_smoke.py`) are owned by humans after creation. Never run
   `pom-generate --force` on them without asking. Hand-written behaviour tests go in `tests/test_<page>.py`.

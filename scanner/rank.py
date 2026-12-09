@@ -37,9 +37,16 @@ ROLE_SUFFIX = {
     "tab": "tab",
     "heading": "heading",
 }
+INTERACTIVE_TAGS = {"a", "button", "input", "select", "textarea"}
+INTERACTIVE_ROLES = (set(ROLE_SUFFIX) - {"heading"}) | {"menuitem"}
 # Ids that look machine-generated (long digit runs, hex hashes, framework prefixes) are unstable.
 _GENERATED_ID = re.compile(r"\d{3,}|[a-f0-9]{8,}|^(ember|react|mui|ng-|:r)", re.IGNORECASE)
 _SIMPLE_ID = re.compile(r"^[A-Za-z][\w-]*$")
+
+
+def is_interactive(el: ElementInfo) -> bool:
+    """Something a user acts on (as opposed to a test-id carrying container or text)."""
+    return el.tag in INTERACTIVE_TAGS or (el.role or "") in INTERACTIVE_ROLES
 
 
 def build_candidates(el: ElementInfo) -> list[LocatorSpec]:
@@ -126,9 +133,12 @@ def element_name(el: ElementInfo) -> str:
     return base
 
 
-def suggest_locators(page: Page, elements: list[ElementInfo]) -> list[LocatorSuggestion]:
+def suggest_locators(page: Page, elements: list[ElementInfo],
+                     reserved: set[str] = frozenset()) -> list[LocatorSuggestion]:
+    """One suggestion per element (repeats of one non-unique locator become one list entry).
+    `reserved` names are avoided, e.g. the page-object members generated for components."""
     suggestions: list[LocatorSuggestion] = []
-    used_names: set[str] = set()
+    used_names: set[str] = set(reserved)
     lists: dict[str, LocatorSuggestion] = {}  # repeated elements (e.g. product cards) -> one list entry
     for el in elements:
         choice = choose_locator(page, el)

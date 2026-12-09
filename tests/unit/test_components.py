@@ -1,0 +1,233 @@
+"""Component tests: grouping repeated structures in the scanner, BaseComponent at runtime, the generator's
+component classes, and verify/fix on component locators. All offline, against tests/unit/fixtures."""
+
+from pathlib import Path
+
+import pytest
+from playwright.sync_api import Page, expect
+
+from framework.base_component import BaseComponent
+from framework.base_page import BasePage
+from framework.config import SiteConfig
+from framework.locator_spec import LocatorSpec, load_components, load_locators
+from framework.naming import component_members, plural
+from generator.render import generate_site
+from scanner import scan_page, write_locator_file
+from scanner.extract import COMPONENT_ATTR, SCAN_ATTR
+from scanner.fix import apply_fixes
+from scanner.verify import check_page_object, find_page_object, load_ignore, verify_page
+
+FIXTURE = Path(__file__).parent / "fixtures" / "components.html"
+SITE = SiteConfig(name="demo", base_url="https://example.test", pages={"shop": "/shop"})
+
+
+@pytest.fixture
+def scan(page: Page):
+    page.set_content(FIXTURE.read_text())
+    return scan_page(page)
+
+
+@pytest.fixture
+def product(scan):
+    assert [c.name for c in scan.components] == ["product"]
+    return scan.components[0]
+
+
+@pytest.fixture
+def locator_file(page: Page, scan, tmp_path: Path) -> Path:
+    """The fixture page's locator file, as pom-scan writes it."""
+    path = tmp_path / "sites" / "demo" / "locators" / "shop.yaml"
+    write_locator_file(path, "shop", "https://example.test/shop", scan.suggestions, scan.components)
+    return path
+
+
+# --- scanner: grouping -----------------------------------------------------------------------------
+
+
+def test_cards_become_one_component_with_a_shared_root(product):
+    assert product.root == LocatorSpec("test_id", "product", attribute="data-test")
+    assert product.matches == 3
+    assert product.root_fallbacks == [LocatorSpec("css", "li.card")]  # role=listitem also hits the social links
+    assert product.class_name == "Product"
+
+
+def test_component_locators_are_shared_by_every_instance(product):
+    slots = {s.name: s.spec for s in product.locators}
+    assert slots == {
+        "image": LocatorSpec("role", "img"),  # bare role: the alt text differs per card
+        "link": LocatorSpec("role", "link"),
+        "price": LocatorSpec("test_id", "price", attribute="data-test"),  # prefix-free name
+        # role=button alone also matches the qty buttons, so the shared name is needed
+        "add_to_cart_button": LocatorSpec("role", "button", name="Add to cart"),
+    }
+    price = next(s for s in product.locators if s.name == "price")
+    assert LocatorSpec("css", "span.price") in price.fallbacks
+
+
+def test_per_item_values_are_never_used(product):
+    for spec in [s.spec for s in product.locators] + [f for s in product.locators for f in s.fallbacks]:
+        assert "backpack" not in repr(spec).lower() and "$" not in repr(spec)
+
+
+def test_nested_repeats_without_a_shared_locator_are_skipped_not_dropped(product):
+    assert product.skipped == ["button Decrease", "button Increase"]
+
+
+def test_card_elements_leave_the_flat_list_and_small_repeats_stay(scan):
+    flat = {s.name for s in scan.suggestions}
+    assert {"home_link", "menu_button", "x_link", "facebook_link"} <= flat
+    assert not [name for name in flat if "add" in name or "price" in name or "backpack" in name]
+    assert not flat & component_members("product")
+
+
+def test_flat_scan_keeps_everything(page: Page):
+    page.set_content(FIXTURE.read_text())
+    result = scan_page(page, components=False)
+    assert result.components == []
+    assert any(s.spec == LocatorSpec("test_id", "add-backpack", attribute="data-test") for s in result.suggestions)
+
+
+def test_scan_cleans_up_both_marker_attributes(page: Page, scan):
+    assert page.locator(f"[{SCAN_ATTR}], [{COMPONENT_ATTR}]").count() == 0
+
+
+def test_locator_file_round_trips_components(locator_file):
+    component = load_components(locator_file)["product"]
+    assert component.root.spec == LocatorSpec("test_id", "product", attribute="data-test")
+    assert component.root.matches == 3
+    assert component.root.fallbacks == [LocatorSpec("css", "li.card")]
+    assert set(component.locators) == {"image", "link", "price", "add_to_cart_button"}
+    assert "price" not in load_locators(locator_file)  # component locators stay out of the page's own
+
+
+def test_plural():
+    assert [plural(n) for n in ("product", "entry", "box", "day")] == ["products", "entries", "boxes", "days"]
+
+
+# --- runtime: BaseComponent ------------------------------------------------------------------------
+
+
+def _classes(locator_file: Path):
+    class Product(BaseComponent):
+        COMPONENT_NAME = "product"
+        LOCATORS_FILE = locator_file
+
+        @property
+        def price(self):
+            return self.loc("price")
+
+    class ShopPage(BasePage):
+        PAGE_NAME = "shop"
+        LOCATORS_FILE = locator_file
+
+    return Product, ShopPage
+
+
+def test_component_locators_resolve_inside_one_instance(page: Page, locator_file: Path):
+    Product, ShopPage = _classes(locator_file)
+    shop = ShopPage(page, SITE)
+    expect(shop.component_roots("product")).to_have_count(3)
+    expect(shop.component(Product, has_text="Bike Light").price).to_have_text("$9.99")
+    assert [p.price.inner_text() for p in shop.components(Product)] == ["$29.99", "$9.99", "$7.99"]
+
+
+def test_component_over_all_roots_gives_list_locators(page: Page, locator_file: Path):
+    Product, ShopPage = _classes(locator_file)
+    all_cards = Product(ShopPage(page, SITE).component_roots("product"))
+    expect(all_cards.price).to_have_count(3)
+
+
+def test_unknown_component_locator_names_the_available_ones(page: Page, locator_file: Path):
+    Product, ShopPage = _classes(locator_file)
+    with pytest.raises(KeyError, match=r"No locator named 'size' in component 'product'.*'price'"):
+        Product(ShopPage(page, SITE).component_roots("product")).loc("size")
+
+
+# --- generator -------------------------------------------------------------------------------------
+
+
+@pytest.fixture
+def generated(locator_file: Path, tmp_path: Path) -> tuple[str, str]:
+    config = tmp_path / "config"
+    config.mkdir()
+    (config / "demo.yaml").write_text("base_url: https://example.test\npages:\n  shop: /shop\n")
+    generate_site("demo", sites_dir=tmp_path / "sites", config_dir=config)
+    site = tmp_path / "sites" / "demo"
+    return (site / "pages" / "shop_page.py").read_text(), (site / "tests" / "test_shop_smoke.py").read_text()
+
+
+def test_generated_page_object_has_a_component_class(generated):
+    source, smoke = generated
+    compile(source, "shop_page.py", "exec")
+    compile(smoke, "test_shop_smoke.py", "exec")
+    assert "class Product(BaseComponent):" in source
+    assert 'COMPONENT_NAME = "product"' in source
+    for slot in ("image", "link", "price", "add_to_cart_button"):
+        assert f'return self.loc("{slot}")' in source
+    assert "def products(self) -> Locator:" in source
+    assert "def product_list(self) -> list[Product]:" in source
+    assert "def product(self, has_text: str) -> Product:" in source
+    assert source.index("class Product(") < source.index("class ShopPage(")
+    assert "expect(shop_page.products.first).to_be_visible()" in smoke
+
+
+# --- verify / fix ----------------------------------------------------------------------------------
+
+
+def _verify(page: Page, html: str, locator_file: Path) -> dict:
+    page.set_content(html)
+    findings = verify_page(page, load_locators(locator_file), load_ignore(locator_file),
+                           load_components(locator_file))
+    return {f.label: f for f in findings}
+
+
+def test_unchanged_page_has_no_component_drift(page: Page, locator_file: Path):
+    assert _verify(page, FIXTURE.read_text(), locator_file) == {}
+
+
+def test_component_drift_is_reported_per_instance_and_fixed(page: Page, locator_file: Path):
+    html = FIXTURE.read_text()
+    html = html.replace('data-test="price"', 'data-test="cost"')  # renamed in every card
+    first_card_end = html.index("</li>") + len("</li>")
+    html = html[: html.index('    <li class="card"')] + html[first_card_end:]  # one card fewer
+    drift = _verify(page, html, locator_file)
+
+    price = drift["product.price"]
+    assert price.kind == "broken" and price.component == "product"
+    assert price.new == LocatorSpec("css", "span.price")  # the fallback works in every card
+    count = drift["product"]
+    assert count.kind == "list_count" and count.matches == 2
+    assert not [f for f in drift.values() if f.kind == "new"]  # card internals are covered
+
+    apply_fixes(locator_file, list(drift.values()))
+    component = load_components(locator_file)["product"]
+    assert component.locators["price"].spec == LocatorSpec("css", "span.price")
+    assert component.root.matches == 2
+    assert _verify(page, html, locator_file) == {}
+
+
+def test_slot_missing_in_some_instances_is_broken(page: Page, locator_file: Path):
+    html = FIXTURE.read_text().replace('<button data-test="add-onesie">Add to cart</button>', "")
+    drift = _verify(page, html, locator_file)
+    assert drift["product.add_to_cart_button"].detail.startswith("missing in 1 of 3 instances")
+
+
+def test_page_object_component_classes_are_checked(locator_file: Path, tmp_path: Path):
+    pages = tmp_path / "pages"
+    pages.mkdir()
+    (pages / "shop_page.py").write_text(
+        "class Product(BaseComponent):\n"
+        '    COMPONENT_NAME = "product"\n'
+        "    def size(self):\n"
+        '        return self.loc("size")\n'
+        "class Review(BaseComponent):\n"
+        '    COMPONENT_NAME = "review"\n'
+        "class ShopPage(BasePage):\n"
+        '    PAGE_NAME = "shop"\n'
+        "    def cards(self):\n"
+        '        return self.component_roots("product")\n'
+    )
+    info = find_page_object(pages, "shop")
+    findings = check_page_object(info, load_locators(locator_file), locator_file, load_components(locator_file))
+    assert sorted(f.label for f in findings) == ["product.size", "review"]
+    assert all(f.kind == "missing_key" for f in findings)

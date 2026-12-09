@@ -4,17 +4,37 @@ from __future__ import annotations
 
 from functools import cache
 from pathlib import Path
-from typing import ClassVar, Self
+from typing import TYPE_CHECKING, ClassVar, Self, TypeVar
 
 from playwright.sync_api import Locator, Page
 
 from framework.config import SiteConfig
-from framework.locator_spec import LocatorEntry, load_locators
+from framework.locator_spec import ComponentDef, LocatorEntry, load_components, load_locators
+
+if TYPE_CHECKING:
+    from framework.base_component import BaseComponent
+
+C = TypeVar("C", bound="BaseComponent")
 
 
 @cache
 def _cached_locators(path: Path) -> dict[str, LocatorEntry]:
     return load_locators(path)
+
+
+@cache
+def _cached_components(path: Path) -> dict[str, ComponentDef]:
+    return load_components(path)
+
+
+def component_def(path: Path, name: str) -> ComponentDef:
+    components = _cached_components(path)
+    try:
+        return components[name]
+    except KeyError:
+        raise KeyError(
+            f"No component named '{name}' in {path.name}. Available: {sorted(components)}"
+        ) from None
 
 
 class BasePage:
@@ -54,3 +74,17 @@ class BasePage:
                 f"Available: {sorted(locators)}. Was it renamed by a rescan?"
             ) from None
         return entry.spec.resolve(self.page)
+
+    # --- components (repeated structures such as product cards) --------------------------------
+
+    def component_roots(self, name: str) -> Locator:
+        """One locator matching the root of every instance of a component, e.g. all product cards."""
+        return component_def(self.LOCATORS_FILE, name).root.spec.resolve(self.page)
+
+    def components(self, cls: type[C]) -> list[C]:
+        """Every instance currently on the page, in page order. Like all(), this doesn't wait."""
+        return [cls(root, self) for root in self.component_roots(cls.COMPONENT_NAME).all()]
+
+    def component(self, cls: type[C], *, has_text: str | None = None, has: Locator | None = None) -> C:
+        """The instance that contains `has_text` (substring) or the element `has`, e.g. one product card."""
+        return cls(self.component_roots(cls.COMPONENT_NAME).filter(has_text=has_text, has=has), self)
