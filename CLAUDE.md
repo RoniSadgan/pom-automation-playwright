@@ -11,8 +11,9 @@ See README.md for the workflow and design decisions.
 ## Environment
 
 - Python 3.15 virtualenv at `.venv/`. The project is installed editable (`.venv/bin/pip install -e .`), and dependencies are listed in `pyproject.toml`.
-- `pytest-playwright` provides the `page`/`browser` fixtures. The root `conftest.py` adds `site_config`, which is worked out
-  from the test's path (`sites/<site>/...`). Site-specific fixtures live in `sites/<site>/conftest.py`.
+- `pytest-playwright` provides the `page`/`browser`/`new_context` fixtures. The root `conftest.py` adds `site_config`
+  (worked out from the test's path, `sites/<site>/...`), `login_as(user)` and `logged_in_page`. These log in once per
+  user per session via `sites/<site>/auth.py` and reuse the storage state. Site-specific fixtures live in `sites/<site>/conftest.py`.
 - Browser binaries: `.venv/bin/playwright install chromium`
 
 ## Commands
@@ -21,9 +22,13 @@ See README.md for the workflow and design decisions.
 .venv/bin/pytest                                  # all tests (unit + live sites)
 .venv/bin/pytest tests/unit                       # offline scanner/generator tests
 .venv/bin/pytest -m "not live"                    # skip tests that hit real websites
+.venv/bin/pytest -m "not users"                   # skip the slow SauceDemo multi-user matrix
+.venv/bin/pytest -m users -rxX                    # only the matrix, with xfail reasons
 .venv/bin/pytest path/to/test_file.py::test_name  # single test
 .venv/bin/pom-scan --site <site> --page <page>    # writes sites/<site>/locators/<page>.yaml
+.venv/bin/pom-scan --site <site> --page <p> --user <u>   # scan as a user (auto for `auth: true` pages)
 .venv/bin/pom-generate --site <site> [--page p]   # scaffolds missing page objects + smoke tests
+.venv/bin/pom-auth --site <site> [--user u] [--manual]   # save a login session to .auth/ (gitignored)
 ```
 
 ## Conventions
@@ -34,6 +39,11 @@ See README.md for the workflow and design decisions.
 - Generated files (`pages/*_page.py`, `tests/test_*_smoke.py`) are owned by humans after creation. Never run
   `pom-generate --force` on them without asking. Hand-written behaviour tests go in `tests/test_<page>.py`.
 - Hand-written YAML entries skip the scanner's uniqueness check, so verify new ones by running the tests.
+- Users come from `site_config.user(name)`. Never hard-code credentials in tests.
+- In `sites/saucedemo/tests/test_users.py`, add an `xfail(strict=True)` only for a failure you have seen on the live site,
+  and give it a reason.
+- Page objects for lists that render after navigation should wait for content in `wait_until_loaded()`
+  (see `InventoryPage`), because list reads like `all_inner_texts()` don't auto-wait.
 
 ## Hooks
 

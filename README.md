@@ -26,6 +26,21 @@ It's demonstrated on two practice sites with different markup styles:
 4. **You own the generated code**: add actions (`login()`, `add_to_cart()`) and write behaviour tests.
    The generator never overwrites existing files unless you pass `--force`.
 
+### Pages behind a login
+
+Mark the page in the site config: `inventory: {path: /inventory.html, auth: true}`. Then:
+
+- **`pom-scan`** logs in first through the site's `sites/<site>/auth.py` hook, which reuses the
+  existing `LoginPage.login()`. It saves the session as a Playwright storage-state file, then scans
+  in a context with those cookies. `--user problem` scans as a different user. For sites with
+  CAPTCHA or MFA, run `pom-auth --manual` to log in by hand, then use `pom-scan --storage-state <file>`.
+- **Tests** log in through the UI only once per user per test run (`storage_state_for`). After that,
+  `logged_in_page` / `login_as("problem")` start already logged in. Generated smoke tests for `auth: true`
+  pages use `logged_in_page` automatically.
+- **Redirect guard:** if the browser doesn't stay on the requested page, `pom-scan` stops with an
+  error. Without this check, scanning a protected page would silently scan the login page it was sent to.
+- Saved sessions go to `.auth/` (gitignored), because they contain session cookies.
+
 ### Locator priority
 
 | # | Strategy | Example | Why this rank |
@@ -40,6 +55,32 @@ It's demonstrated on two practice sites with different markup styles:
 
 XPath and `nth()` are never generated, because they encode page structure, and structure changes most often.
 If nothing is unique, the element is still written, flagged `unique: false`, so a human decides.
+Repeated elements (six product cards with the same `data-test`) become **one list entry** with a
+`matches: 6` count, not six entries. The page object then narrows the list by content, e.g. `item("Sauce Labs Backpack")`.
+
+## Multi-user bug detection (SauceDemo)
+
+SauceDemo has test users with deliberate bugs. `sites/saucedemo/tests/test_users.py` runs **the same
+checks for every user**. Each known bug is marked `xfail(strict=True)` with a reason:
+
+| Check | standard | problem | performance_glitch | error | visual |
+|---|---|---|---|---|---|
+| can log in | ✅ | ✅ | ✅ | ✅ | ✅ |
+| login < 3 s | ✅ | ✅ | ❌ ~5.8 s | ✅ | ✅ |
+| catalogue matches standard user | ✅ | ✅ | ✅ | ✅ | ❌ random prices |
+| each product has its own image | ✅ | ❌ all 404 | ✅ | ✅ | ❌ Backpack 404 |
+| add + remove every product | ✅ | ❌ | ✅ | ❌ JS error | ✅ |
+| sort by price | ✅ | ❌ | ✅ | ❌ alert | ❌ |
+| sort by name Z→A | ✅ | ❌ | ✅ | ❌ alert | ✅ |
+
+Why `xfail(strict=True)` and not separate "assert the bug exists" tests:
+- One test describes correct behaviour. Bugs are *exceptions* recorded next to it, with a reason.
+- The suite stays green while the known bugs are there. If a bug stops happening, the test XPASSes
+  and strict mode turns that into a failure, so stale expectations don't go unnoticed.
+- Every ❌ above was **observed on the live site before it was marked**. The matrix also found the
+  visual user's broken Backpack image, which manual exploration had missed.
+
+`locked_out_user` is covered in `test_login.py`: its login is rejected with an error message.
 
 ## Project layout
 
@@ -48,17 +89,19 @@ config/sites/<site>.yaml     base URL, page paths, credential env vars. Everythi
 framework/                   site-agnostic core
   base_page.py               BasePage: open(), wait_until_loaded(), loc(name)
   locator_spec.py            LocatorSpec: strategy + value -> Playwright Locator; YAML loading
-  config.py                  SiteConfig + load_site()
-scanner/                     locator discovery (extract.py -> rank.py -> YAML)
+  config.py                  SiteConfig + load_site(): pages, protected pages, named users
+  auth.py                    log in + save storage state; `pom-auth` command
+scanner/                     locator discovery (extract.py -> rank.py -> YAML) + redirect guard
 generator/                   Jinja2 templates + render.py
 sites/<site>/
   locators/<page>.yaml       locator data (scanned, then reviewed)
   pages/<page>_page.py       page objects: locators + actions, no assertions
   tests/test_<page>_smoke.py generated smoke tests
   tests/test_<page>.py       hand-written behaviour tests
+  auth.py                    log_in(page, site, user): how to log in to this site
   conftest.py                site fixtures (e.g. logged-in `inventory_page`)
-tests/unit/                  offline tests for the scanner and generator
-conftest.py                  `site_config` fixture (worked out from the test's folder)
+tests/unit/                  offline tests for config, scanner, redirect guard and generator
+conftest.py                  `site_config` (from the test's folder), `login_as`, `logged_in_page`
 ```
 
 ## Setup
@@ -76,18 +119,24 @@ playwright install chromium
 pytest
 pytest tests/unit            # offline only
 pytest -m "not live"         # skip tests that hit real websites
+pytest -m "not users"        # skip the multi-user matrix (the slowest part, ~90 s)
+pytest -m users -rxX         # only the matrix, listing each expected failure's reason
 pytest sites/saucedemo --headed --slowmo 300   # watch it run
 
 # Add a new page or site
 pom-scan --site the_internet --page login      # writes sites/the_internet/locators/login.yaml
+pom-scan --site saucedemo --page inventory     # `auth: true` page: logs in first
+pom-scan --site saucedemo --page inventory --user visual   # scan as another user
 pom-generate --site the_internet               # scaffolds missing page objects + smoke tests
+pom-auth --site saucedemo [--user problem] [--manual]      # just save a login session
 ```
 
-To add a **new site**: create `config/sites/<name>.yaml` with `base_url` and `pages`, then scan and generate.
+To add a **new site**: create `config/sites/<name>.yaml` with `base_url`, `pages` and `users`. For pages
+behind a login, also add `sites/<name>/auth.py`. Then scan and generate.
 Failed tests save a screenshot and a trace in `test-results/` (`playwright show-trace <trace.zip>`).
 
-Credentials come from env vars named in the site config (for example `SAUCEDEMO_PASSWORD`). The defaults are the
-public demo values.
+Users are named in the site config (`site_config.user("locked_out")`). Any value can come from an env var
+(for example `SAUCEDEMO_PASSWORD`). The defaults are the public demo values.
 
 ## Design decisions
 
@@ -95,7 +144,7 @@ public demo values.
   not editing Python. Page objects never contain raw selectors.
 - **Generate once, then own it.** Always regenerating would wipe out hand-written actions. The
   trade-off is that template improvements don't reach existing files. `smoke_test: false` in a YAML
-  opts a page out of smoke tests, for example pages that require a login.
+  opts a page out of smoke tests, for example a confirmation page you can only reach by finishing a flow.
 - **Fallbacks are informational, not "self-healing".** The scanner records alternative unique
   locators, but they're never tried automatically at runtime. A silently-switched locator hides real UI
   changes and can make tests pass for the wrong reason. When the main locator breaks, the test fails,
@@ -109,8 +158,11 @@ public demo values.
 
 ## Limitations / next steps
 
-- The scanner sees one page in one state. Pages behind a login (`inventory`, `secure`) have hand-written YAML.
-  Next: scanning with saved auth (`storage_state`).
+- The scanner sees one page in one state. Elements that only appear after an action (error messages,
+  cart badge) are still added to the YAML by hand.
+- No component detection: inside repeated cards, the scanner still lists per-item elements (one
+  add-to-cart button per product) and sometimes picks content as a locator (`text="$29.99"`). Review
+  replaces these with list locators. Next: detect repeated subtrees and suggest a component object.
 - `pom-scan --verify`: re-check committed YAML against the live site and report broken locators.
 - Shadow DOM and iframes aren't scanned.
 - GitHub Actions CI.
