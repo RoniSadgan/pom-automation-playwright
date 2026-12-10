@@ -10,6 +10,7 @@ from scanner.models import ElementInfo
 
 SCAN_ATTR = "data-pom-scan-id"
 COMPONENT_ATTR = "data-pom-component"  # "<group>:<instance>" on repeated-structure roots, during a scan
+SIBLING_ATTR = "data-pom-sibling"  # "<parent>:<child>" on possible instance roots, while components are grouped
 TEST_ID_ATTRIBUTES = ("data-testid", "data-test", "data-qa", "data-cy")
 
 INTERACTIVE_SELECTOR = ", ".join(
@@ -101,5 +102,5 @@ def collect_elements(page: Page) -> list[ElementInfo]:
 def clear_marks(page: Page) -> None:
     page.evaluate(
         "(attrs) => attrs.forEach(a => document.querySelectorAll(`[${a}]`).forEach(el => el.removeAttribute(a)))",
-        [SCAN_ATTR, COMPONENT_ATTR],
+        [SCAN_ATTR, COMPONENT_ATTR, SIBLING_ATTR],
     )
