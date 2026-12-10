@@ -41,8 +41,9 @@ def class_name(page_name: str) -> str:
 
 
 def pick_key_locators(locators: list[dict]) -> list[str]:
-    """Locators the smoke test checks: unique form controls and buttons first, else the first few unique ones."""
-    unique = [loc["name"] for loc in locators if loc["unique"]]
+    """Locators the smoke test checks: unique form controls and buttons first, else the first few unique ones.
+    Dynamic ones are never picked: they aren't on the page as loaded."""
+    unique = [loc["name"] for loc in locators if loc["unique"] and not loc.get("dynamic")]
     key = [name for name in unique if name.endswith(KEY_SUFFIXES)] or unique[:3]
     return key[:MAX_KEY_LOCATORS]
 
@@ -69,7 +70,8 @@ def generate_page(site: str, page: str, force: bool = False, sites_dir: Path = S
     # `smoke_test: false` in the YAML opts a page out, e.g. pages you can't open directly without logging in.
     wants_smoke_test = (yaml.safe_load(locator_file.read_text()) or {}).get("smoke_test", True)
     locators = [
-        {"name": name, "unique": e.unique, "describe": e.spec.describe()} for name, e in entries.items()
+        {"name": name, "unique": e.unique, "describe": e.spec.describe(), "dynamic": e.dynamic}
+        for name, e in entries.items()
     ]
     components = [
         {

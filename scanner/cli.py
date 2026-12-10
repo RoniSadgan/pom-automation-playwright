@@ -16,6 +16,7 @@ from framework.auth import create_storage_state
 from framework.config import SiteConfig, load_site
 from scanner import RedirectedError, ensure_on_page, scan_page, write_locator_file
 from scanner.components import MIN_SLOT_INSTANCES
+from scanner.states import StateError, scan_states
 
 EXIT_OK, EXIT_DRIFT, EXIT_ERROR = 0, 1, 2
 
@@ -70,6 +71,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--headed", action="store_true", help="show the browser while scanning")
     parser.add_argument("--flat", action="store_true",
                         help="don't group repeated structures (cards, rows) into components")
+    states = parser.add_argument_group("page states (configured under pages.<page>.states)")
+    states.add_argument("--state", help="run only this state (default: every state configured for the page)")
+    states.add_argument("--no-states", action="store_true", help="scan the page as loaded only")
+    parser.add_argument("--out", type=Path,
+                        help="write the locator file here instead of sites/<site>/locators/<page>.yaml")
     verify = parser.add_argument_group("drift detection")
     verify.add_argument("--verify", action="store_true",
                         help="compare existing locator files and page objects with the live page; exit 1 on drift")
@@ -82,6 +88,10 @@ def main(argv: list[str] | None = None) -> int:
 
     if (args.fix or args.strict or args.json) and not args.verify:
         parser.error("--fix, --strict and --json need --verify")
+    if args.verify and (args.state or args.no_states or args.out):
+        parser.error("--state, --no-states and --out are for scanning, not --verify")
+    if args.state and args.no_states:
+        parser.error("--state and --no-states can't be combined")
     if not args.verify and not args.page:
         parser.error("--page is required (unless you use --verify)")
 
@@ -93,18 +103,23 @@ def main(argv: list[str] | None = None) -> int:
 
 def run_scan(site: SiteConfig, args: argparse.Namespace) -> int:
     url = site.url_for(args.page)
-    out_path = site.site_dir / "locators" / f"{args.page}.yaml"
+    locator_dir = site.site_dir / "locators"
+    out_path = args.out or locator_dir / f"{args.page}.yaml"
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=not args.headed)
+        opener = PageOpener(browser, site, args.user, args.storage_state)
         try:
-            page = PageOpener(browser, site, args.user, args.storage_state).open(args.page)
-        except RedirectedError as exc:
+            page = opener.open(args.page)
+            result = scan_page(page, components=not args.flat)
+            dynamic = [] if args.no_states else scan_states(opener.open, site, args.page, page, result,
+                                                             locator_dir, only=args.state)
+        except (RedirectedError, StateError) as exc:
             print(f"error: {exc}\nNothing was written.", file=sys.stderr)
             return EXIT_ERROR
-        result = scan_page(page, components=not args.flat)
-        browser.close()
+        finally:
+            browser.close()
 
-    suggestions, components = result.suggestions, result.components
+    suggestions, components = result.suggestions + dynamic, result.components
     write_locator_file(out_path, args.page, url, suggestions, components)
 
     names = [s.name for s in suggestions] + [f"  {s.name}" for c in components for s in c.locators]
@@ -112,6 +127,8 @@ def run_scan(site: SiteConfig, args: argparse.Namespace) -> int:
     print(f"Scanned {url}: {len(suggestions)} elements, {len(components)} components\n")
     for s in suggestions:
         flag = "" if s.unique else "   <-- NOT UNIQUE, needs review"
+        if s.dynamic:
+            flag += f"   (dynamic: appears in state '{s.state}')"
         print(f"  {s.name:<{width}}  {s.spec.describe()}{flag}")
     for c in components:
         print(f"\n  component {c.name} ({c.class_name}): {c.root.describe()}, {c.matches} instances")
