@@ -166,14 +166,16 @@ def run_verify(site: SiteConfig, args: argparse.Namespace) -> int:
                 if info:
                     report.page_object, report.page_object_class = info.path, info.class_name
                     report.page_object_locs = frozenset(info.loc_names)
+                    report.component_classes = {c.component: (c.class_name, frozenset(c.loc_names))
+                                                for c in info.component_classes}
                 page.context.close()
             applied = []
             if args.fix and not report.error:
                 applied = apply_fixes(locator_file, report.findings)
                 # A new entry can also supply a name the page object was missing.
-                added = {f.name for f in applied if f.kind == "new"}
+                added = {(f.component, f.name) for f in applied if f.kind == "new"}
                 applied += [f for f in report.findings
-                            if f.kind == "missing_key" and f.component is None and f.name in added]
+                            if f.kind == "missing_key" and f.name and (f.component, f.name) in added]
             reports.append(report)
             blocks.append(render_text(report, args.strict, applied))
             remaining = [f for f in report.drift(args.strict) if f not in applied]

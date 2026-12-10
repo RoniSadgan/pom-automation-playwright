@@ -156,7 +156,12 @@ new. For components, the root must still match (a changed instance count is `i l
 locator must find exactly one element in every instance (`- broken  inventory_item.price  missing in 1 of
 6 instances`). An `optional: true` locator may be missing from some instances; missing from all of them is
 `broken` (unless it's also `dynamic`), and a fallback for it qualifies if it finds at most one element per
-instance in at least 2 instances. `--fix` edits YAML with ruamel.yaml's round-trip mode, so
+instance in at least 2 instances. Elements inside an instance that no component locator finds are offered
+as new component locators by the same rules `pom-scan` uses (`+ new  inventory_item.badge`, optional if
+not in every instance), and `--fix` adds them to the component. A broken component locator whose element is
+suggested under the same name (a renamed test id) is fixed instead of reported as broken + new. List
+elements you left out of a component on purpose under that component's own `ignore:` (resolved inside each
+instance), e.g. `ignore: [.inventory_item_img a]`, so they aren't suggested again. `--fix` edits YAML with ruamel.yaml's round-trip mode, so
 comments, key order and quoting survive and the diff shows only real changes. It never deletes a broken
 entry and never edits page objects: it prints `@property` stubs for new entries instead.
 
@@ -273,9 +278,9 @@ Users are named in the site config (`site_config.user("locked_out")`). Any value
 
 - The scanner sees one page in one state. Elements that only appear after an action (error messages,
   cart badge) are still added to the YAML by hand, marked `dynamic: true` so `--verify` allows them to be absent.
-- An element in exactly one instance (the only "Sale" badge on the page) is `skipped`. Add it by hand
-  with `optional: true`, or scan a page state where it appears in more instances. `--verify` doesn't
-  suggest *new* component locators.
+- An element in exactly one instance (the only "Sale" badge on the page) is `skipped` by the scanner and
+  never suggested by `--verify`. Add it by hand with `optional: true`, or scan a page state where it
+  appears in more instances.
 - Optional locators made from text or an accessible name could pick up a value two items share by chance
   (two products priced `$9.99`). Review `optional: true` entries before committing.
 - Shadow DOM and iframes aren't scanned.
