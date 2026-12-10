@@ -6,6 +6,8 @@ then each YAML entry is resolved and the scan ids it hits tell us which elements
 
 Locator file keys that only verify reads (load_locators ignores the rest):
   dynamic: true   on an entry: it only appears after a user action, so being absent is not drift.
+  optional: true  on a component locator: missing from some instances by design (a "Sale" badge), so
+                  only "missing from every instance" is drift (unless it's dynamic too).
   ignore: [...]   top-level list of locators (a plain string is CSS) for elements left out on purpose.
                   An ignored element's descendants are ignored too, e.g. `- footer` skips footer links.
 Elements inside something a list entry (unique: false) matches belong to that list, not reported as new.
@@ -25,7 +27,7 @@ import yaml
 from playwright.sync_api import Locator, Page
 
 from framework.locator_spec import STRATEGIES, ComponentDef, LocatorEntry, LocatorSpec, load_components, load_locators
-from scanner.components import hits_per_instance
+from scanner.components import MIN_SLOT_INSTANCES, hits_per_instance
 from scanner.extract import COMPONENT_ATTR, SCAN_ATTR, clear_marks, collect_elements
 from scanner.models import ElementInfo
 from scanner.rank import choose_locator, element_name, is_interactive
@@ -243,18 +245,26 @@ def _check_slot(roots: Locator, marks: list[str], slot: str, entry: LocatorEntry
         if entry.dynamic:
             return Finding("dynamic_absent", slot, "dynamic, in no instance right now", old=entry.spec)
         finding = Finding("broken", slot, "matches nothing in any instance", old=entry.spec)
-    elif missing and not entry.dynamic:
+    elif missing and not (entry.dynamic or entry.optional):
         finding = Finding("broken", slot, f"missing in {missing} of {len(counts)} instances", old=entry.spec)
     elif entry.unique and any(c > 1 for c in counts):
         finding = Finding("ambiguous", slot, f"matches up to {max(counts)} elements in one instance", old=entry.spec)
     else:
         return None
     for i, spec in enumerate(entry.fallbacks):
-        if all(c == 1 for c in hits_per_instance(roots, spec, marks)):
+        if _fallback_works(hits_per_instance(roots, spec, marks), entry.optional):
             finding.new, finding.fallbacks = spec, entry.fallbacks[:i] + entry.fallbacks[i + 1 :]
             finding.detail += "; a fallback works in every instance"
             break
     return finding
+
+
+def _fallback_works(counts: list[int], optional: bool) -> bool:
+    """Exactly one element in every instance; for an optional slot, at most one in every instance and
+    one in at least MIN_SLOT_INSTANCES of them (the scanner's own rule)."""
+    if not optional:
+        return all(c == 1 for c in counts)
+    return all(c <= 1 for c in counts) and sum(counts) >= min(MIN_SLOT_INSTANCES, len(counts))
 
 
 def _better_locator(page: Page, name: str, entry: LocatorEntry, el: ElementInfo) -> list[Finding]:
