@@ -49,8 +49,10 @@ def is_interactive(el: ElementInfo) -> bool:
     return el.tag in INTERACTIVE_TAGS or (el.role or "") in INTERACTIVE_ROLES
 
 
-def build_candidates(el: ElementInfo) -> list[LocatorSpec]:
-    """All plausible locators for an element, in priority order (not yet checked on the page)."""
+def build_candidates(el: ElementInfo, static_text: bool = True) -> list[LocatorSpec]:
+    """All plausible locators for an element, in priority order (not yet checked on the page).
+    static_text=False: no text locator for non-interactive elements, whose text is often the part that
+    varies (a message: "Username is required" vs "Password is required")."""
     candidates = [
         LocatorSpec("test_id", value, attribute=attr) for attr, value in el.test_ids.items() if value
     ]
@@ -66,7 +68,7 @@ def build_candidates(el: ElementInfo) -> list[LocatorSpec]:
         candidates.append(LocatorSpec("label", el.label))
     if el.placeholder:
         candidates.append(LocatorSpec("placeholder", el.placeholder))
-    if el.text and len(el.text) <= MAX_TEXT_LENGTH:
+    if el.text and len(el.text) <= MAX_TEXT_LENGTH and (static_text or is_interactive(el)):
         candidates.append(LocatorSpec("text", el.text))
     if el.element_id and _SIMPLE_ID.match(el.element_id) and not _GENERATED_ID.search(el.element_id):
         candidates.append(LocatorSpec("css", f"#{el.element_id}"))
@@ -90,9 +92,10 @@ def _matches_only(page: Page, spec: LocatorSpec, scan_id: str) -> bool:
     return locator.count() == 1 and locator.get_attribute(SCAN_ATTR) == scan_id
 
 
-def choose_locator(page: Page, el: ElementInfo) -> tuple[LocatorSpec, bool, list[LocatorSpec]] | None:
+def choose_locator(page: Page, el: ElementInfo,
+                   static_text: bool = True) -> tuple[LocatorSpec, bool, list[LocatorSpec]] | None:
     """Pick the best unique candidate. Returns (best, unique, fallbacks), or None if no candidates."""
-    candidates = build_candidates(el)
+    candidates = build_candidates(el, static_text)
     if not candidates:
         return None
     unique = [spec for spec in candidates if _matches_only(page, spec, el.scan_id)]
@@ -133,15 +136,16 @@ def element_name(el: ElementInfo) -> str:
     return base
 
 
-def suggest_locators(page: Page, elements: list[ElementInfo],
-                     reserved: set[str] = frozenset()) -> list[LocatorSuggestion]:
+def suggest_locators(page: Page, elements: list[ElementInfo], reserved: set[str] = frozenset(),
+                     static_text: bool = True) -> list[LocatorSuggestion]:
     """One suggestion per element (repeats of one non-unique locator become one list entry).
-    `reserved` names are avoided, e.g. the page-object members generated for components."""
+    `reserved` names are avoided, e.g. the page-object members generated for components.
+    static_text: see build_candidates."""
     suggestions: list[LocatorSuggestion] = []
     used_names: set[str] = set(reserved)
     lists: dict[str, LocatorSuggestion] = {}  # repeated elements (e.g. product cards) -> one list entry
     for el in elements:
-        choice = choose_locator(page, el)
+        choice = choose_locator(page, el, static_text)
         if choice is None:
             continue
         spec, unique, fallbacks = choice

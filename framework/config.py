@@ -21,6 +21,19 @@ class Credentials:
 
 
 @dataclass(frozen=True)
+class State:
+    """A page state reached by actions, scanned for elements that only appear then (pom-scan).
+
+    Starts on its own page, or on `from_page` for states reached from another page (e.g. the flash
+    message on /secure right after logging in on /login). The steps must end on the state's own page.
+    """
+
+    name: str
+    steps: tuple[dict, ...]  # each {action: argument}; run by scanner.states
+    from_page: str | None = None
+
+
+@dataclass(frozen=True)
 class SiteConfig:
     name: str
     base_url: str
@@ -28,6 +41,7 @@ class SiteConfig:
     protected_pages: frozenset[str] = frozenset()  # pages that need a logged-in session
     users: dict[str, Credentials] = field(default_factory=dict)
     default_user: str | None = None
+    states: dict[str, dict[str, State]] = field(default_factory=dict)  # page name -> state name -> State
 
     def url_for(self, page_name: str) -> str:
         """Absolute URL of a named page, e.g. url_for("login")."""
@@ -55,24 +69,42 @@ class SiteConfig:
         return SITES_DIR / self.name
 
 
-def _resolve(value) -> str:
+def resolve_value(value) -> str:
     """A config value is either a literal or {env: VAR_NAME, default: value}; the env var wins when set."""
     if isinstance(value, dict):
         return os.environ.get(value.get("env", ""), str(value.get("default", "")))
     return "" if value is None else str(value)
 
 
-def _parse_pages(raw: dict) -> tuple[dict[str, str], frozenset[str]]:
-    """Pages are `name: /path` or `name: {path: /path, auth: true}`."""
-    paths, protected = {}, set()
+def _parse_pages(raw: dict) -> tuple[dict[str, str], frozenset[str], dict[str, dict[str, State]]]:
+    """Pages are `name: /path` or `name: {path: /path, auth: true, states: {...}}`."""
+    paths, protected, states = {}, set(), {}
     for name, spec in (raw or {}).items():
         if isinstance(spec, dict):
             paths[name] = spec["path"]
             if spec.get("auth"):
                 protected.add(name)
+            if spec.get("states"):
+                states[name] = {state: _parse_state(name, state, raw_state)
+                                for state, raw_state in spec["states"].items()}
         else:
             paths[name] = spec
-    return paths, frozenset(protected)
+    for page, page_states in states.items():
+        for state in page_states.values():
+            if state.from_page is not None and state.from_page not in paths:
+                raise ValueError(f"State '{state.name}' of page '{page}' starts from unknown page "
+                                 f"'{state.from_page}'. Known pages: {sorted(paths)}")
+    return paths, frozenset(protected), states
+
+
+def _parse_state(page: str, name: str, raw) -> State:
+    """A state is a list of steps, or {from: <page>, steps: [...]} to start on another page."""
+    from_page = None
+    if isinstance(raw, dict):
+        from_page, raw = raw.get("from"), raw.get("steps")
+    if not isinstance(raw, list) or not raw:
+        raise ValueError(f"State '{name}' of page '{page}' needs a non-empty list of steps")
+    return State(name, tuple(raw), from_page)
 
 
 def _parse_users(data: dict) -> dict[str, Credentials]:
@@ -81,8 +113,8 @@ def _parse_users(data: dict) -> dict[str, Credentials]:
     users = {}
     for name, spec in (data.get("users") or {}).items():
         users[name] = Credentials(
-            username=_resolve(spec.get("username")),
-            password=_resolve(spec.get("password", shared_password)),
+            username=resolve_value(spec.get("username")),
+            password=resolve_value(spec.get("password", shared_password)),
         )
     return users
 
@@ -93,7 +125,7 @@ def load_site(name: str, config_dir: Path = CONFIG_DIR) -> SiteConfig:
         available = sorted(p.stem for p in config_dir.glob("*.yaml"))
         raise FileNotFoundError(f"No config for site '{name}' at {path}. Available: {available}")
     data = yaml.safe_load(path.read_text()) or {}
-    pages, protected = _parse_pages(data.get("pages", {}))
+    pages, protected, states = _parse_pages(data.get("pages", {}))
     users = _parse_users(data)
     return SiteConfig(
         name=name,
@@ -102,4 +134,5 @@ def load_site(name: str, config_dir: Path = CONFIG_DIR) -> SiteConfig:
         protected_pages=protected,
         users=users,
         default_user=data.get("default_user") or next(iter(users), None),
+        states=states,
     )

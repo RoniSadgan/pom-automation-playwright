@@ -31,6 +31,9 @@ INTERACTIVE_SELECTOR = ", ".join(
         *(f"[{attr}]" for attr in TEST_ID_ATTRIBUTES),
     ]
 )
+# Also collected when scanning a page state: messages that appear after an action are often plain
+# elements, recognisable only as live regions or by an id (the-internet's `<div id="flash">`).
+STATE_EXTRA_SELECTOR = "[role=alert], [role=status], [aria-live], [id]"
 
 # Runs in the browser. Marks every visible candidate element with a temporary scan id and returns
 # its raw attributes. Accessible role/name are computed afterwards by Playwright, not guessed here.
@@ -86,12 +89,14 @@ def _role_and_name(page: Page, scan_id: str) -> tuple[str | None, str | None]:
     return role, name
 
 
-def collect_elements(page: Page) -> list[ElementInfo]:
-    """Return info on every visible interactive (or test-id carrying) element on the page.
+def collect_elements(page: Page, extra_selector: str = "") -> list[ElementInfo]:
+    """Return info on every visible interactive (or test-id carrying) element on the page, plus any
+    matching `extra_selector`.
 
     Leaves a temporary SCAN_ATTR on each element; call `clear_marks` when done.
     """
-    raw = page.evaluate(_COLLECT_JS, [INTERACTIVE_SELECTOR, SCAN_ATTR, list(TEST_ID_ATTRIBUTES)])
+    selector = f"{INTERACTIVE_SELECTOR}, {extra_selector}" if extra_selector else INTERACTIVE_SELECTOR
+    raw = page.evaluate(_COLLECT_JS, [selector, SCAN_ATTR, list(TEST_ID_ATTRIBUTES)])
     elements = []
     for item in raw:
         role, accessible_name = _role_and_name(page, item["scan_id"])

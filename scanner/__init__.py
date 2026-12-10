@@ -36,15 +36,17 @@ def ensure_on_page(page: Page, expected_url: str) -> None:
         raise RedirectedError(f"Expected {expected_url} but the browser ended up on {page.url}")
 
 
-def scan_page(page: Page, components: bool = True) -> ScanResult:
+def scan_page(page: Page, components: bool = True, extra_selector: str = "",
+              static_text: bool = True) -> ScanResult:
     """Scan the page in its current state: repeated structures become components, the rest one
-    suggestion per element. components=False keeps everything flat."""
-    elements = collect_elements(page)
+    suggestion per element. components=False keeps everything flat. State scans (scanner.states) also
+    collect `extra_selector` elements and skip text locators for non-interactive ones (static_text)."""
+    elements = collect_elements(page, extra_selector)
     try:
         found, absorbed = find_components(page, elements) if components else ([], set())
         reserved = set().union(*(component_members(c.name) for c in found))
         flat = [el for el in elements if el.scan_id not in absorbed]
-        return ScanResult(suggest_locators(page, flat, reserved), found)
+        return ScanResult(suggest_locators(page, flat, reserved, static_text), found)
     finally:
         clear_marks(page)
 
@@ -56,6 +58,8 @@ def write_locator_file(path: Path, page_name: str, url: str, suggestions: list[L
         "# Review before committing: rename keys, delete elements you don't need, fix 'unique: false'.\n"
         "# 'fallbacks' are alternatives the scanner also found unique; they are NOT used at runtime.\n"
     )
+    if any(s.dynamic for s in suggestions):
+        header += ("# 'dynamic: true' entries only appear after the actions of their 'state' (config/sites).\n")
     if components:
         header += ("# 'components' are repeated structures (cards, rows): 'root' matches every instance and\n"
                    "# their 'locators' resolve inside one instance.\n")
