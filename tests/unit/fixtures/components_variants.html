@@ -1,0 +1,67 @@
+<!doctype html>
+<html><body>
+  <!-- Component fixture with cards that differ. Expectations:
+       - the four product cards stay one "product" component although card 2 has an extra "Sale" badge and
+         card 4 is sold out (no add button, a "Sold out" label instead). Exact-shape grouping split them.
+       - the add button and the badge aren't in every card, so they are skipped (until optional slots exist)
+       - the review articles have no test ids; one has an extra non-scanned image, which changed its shape.
+         They group by similarity. The author link is missing from the first review: it is looked at in the
+         other reviews and reported as skipped (until optional slots exist), not silently dropped.
+       - the two sections under <main> have the same tag but unrelated contents: they must not merge -->
+  <ul class="products">
+    <li class="card" data-test="product">
+      <img src="backpack.png" alt="Backpack" data-test="img-backpack">
+      <div class="title"><a href="/p/backpack">Backpack</a></div>
+      <span class="price" data-test="price">$29.99</span>
+      <button data-test="add-backpack">Add to cart</button>
+    </li>
+    <li class="card" data-test="product">
+      <img src="bike-light.png" alt="Bike Light" data-test="img-bike-light">
+      <span class="badge" data-test="badge">Sale</span>
+      <div class="title"><a href="/p/bike-light">Bike Light</a></div>
+      <span class="price" data-test="price">$9.99</span>
+      <button data-test="add-bike-light">Add to cart</button>
+    </li>
+    <li class="card" data-test="product">
+      <img src="onesie.png" alt="Onesie" data-test="img-onesie">
+      <div class="title"><a href="/p/onesie">Onesie</a></div>
+      <span class="price" data-test="price">$7.99</span>
+      <button data-test="add-onesie">Add to cart</button>
+    </li>
+    <li class="card" data-test="product">
+      <img src="jacket.png" alt="Jacket" data-test="img-jacket">
+      <div class="title"><a href="/p/jacket">Jacket</a></div>
+      <span class="price" data-test="price">$49.99</span>
+      <span class="sold-out">Sold out</span>
+    </li>
+  </ul>
+
+  <div class="reviews">
+    <article class="review">
+      <p>Great bag.</p>
+      <button class="helpful">Helpful</button>
+      <button class="report">Report</button>
+    </article>
+    <article class="review">
+      <h3><a href="/u/ana">Ana</a></h3>
+      <p>Too small.</p>
+      <button class="helpful">Helpful</button>
+      <button class="report">Report</button>
+    </article>
+    <article class="review">
+      <h3><a href="/u/ben">Ben</a></h3>
+      <img src="verified.png" alt="">
+      <p>Love it.</p>
+      <button class="helpful">Helpful</button>
+      <button class="report">Report</button>
+    </article>
+  </div>
+
+  <main>
+    <section class="login">
+      <input name="user" placeholder="User"><input name="pass" type="password" placeholder="Password">
+      <button>Sign in</button>
+    </section>
+    <section class="links"><a href="/terms">Terms</a><a href="/privacy">Privacy</a></section>
+  </main>
+</body></html>
