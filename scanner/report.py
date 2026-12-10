@@ -76,14 +76,26 @@ def render_text(report: PageReport, strict: bool = False, applied: list[Finding]
     return "\n".join(out)
 
 
+def _stub(name: str, optional: bool | None = None) -> str:
+    doc = '        """Optional: not in every instance."""\n' if optional else ""
+    return f"    @property\n    def {name}(self) -> Locator:\n{doc}        return self.loc(\"{name}\")\n"
+
+
 def property_stubs(report: PageReport, applied: list[Finding]) -> str:
-    """Property code for new entries that were written to the YAML (page objects are hand-owned)."""
+    """Property code for new entries that were written to the YAML (page objects are hand-owned).
+    New component locators are grouped under their component class, if the module defines one."""
     if not report.page_object:
         return ""
-    names = [f.name for f in applied if f.kind == "new" and f.name not in report.page_object_locs]
-    return "\n".join(
-        f"    @property\n    def {name}(self) -> Locator:\n        return self.loc(\"{name}\")\n" for name in names
-    )
+    new = [f for f in applied if f.kind == "new"]
+    blocks = [_stub(f.name) for f in new if f.component is None and f.name not in report.page_object_locs]
+    for component in dict.fromkeys(f.component for f in new if f.component):
+        if component not in report.component_classes:
+            continue
+        class_name, locs = report.component_classes[component]
+        stubs = [_stub(f.name, f.optional) for f in new if f.component == component and f.name not in locs]
+        if stubs:
+            blocks.append(f"    # in class {class_name}:\n" + "\n".join(stubs))
+    return "\n".join(blocks)
 
 
 def render_json(reports: list[PageReport], strict: bool = False) -> str:

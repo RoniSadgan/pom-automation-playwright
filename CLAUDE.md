@@ -44,8 +44,9 @@ See README.md for the workflow and design decisions.
   `pom-generate --force` on them without asking. Hand-written behaviour tests go in `tests/test_<page>.py`.
 - Hand-written YAML entries skip the scanner's uniqueness check, so verify new ones by running the tests.
   Mark entries that only appear after an action `dynamic: true`, component locators missing from some instances
-  by design `optional: true` (not `dynamic`), and list elements left out on purpose
-  under the file's top-level `ignore:`, so `pom-scan --verify` stays clean (exit 0) on an unchanged site.
+  by design `optional: true` (not `dynamic`), and list elements left out on purpose under the file's
+  top-level `ignore:` (or, inside a card, under that component's `ignore:`), so `pom-scan --verify` stays
+  clean (exit 0) on an unchanged site.
 - `pom-scan --verify --fix` only edits locator YAML (comments are kept). It never edits page objects.
 - Users come from `site_config.user(name)`. Never hard-code credentials in tests.
 - In `sites/saucedemo/tests/test_users.py`, add an `xfail(strict=True)` only for a failure you have seen on the live site,

@@ -230,6 +230,85 @@ def test_generated_component_documents_optional_properties(variants_file: Path, 
     assert source.count('"""Optional:') == 2  # add_to_cart_button and the review link
 
 
+# --- verify: new component locators -----------------------------------------------------------------
+
+
+def _with_badge_in_card_3(html: str) -> str:
+    return html.replace('<img src="onesie.png" alt="Onesie" data-test="img-onesie">',
+                        '<img src="onesie.png" alt="Onesie" data-test="img-onesie">\n'
+                        '      <span class="badge" data-test="badge">Sale</span>')
+
+
+def test_element_in_some_instances_is_suggested_as_an_optional_locator(page: Page, variants_file: Path):
+    drift = _verify(page, _with_badge_in_card_3(VARIANTS.read_text()), variants_file)
+    assert set(drift) == {"product.badge"}
+    badge = drift["product.badge"]
+    assert (badge.kind, badge.component, badge.optional, badge.present_in) == ("new", "product", True, 2)
+    assert badge.new == LocatorSpec("test_id", "badge", attribute="data-test")
+    assert badge.detail == "new in 2 of 4 instances (optional)"
+    assert badge.to_dict()["name"] == "product.badge" and badge.to_dict()["optional"] is True
+
+
+def test_new_component_locator_is_fixed_into_the_component(page: Page, variants_file: Path):
+    html = _with_badge_in_card_3(VARIANTS.read_text())
+    apply_fixes(variants_file, list(_verify(page, html, variants_file).values()))
+    text = variants_file.read_text()
+    assert "      badge:  # added by pom-scan --verify\n" in text
+    badge = load_components(variants_file)["product"].locators["badge"]
+    assert (badge.spec, badge.optional, badge.present_in) == (
+        LocatorSpec("test_id", "badge", attribute="data-test"), True, 2)
+    assert "badge" not in load_locators(variants_file)
+    assert _verify(page, html, variants_file) == {}
+
+
+def test_element_in_every_instance_is_suggested_as_a_required_locator(page: Page, variants_file: Path):
+    html = VARIANTS.read_text().replace('<div class="title">', '<span data-test="rating">4.5</span><div class="title">')
+    rating = _verify(page, html, variants_file)["product.rating"]
+    assert (rating.kind, rating.optional, rating.present_in) == ("new", False, None)
+    assert rating.detail == "new in every instance"
+
+
+def test_component_ignore_stops_suggestions(page: Page, variants_file: Path):
+    text = variants_file.read_text()
+    assert "\n  product:\n" in text
+    variants_file.write_text(text.replace("\n  product:\n", "\n  product:\n    ignore:\n    - span.badge\n", 1))
+    assert load_components(variants_file)["product"].ignore == [LocatorSpec("css", "span.badge")]
+    assert _verify(page, _with_badge_in_card_3(VARIANTS.read_text()), variants_file) == {}
+
+
+def test_renamed_slot_without_a_working_fallback_is_paired_with_its_new_locator(page: Page, locator_file: Path):
+    # data-test="price" -> "product-price" (same derived name once the prefix is stripped), and the class
+    # changes too, so the saved span.price fallback no longer works.
+    html = FIXTURE.read_text().replace('class="price" data-test="price"', 'class="amount" data-test="product-price"')
+    drift = _verify(page, html, locator_file)
+    assert set(drift) == {"product.price"}
+    price = drift["product.price"]
+    assert price.kind == "broken" and price.detail.endswith("the scanner found the same element under a new locator")
+    assert price.new == LocatorSpec("test_id", "product-price", attribute="data-test")
+    apply_fixes(locator_file, [price])
+    assert _verify(page, html, locator_file) == {}
+
+
+def test_property_stubs_for_new_component_locators_go_under_their_class(tmp_path: Path):
+    from scanner.report import property_stubs
+    from scanner.verify import Finding, PageReport
+
+    report = PageReport("demo", "shop", "https://example.test/shop", tmp_path / "shop.yaml",
+                        page_object=tmp_path / "shop_page.py", page_object_locs=frozenset({"title"}),
+                        component_classes={"product": ("Product", frozenset({"price"}))})
+    applied = [Finding("new", "badge", "", component="product", optional=True, present_in=2),
+               Finding("new", "price", "", component="product", optional=False),  # already in the class
+               Finding("new", "x", "", component="review"),  # no class for it in the module
+               Finding("new", "menu_button", "")]
+    stubs = property_stubs(report, applied)
+    assert stubs == (
+        '    @property\n    def menu_button(self) -> Locator:\n        return self.loc("menu_button")\n\n'
+        "    # in class Product:\n"
+        '    @property\n    def badge(self) -> Locator:\n        """Optional: not in every instance."""\n'
+        '        return self.loc("badge")\n'
+    )
+
+
 def _sibling(tag="li", paths=("li", "li>img", "li>a", "li>span", "li>button"), classes=(), test_ids=None):
     return {"tag": tag, "paths": list(paths), "classes": list(classes), "test_ids": test_ids or {}, "marked": 3}
 

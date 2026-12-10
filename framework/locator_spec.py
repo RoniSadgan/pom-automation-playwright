@@ -92,6 +92,7 @@ class ComponentDef:
 
     root: LocatorEntry
     locators: dict[str, LocatorEntry] = field(default_factory=dict)
+    ignore: list[LocatorSpec] = field(default_factory=list)  # elements inside an instance left out on purpose
 
 
 def _read(path: Path) -> dict:
@@ -112,6 +113,11 @@ def _entry(raw: dict) -> LocatorEntry:
     )
 
 
+def parse_ignore(items: list | None) -> list[LocatorSpec]:
+    """An `ignore:` list: plain strings are CSS selectors, mappings are full locator specs."""
+    return [LocatorSpec("css", item) if isinstance(item, str) else LocatorSpec.from_dict(item) for item in items or []]
+
+
 def load_locators(path: Path) -> dict[str, LocatorEntry]:
     """Load a locators YAML file (as written by pom-scan, or by hand) into named entries."""
     return {name: _entry(raw) for name, raw in (_read(path).get("locators") or {}).items()}
@@ -123,5 +129,6 @@ def load_components(path: Path) -> dict[str, ComponentDef]:
     for name, raw in (_read(path).get("components") or {}).items():
         root = _entry({**raw["root"], "unique": False, "matches": raw.get("matches"),
                        "fallbacks": raw.get("root_fallbacks", [])})
-        components[name] = ComponentDef(root, {n: _entry(r) for n, r in (raw.get("locators") or {}).items()})
+        components[name] = ComponentDef(root, {n: _entry(r) for n, r in (raw.get("locators") or {}).items()},
+                                        parse_ignore(raw.get("ignore")))
     return components
