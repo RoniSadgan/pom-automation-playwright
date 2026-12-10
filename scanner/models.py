@@ -35,10 +35,15 @@ class LocatorSuggestion:
     unique: bool  # False means no strategy matched exactly this one element
     fallbacks: list[LocatorSpec] = field(default_factory=list)  # other unique options, best first
     matches: int = 1  # how many elements the locator matches (>1 for lists and flagged duplicates)
+    optional: bool = False  # component locators only: not in every instance (a badge, a missing button)
+    present_in: int | None = None  # with optional: how many instances had the element when scanned
 
     def to_dict(self) -> dict:
         data = self.spec.to_dict()
         data["unique"] = self.unique
+        if self.optional:
+            data["optional"] = True
+            data["present_in"] = self.present_in
         if self.matches > 1:
             data["matches"] = self.matches
         if self.fallbacks:
@@ -55,7 +60,7 @@ class ComponentSuggestion:
     matches: int  # number of instances
     locators: list[LocatorSuggestion] = field(default_factory=list)  # resolved inside one instance
     root_fallbacks: list[LocatorSpec] = field(default_factory=list)
-    skipped: list[str] = field(default_factory=list)  # elements with no locator shared by every instance
+    skipped: list[str] = field(default_factory=list)  # elements with no locator shared by MIN_SLOT_INSTANCES instances
 
     @property
     def class_name(self) -> str:

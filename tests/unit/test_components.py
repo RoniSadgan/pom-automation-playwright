@@ -119,24 +119,45 @@ def test_cards_with_extra_or_missing_elements_stay_one_component(variants):
     assert product.matches == 4  # the "Sale" card and the sold-out card included
 
 
-def test_slots_shared_by_every_variant_are_kept_and_the_rest_skipped(variants):
+def test_slots_are_aggregated_across_every_card(variants):
     components, _ = variants
     product = components["product"]
-    assert {s.name: s.spec for s in product.locators} == {
+    slots = {s.name: s for s in product.locators}
+    assert {name: s.spec for name, s in slots.items()} == {
         "image": LocatorSpec("role", "img"),
         "link": LocatorSpec("role", "link"),
-        "price": LocatorSpec("test_id", "price", attribute="data-test"),
+        # data-test="price" is missing from the sold-out card; span.price finds all four, so it wins
+        "price": LocatorSpec("css", "span.price"),
+        "add_to_cart_button": LocatorSpec("role", "button"),  # bare role: one button per card
     }
-    assert product.skipped == ["button Add to cart", "span Sale"]  # not in every card yet
+    assert [(name, s.optional, s.present_in) for name, s in slots.items() if s.optional] == [
+        ("add_to_cart_button", True, 3)]
+    # Fallbacks find exactly the same elements as the chosen locator.
+    assert LocatorSpec("role", "button", name="Add to cart") in slots["add_to_cart_button"].fallbacks
+    assert LocatorSpec("test_id", "price", attribute="data-test") not in slots["price"].fallbacks
+
+
+def test_an_element_in_one_card_only_is_skipped(variants):
+    components, _ = variants
+    assert components["product"].skipped == ["span Sale"]  # indistinguishable from per-item content
+
+
+def test_per_item_values_are_never_used_across_variants(variants):
+    components, _ = variants
+    specs = [spec for c in components.values() for s in c.locators for spec in [s.spec, *s.fallbacks]]
+    for name in ("backpack", "bike", "onesie", "jacket", "ana", "ben", "$"):
+        assert not [spec for spec in specs if name in repr(spec).lower()], name
 
 
 def test_cards_without_test_ids_group_by_similar_structure(variants):
     components, _ = variants
     review = components["review"]
     assert review.matches == 3  # one review has an extra image, one has no author link
-    assert {s.name for s in review.locators} == {"helpful_button", "report_button"}
-    # The link is missing from the first review: it's still looked at, and reported rather than dropped.
-    assert review.skipped == ["a Ana", "a Ben"]
+    slots = {s.name: s for s in review.locators}
+    assert set(slots) == {"helpful_button", "report_button", "link"}
+    # The link is missing from the first review but found in the other two.
+    assert (slots["link"].spec, slots["link"].optional, slots["link"].present_in) == (LocatorSpec("role", "link"), True, 2)
+    assert review.skipped == []
 
 
 def test_unrelated_siblings_with_the_same_tag_do_not_merge(variants):
@@ -144,6 +165,69 @@ def test_unrelated_siblings_with_the_same_tag_do_not_merge(variants):
     assert set(components) == {"product", "review"}
     assert {"user_input", "password_input", "sign_in_button", "terms_link", "privacy_link"} <= flat
     assert not [name for name in flat if "price" in name or "add" in name or "badge" in name]
+
+
+@pytest.fixture
+def variants_file(page: Page, tmp_path: Path) -> Path:
+    page.set_content(VARIANTS.read_text())
+    result = scan_page(page)
+    path = tmp_path / "sites" / "demo" / "locators" / "shop.yaml"
+    write_locator_file(path, "shop", "https://example.test/shop", result.suggestions, result.components)
+    return path
+
+
+def test_optional_locators_round_trip(variants_file: Path):
+    assert "unique: true\n        optional: true\n        present_in: 3\n" in variants_file.read_text()
+    product = load_components(variants_file)["product"]
+    button = product.locators["add_to_cart_button"]
+    assert (button.optional, button.present_in) == (True, 3)
+    assert (product.locators["price"].optional, product.locators["price"].present_in) == (False, None)
+
+
+def test_optional_slot_missing_from_some_instances_is_not_drift(page: Page, variants_file: Path):
+    assert _verify(page, VARIANTS.read_text(), variants_file) == {}
+    # One more card without the button: still fine.
+    html = VARIANTS.read_text().replace('<button data-test="add-onesie">Add to cart</button>', "")
+    assert _verify(page, html, variants_file) == {}
+
+
+def test_optional_slot_missing_from_every_instance_is_broken(page: Page, variants_file: Path):
+    html = VARIANTS.read_text()
+    for item in ("backpack", "bike-light", "onesie"):
+        html = html.replace(f'<button data-test="add-{item}">Add to cart</button>', "")
+    drift = _verify(page, html, variants_file)
+    assert drift["product.add_to_cart_button"].kind == "broken"
+    assert drift["product.add_to_cart_button"].detail == "matches nothing in any instance"
+
+
+def test_required_slot_missing_from_some_instances_is_still_broken(page: Page, variants_file: Path):
+    html = VARIANTS.read_text().replace('<span class="price" data-test="price">$9.99</span>', "")
+    assert _verify(page, html, variants_file)["product.price"].detail.startswith("missing in 1 of 4")
+
+
+def test_optional_slot_falls_back_and_fix_keeps_the_optional_keys(page: Page, variants_file: Path):
+    # A second button in every card that has one makes bare role=button ambiguous; the named role still works.
+    html = VARIANTS.read_text().replace(">Add to cart</button>", ">Add to cart</button><button>Wishlist</button>")
+    drift = _verify(page, html, variants_file)
+    button = drift["product.add_to_cart_button"]
+    assert button.kind == "ambiguous"
+    assert button.new == LocatorSpec("role", "button", name="Add to cart")
+
+    apply_fixes(variants_file, [button])
+    entry = load_components(variants_file)["product"].locators["add_to_cart_button"]
+    assert entry.spec == LocatorSpec("role", "button", name="Add to cart")
+    assert (entry.optional, entry.present_in) == (True, 3)
+
+
+def test_generated_component_documents_optional_properties(variants_file: Path, tmp_path: Path):
+    config = tmp_path / "config"
+    config.mkdir()
+    (config / "demo.yaml").write_text("base_url: https://example.test\npages:\n  shop: /shop\n")
+    generate_site("demo", sites_dir=tmp_path / "sites", config_dir=config)
+    source = (tmp_path / "sites" / "demo" / "pages" / "shop_page.py").read_text()
+    compile(source, "shop_page.py", "exec")
+    assert '"""Optional: not in every product (in 3 of 4 when scanned)."""' in source
+    assert source.count('"""Optional:') == 2  # add_to_cart_button and the review link
 
 
 def _sibling(tag="li", paths=("li", "li>img", "li>a", "li>span", "li>button"), classes=(), test_ids=None):

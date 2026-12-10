@@ -3,10 +3,12 @@
   <!-- Component fixture with cards that differ. Expectations:
        - the four product cards stay one "product" component although card 2 has an extra "Sale" badge and
          card 4 is sold out (no add button, a "Sold out" label instead). Exact-shape grouping split them.
-       - the add button and the badge aren't in every card, so they are skipped (until optional slots exist)
+       - the add button is in 3 of 4 cards: an optional locator with present_in: 3
+       - the "Sale" badge is in one card only, which can't be told apart from per-item content: skipped
+       - card 4's price has no test id, so span.price (every card) beats data-test="price" (3 cards)
        - the review articles have no test ids; one has an extra non-scanned image, which changed its shape.
-         They group by similarity. The author link is missing from the first review: it is looked at in the
-         other reviews and reported as skipped (until optional slots exist), not silently dropped.
+         They group by similarity. The author link is missing from the first review but found in the
+         other two: an optional locator, even though the first review has none.
        - the two sections under <main> have the same tag but unrelated contents: they must not merge -->
   <ul class="products">
     <li class="card" data-test="product">
@@ -31,7 +33,7 @@
     <li class="card" data-test="product">
       <img src="jacket.png" alt="Jacket" data-test="img-jacket">
       <div class="title"><a href="/p/jacket">Jacket</a></div>
-      <span class="price" data-test="price">$49.99</span>
+      <span class="price">$49.99</span>
       <span class="sold-out">Sold out</span>
     </li>
   </ul>

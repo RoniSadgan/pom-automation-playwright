@@ -78,7 +78,8 @@ def generate_page(site: str, page: str, force: bool = False, sites_dir: Path = S
             "plural": plural(name),
             "root": comp.root.spec.describe(),
             "matches": comp.root.matches or "several",
-            "locators": [{"name": n, "unique": e.unique, "describe": e.spec.describe()}
+            "locators": [{"name": n, "unique": e.unique, "describe": e.spec.describe(),
+                          "optional": e.optional, "present_in": e.present_in}
                          for n, e in comp.locators.items()],
         }
         for name, comp in load_components(locator_file).items()

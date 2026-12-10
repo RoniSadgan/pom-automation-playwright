@@ -26,6 +26,9 @@ class {{ comp.class_name }}(BaseComponent):
 
     @property
     def {{ loc.name }}(self) -> Locator:
+{% if loc.optional %}
+        """Optional: not in every {{ comp.name }} (in {{ loc.present_in or "some" }} of {{ comp.matches }} when scanned)."""
+{% endif %}
 {% if not loc.unique %}
         # TODO: not unique within one {{ comp.name }} ({{ loc.describe }}). Narrow it in the YAML.
 {% endif %}
