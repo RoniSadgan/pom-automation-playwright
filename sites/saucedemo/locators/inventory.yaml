@@ -42,6 +42,10 @@ locators:
     - {strategy: role, value: combobox, name: Sort products}
 components:
   inventory_item:
+    # The links wrapping the image and the name: left out on purpose, `image` and `name` cover them.
+    ignore:
+    - .inventory_item_img a
+    - .inventory_item_label a
     root:
       strategy: test_id
       value: inventory-item
