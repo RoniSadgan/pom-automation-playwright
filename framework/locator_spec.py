@@ -81,6 +81,8 @@ class LocatorEntry:
     fallbacks: list[LocatorSpec] = field(default_factory=list)
     dynamic: bool = False  # only present after a user action (e.g. an error message); verify allows it missing
     matches: int | None = None  # element count the scanner saw, recorded for lists (unique: false)
+    optional: bool = False  # component locators only: missing from some instances by design (a "Sale" badge)
+    present_in: int | None = None  # with optional: instances that had the element when scanned
 
 
 @dataclass
@@ -105,6 +107,8 @@ def _entry(raw: dict) -> LocatorEntry:
         fallbacks=[LocatorSpec.from_dict(f) for f in raw.get("fallbacks", [])],
         dynamic=raw.get("dynamic", False),
         matches=raw.get("matches"),
+        optional=raw.get("optional", False),
+        present_in=raw.get("present_in"),
     )
 
 
