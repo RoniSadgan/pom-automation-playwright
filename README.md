@@ -83,13 +83,18 @@ components:
   Jaccard similarity of at least 0.6. So a card with an extra badge, or a sold-out card without its button,
   stays in the group. A cluster needs at least 2 members, and its median member at least 2 scanned elements.
   The second rule keeps simple repeats (a list of single links) flat. When groups nest, the outermost one wins.
-- **Locators inside a component** must find exactly one element in *every* instance, so per-item values
-  (product names, per-product test ids) are ruled out automatically. Priority: test id, then a **bare
+- **Locators inside a component** are collected from the elements of *every* instance, not just the first.
+  A locator must find at most one element in each instance and find it in at least 2 instances, so per-item
+  values (product names, per-product test ids) are ruled out automatically. Priority: test id, then a **bare
   role** (the card already narrows the search, and names are copy that varies or changes with state),
-  then the usual order, then classes (`img.inventory_item_img`, `.inventory_item_label a`). Children
-  with no shared locator are printed as `skipped`, never dropped silently. Candidates come from the elements
-  of every instance, not just the first, so an element missing from the first card is still reported. Names lose the component
-  prefix (`inventory_item_price` -> `price`).
+  then the usual order, then classes (`img.inventory_item_img`, `.inventory_item_label a`). The best-priority
+  locator decides which elements a slot is; a weaker one replaces it only if it finds all of those and more
+  (`span.price` in every card when one card's price has no test id). Fallbacks find exactly the same elements.
+  Names lose the component prefix (`inventory_item_price` -> `price`).
+- **Optional locators:** a locator found in only some instances (an add button missing from sold-out cards)
+  is written with `optional: true, present_in: <k>`. The generator gives its property an "Optional" docstring.
+  An element in a single instance is printed as `skipped`, never dropped silently: with one card to go on it
+  can't be told apart from per-item content.
 - **Runtime:** `BaseComponent(root)` resolves its `loc(name)` inside the root. `BasePage` adds
   `component_roots(name)`, `components(Cls)` (every instance) and `component(Cls, has_text=..., has=...)`.
   Wrapping the root of *every* card gives list locators: `InventoryItem(page.inventory_items).name`
@@ -149,7 +154,9 @@ locators:
 Elements inside something a list entry or a component root matches belong to it and aren't reported as
 new. For components, the root must still match (a changed instance count is `i list`), and each component
 locator must find exactly one element in every instance (`- broken  inventory_item.price  missing in 1 of
-6 instances`). `--fix` edits YAML with ruamel.yaml's round-trip mode, so
+6 instances`). An `optional: true` locator may be missing from some instances; missing from all of them is
+`broken` (unless it's also `dynamic`), and a fallback for it qualifies if it finds at most one element per
+instance in at least 2 instances. `--fix` edits YAML with ruamel.yaml's round-trip mode, so
 comments, key order and quoting survive and the diff shows only real changes. It never deletes a broken
 entry and never edits page objects: it prints `@property` stubs for new entries instead.
 
@@ -266,7 +273,9 @@ Users are named in the site config (`site_config.user("locked_out")`). Any value
 
 - The scanner sees one page in one state. Elements that only appear after an action (error messages,
   cart badge) are still added to the YAML by hand, marked `dynamic: true` so `--verify` allows them to be absent.
-- An element that exists only in some instances (a "Sale" badge, an add button missing from sold-out
-  cards) is listed under `skipped`, not suggested: component locators must exist in every instance.
-  `--verify` doesn't suggest *new* component locators.
+- An element in exactly one instance (the only "Sale" badge on the page) is `skipped`. Add it by hand
+  with `optional: true`, or scan a page state where it appears in more instances. `--verify` doesn't
+  suggest *new* component locators.
+- Optional locators made from text or an accessible name could pick up a value two items share by chance
+  (two products priced `$9.99`). Review `optional: true` entries before committing.
 - Shadow DOM and iframes aren't scanned.

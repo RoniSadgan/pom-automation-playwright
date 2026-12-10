@@ -15,6 +15,7 @@ from playwright.sync_api import Browser, Page, sync_playwright
 from framework.auth import create_storage_state
 from framework.config import SiteConfig, load_site
 from scanner import RedirectedError, ensure_on_page, scan_page, write_locator_file
+from scanner.components import MIN_SLOT_INSTANCES
 
 EXIT_OK, EXIT_DRIFT, EXIT_ERROR = 0, 1, 2
 
@@ -115,9 +116,10 @@ def run_scan(site: SiteConfig, args: argparse.Namespace) -> int:
     for c in components:
         print(f"\n  component {c.name} ({c.class_name}): {c.root.describe()}, {c.matches} instances")
         for s in c.locators:
-            print(f"    {s.name:<{width}}{s.spec.describe()}")
+            flag = f"   (optional: in {s.present_in} of {c.matches})" if s.optional else ""
+            print(f"    {s.name:<{width}}{s.spec.describe()}{flag}")
         for skipped in c.skipped:
-            print(f"    skipped: {skipped}  <-- no locator shared by every instance")
+            print(f"    skipped: {skipped}  <-- no locator shared by at least {MIN_SLOT_INSTANCES} instances")
     print(f"\nWrote {out_path}")
     return EXIT_OK
 

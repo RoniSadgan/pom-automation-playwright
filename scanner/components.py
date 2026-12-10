@@ -17,9 +17,16 @@ When groups nest, the outermost one wins.
 Inside a component the root already narrows the search, so a bare role (`role=button`) is preferred
 over role + name: names are copy that varies per item or changes with state ("Add to cart" -> "Remove").
 Candidates come from the elements of every instance, not just the first, so an element missing from
-the first card is still considered. A candidate is kept only if it finds exactly one element in *every*
-instance, and none of them is already claimed by another locator. As in the flat scanner, XPath and
-nth() are never generated.
+the first card is still found. A candidate is kept if it finds at most one element in every instance,
+finds one in at least MIN_SLOT_INSTANCES instances, and none of them is already claimed by another
+locator. Of the kept candidates, the best-priority one decides *which* elements the slot is; a weaker
+candidate replaces it only if it finds all of those and more (`span.price` in every card when the test id
+is missing from one). A slot found in fewer than all instances is `optional`, with `present_in`.
+
+Requiring MIN_SLOT_INSTANCES (2) instances is what keeps per-item values out: a product name or a
+per-product test id exists in one card only. The trade-off is that an element in exactly one card
+(the only "Sale" badge on the page) can't be told apart from per-item content, so it's skipped.
+As in the flat scanner, XPath and nth() are never generated.
 """
 
 from __future__ import annotations
@@ -44,6 +51,7 @@ from scanner.rank import (
 
 MIN_INSTANCES = 2
 MIN_ELEMENTS = 2
+MIN_SLOT_INSTANCES = 2
 SHAPE_DEPTH = 3
 SIMILARITY = 0.6
 COMPONENT_SUFFIX = {**ROLE_SUFFIX, "img": "image"}
@@ -317,16 +325,21 @@ def find_components(page: Page, elements: list[ElementInfo]) -> tuple[list[Compo
             if scan_id in claimed or el is None or (info.get("container") and not is_interactive(el)):
                 continue  # wrappers like a card's description block: their children are the useful parts
             valid = [spec for spec in _slot_candidates(el, info.get("class_paths", []))
-                     if _valid_slot(hits(spec), marks, scan_id, claimed)]
+                     if _valid_slot(hits(spec), scan_id, claimed)]
             if not valid:
                 label = f"{el.tag} {el.accessible_name or el.text or ''}".strip()
                 if label not in component.skipped:
                     component.skipped.append(label)
                 continue
-            claimed |= {hit for _, hit in hits(valid[0])}
-            slot = _free(_slot_name(el, valid[0], valid, name), slot_names)
-            component.locators.append(LocatorSuggestion(slot, valid[0], unique=True,
-                                                        fallbacks=valid[1 : 1 + MAX_FALLBACKS]))
+            primary = _widest(valid, hits)
+            found = set(hits(primary))
+            same = [spec for spec in valid if spec is not primary and set(hits(spec)) == found]
+            claimed |= {hit for _, hit in found if hit is not None}
+            optional = len(found) < len(marks)
+            slot = _free(_slot_name(el, primary, [primary, *same], name), slot_names)
+            component.locators.append(LocatorSuggestion(slot, primary, unique=True,
+                                                        fallbacks=same[:MAX_FALLBACKS], optional=optional,
+                                                        present_in=len(found) if optional else None))
         if not component.locators:
             continue
         components.append(component)
@@ -334,10 +347,18 @@ def find_components(page: Page, elements: list[ElementInfo]) -> tuple[list[Compo
     return components, absorbed
 
 
-def _valid_slot(hits: list[tuple[str | None, str | None]], marks: list[str], scan_id: str, claimed: set[str]) -> bool:
-    """Exactly one match in every instance, one of them is the element we're naming, and none of them
-    is already found by another locator."""
-    if sorted(mark for mark, _ in hits) != sorted(marks):
+def _valid_slot(hits: list[tuple[str | None, str | None]], scan_id: str, claimed: set[str]) -> bool:
+    """At most one match per instance, matches in at least MIN_SLOT_INSTANCES instances, one of them is the
+    element we're naming, and none of them is already found by another locator."""
+    per_instance = Counter(mark for mark, _ in hits)
+    if len(per_instance) < MIN_SLOT_INSTANCES or any(count > 1 for count in per_instance.values()):
         return False
     found = {hit for _, hit in hits}
     return scan_id in found and not found & claimed
+
+
+def _widest(valid: list[LocatorSpec], hits) -> LocatorSpec:
+    """The best-priority candidate decides which elements the slot is. A later one wins only if it finds
+    all of those plus more instances; among equals, priority order is kept (max returns the first)."""
+    base = set(hits(valid[0]))
+    return max((spec for spec in valid if set(hits(spec)) >= base), key=lambda spec: len(hits(spec)))
