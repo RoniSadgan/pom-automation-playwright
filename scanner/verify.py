@@ -8,6 +8,10 @@ Locator file keys that only verify reads (load_locators ignores the rest):
   dynamic: true   on an entry: it only appears after a user action, so being absent is not drift.
   optional: true  on a component locator: missing from some instances by design (a "Sale" badge), so
                   only "missing from every instance" is drift (unless it's dynamic too).
+  components.<name>.ignore: [...]   like `ignore:`, for elements inside an instance that should never
+                  be suggested as new component locators (resolved inside each instance).
+Inside a component, elements no locator finds are offered as new component locators, by the same rules
+pom-scan uses (at most one per instance, in at least 2 instances; optional if not in every instance).
   ignore: [...]   top-level list of locators (a plain string is CSS) for elements left out on purpose.
                   An ignored element's descendants are ignored too, e.g. `- footer` skips footer links.
 Elements inside something a list entry (unique: false) matches belong to that list, not reported as new.
@@ -26,8 +30,9 @@ from pathlib import Path
 import yaml
 from playwright.sync_api import Locator, Page
 
-from framework.locator_spec import STRATEGIES, ComponentDef, LocatorEntry, LocatorSpec, load_components, load_locators
-from scanner.components import MIN_SLOT_INSTANCES, hits_per_instance
+from framework.locator_spec import (STRATEGIES, ComponentDef, LocatorEntry, LocatorSpec, load_components,
+                                    load_locators, parse_ignore)
+from scanner.components import MIN_SLOT_INSTANCES, build_slots, describe_instances, hits_per_instance, instance_hits
 from scanner.extract import COMPONENT_ATTR, SCAN_ATTR, clear_marks, collect_elements
 from scanner.models import ElementInfo
 from scanner.rank import choose_locator, element_name, is_interactive
@@ -57,6 +62,10 @@ class Finding:
     fallbacks: list[LocatorSpec] = field(default_factory=list)  # go with `new`
     matches: int | None = None  # list_count: the live count
     component: str | None = None  # set for findings about a component (its root, or a locator inside it)
+    # Component locators only, set when the finding comes from the scanner's slot rules (a new locator,
+    # or a broken one paired with it): True/False is written to the entry by --fix; None leaves it alone.
+    optional: bool | None = None
+    present_in: int | None = None  # with optional: how many instances have it
 
     @property
     def fixable(self) -> bool:
@@ -79,6 +88,8 @@ class Finding:
             data["new"] = self.new.describe()
         if self.matches is not None:
             data["matches"] = self.matches
+        if self.optional:
+            data["optional"], data["present_in"] = True, self.present_in
         return data
 
 
@@ -91,6 +102,8 @@ class PageReport:
     page_object: Path | None = None
     page_object_class: str | None = None
     page_object_locs: frozenset[str] = frozenset()  # names the page object passes to self.loc()
+    # component name -> (its class in the page module, names that class passes to self.loc())
+    component_classes: dict[str, tuple[str, frozenset[str]]] = field(default_factory=dict)
     findings: list[Finding] = field(default_factory=list)
     error: str | None = None  # the page couldn't be verified (e.g. redirected to a login page)
 
@@ -117,8 +130,7 @@ class PageReport:
 
 def load_ignore(path: Path) -> list[LocatorSpec]:
     """The locator file's top-level `ignore:` list. Plain strings are CSS selectors."""
-    raw = (yaml.safe_load(path.read_text()) or {}).get("ignore") or []
-    return [LocatorSpec("css", item) if isinstance(item, str) else LocatorSpec.from_dict(item) for item in raw]
+    return parse_ignore((yaml.safe_load(path.read_text()) or {}).get("ignore"))
 
 
 def _scan_ids(page: Page, spec: LocatorSpec, with_descendants: bool = False) -> tuple[int, set[str]]:
@@ -157,7 +169,7 @@ def _verify(page: Page, elements: list[ElementInfo], entries: dict[str, LocatorE
         covered |= _scan_ids(page, spec, with_descendants=True)[1]
     component_findings: list[Finding] = []
     for name, component in components.items():
-        component_findings += _verify_component(page, name, component, covered)
+        component_findings += _verify_component(page, name, component, covered, by_id)
 
     findings: list[Finding] = []
     unresolved: list[Finding] = []  # broken with no fallback fix yet
@@ -215,8 +227,10 @@ def _verify(page: Page, elements: list[ElementInfo], entries: dict[str, LocatorE
     return findings + component_findings + new
 
 
-def _verify_component(page: Page, name: str, component: ComponentDef, covered: set[str]) -> list[Finding]:
-    """Root and per-instance locator checks. Adds every element inside an instance to `covered`."""
+def _verify_component(page: Page, name: str, component: ComponentDef, covered: set[str],
+                      by_id: dict[str, ElementInfo]) -> list[Finding]:
+    """Root and per-instance locator checks, then new locators for elements no entry finds.
+    Adds every element inside an instance to `covered`."""
     root = component.root
     count, ids = _scan_ids(page, root.spec, with_descendants=True)
     covered |= ids
@@ -235,7 +249,47 @@ def _verify_component(page: Page, name: str, component: ComponentDef, covered: s
         if finding:
             finding.component = name
             findings.append(finding)
-    return findings
+    return findings + _new_slots(roots, marks, name, component, findings, by_id)
+
+
+def _new_slots(roots: Locator, marks: list[str], name: str, component: ComponentDef, findings: list[Finding],
+               by_id: dict[str, ElementInfo]) -> list[Finding]:
+    """New component locators for elements no entry (or component `ignore:`) finds, by pom-scan's rules.
+
+    A broken slot whose element is suggested under the same name (a renamed test id) becomes a fix for that
+    slot instead of broken + new, as for page locators. Other name clashes with entries get a suffix.
+    """
+    # Elements an entry finds, or a fix for a broken/ambiguous entry (a working fallback) would find.
+    specs = [entry.spec for entry in component.locators.values()] + [f.new for f in findings if f.name and f.new]
+    claimed: set[str] = set()
+    for spec in specs:
+        claimed |= {hit for _, hit in instance_hits(roots, spec) if hit is not None}
+    for spec in component.ignore:
+        ignored = spec.resolve(roots)
+        claimed |= set(ignored.evaluate_all(_SCAN_IDS_JS, [SCAN_ATTR, True]))
+    instances, info = describe_instances(roots)
+    suggestions, _ = build_slots(roots, marks, instances, info, by_id, name, claimed)
+    new = [
+        Finding("new", s.name, f"new in {s.present_in} of {len(marks)} instances (optional)" if s.optional
+                else "new in every instance", new=s.spec, fallbacks=s.fallbacks, component=name,
+                optional=s.optional, present_in=s.present_in)
+        for s in suggestions
+    ]
+    for finding in findings:
+        if finding.kind != "broken" or not finding.name or finding.new is not None:
+            continue
+        match = next((f for f in new if f.name == finding.name), None)
+        if match:
+            finding.new, finding.fallbacks = match.new, match.fallbacks
+            finding.optional, finding.present_in = match.optional, match.present_in
+            finding.detail += "; the scanner found the same element under a new locator"
+            new.remove(match)
+    taken = set(component.locators) | {f.name for f in new}
+    for f in new:
+        if f.name in component.locators:  # same name as a slot that still works: a different element
+            f.name = _free_name(f.name, taken)
+            taken.add(f.name)
+    return new
 
 
 def _check_slot(roots: Locator, marks: list[str], slot: str, entry: LocatorEntry) -> Finding | None:

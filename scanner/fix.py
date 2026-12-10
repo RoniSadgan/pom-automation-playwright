@@ -72,9 +72,22 @@ def _target(data: CommentedMap, f: Finding) -> CommentedMap:
     return component["locators"][f.name] if f.name else component
 
 
+def _set_optional(entry: CommentedMap, finding: Finding) -> None:
+    """Write a component locator's optional/present_in as the finding says (None: leave them alone)."""
+    if finding.optional is None:
+        return
+    if finding.optional:
+        entry["optional"], entry["present_in"] = True, finding.present_in
+    else:
+        for key in ("optional", "present_in"):
+            if key in entry:
+                del entry[key]
+
+
 def _new_entry(finding: Finding) -> CommentedMap:
     entry = CommentedMap(finding.new.to_dict())
     entry["unique"] = True
+    _set_optional(entry, finding)
     if finding.fallbacks:
         entry["fallbacks"] = CommentedSeq(_flow(f) for f in finding.fallbacks)
     return entry
@@ -92,15 +105,23 @@ def apply_fixes(locator_file: Path, findings: list[Finding]) -> list[Finding]:
         if not f.fixable:
             continue
         if f.kind == "new":
-            locators[f.name] = _new_entry(f)
-            # column: two spaces after "  <name>:", matching hand-written comments
-            locators.yaml_add_eol_comment(ADDED_COMMENT, f.name, column=len(f.name) + 5)
+            if f.component is None:
+                target, indent = locators, 2
+            else:
+                component = data["components"][f.component]
+                if component.get("locators") is None:
+                    component["locators"] = CommentedMap()
+                target, indent = component["locators"], 6  # components: / <name>: / locators: / <slot>:
+            target[f.name] = _new_entry(f)
+            # column: two spaces after "<indent><name>:", matching hand-written comments
+            target.yaml_add_eol_comment(ADDED_COMMENT, f.name, column=indent + len(f.name) + 3)
         elif f.kind == "list_count":
             _set_matches(_target(data, f), f.matches)
         else:  # broken / ambiguous / changed with a replacement
             entry = _target(data, f)
             _set_spec(entry, f.new, f.fallbacks)
             entry["unique"] = True
+            _set_optional(entry, f)
         applied.append(f)
     if applied:
         buf = io.StringIO()

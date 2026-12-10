@@ -93,7 +93,7 @@ _SIBLINGS_JS = """
 
 # Takes the clusters that passed the size rules, as lists of SIBLING_ATTR values. Keeps the outermost
 # ones, marks every instance root with COMPONENT_ATTR="<group>:<instance>", removes the SIBLING_ATTR
-# marks, and returns facts about each group, with element details from every instance.
+# marks, and returns facts about each group's roots.
 _GROUPS_JS = """
 ([scanAttr, compAttr, siblingAttr, clusters]) => {
   const marked = (el) => [...el.querySelectorAll(`[${scanAttr}]`)];
@@ -111,20 +111,6 @@ _GROUPS_JS = """
         testIds[a] = first.getAttribute(a);
       }
     }
-    // For each scanned element of every instance: the classes of its nearest classed ancestor inside
-    // its root (for `.ancestor-class tag` locators), and whether it wraps other scanned elements.
-    const info = {};
-    for (const root of members) {
-      for (const el of marked(root)) {
-        let anc = el.parentElement;
-        while (anc && anc !== root && ![...anc.classList].some((c) => simple.test(c))) anc = anc.parentElement;
-        const ancClasses = anc && anc !== root ? [...anc.classList].filter((c) => simple.test(c)) : [];
-        info[el.getAttribute(scanAttr)] = {
-          class_paths: ancClasses.map((c) => `.${c} ${el.tagName.toLowerCase()}`),
-          container: marked(el).length > 0,
-        };
-      }
-    }
     const parent = first.parentElement;
     return {
       tag: first.tagName.toLowerCase(),
@@ -136,11 +122,39 @@ _GROUPS_JS = """
         parent.getAttributeNames().filter((a) => /^data-(testid|test|qa|cy)$/.test(a)).map((a) => [a, parent.getAttribute(a)])),
       root_scan_ids: members.map((m) => m.getAttribute(scanAttr)).filter((x) => x !== null),
       instances: members.map((m) => marked(m).map((e) => e.getAttribute(scanAttr))),
-      info: info,
     };
   });
 }
 """
+
+
+# Runs on a component's roots (in instance order). For each instance, the scan ids inside it; for each of
+# those elements, the classes of its nearest classed ancestor inside its root (for `.ancestor-class tag`
+# locators) and whether it wraps other scanned elements.
+_INSTANCES_JS = """
+(roots, scanAttr) => {
+  const simple = /^[A-Za-z_][\\w-]*$/;
+  const marked = (el) => [...el.querySelectorAll(`[${scanAttr}]`)];
+  const info = {};
+  const instances = roots.map((root) => marked(root).map((el) => {
+    let anc = el.parentElement;
+    while (anc && anc !== root && ![...anc.classList].some((c) => simple.test(c))) anc = anc.parentElement;
+    const ancClasses = anc && anc !== root ? [...anc.classList].filter((c) => simple.test(c)) : [];
+    const id = el.getAttribute(scanAttr);
+    info[id] = {class_paths: ancClasses.map((c) => `.${c} ${el.tagName.toLowerCase()}`), container: marked(el).length > 0};
+    return id;
+  }));
+  return {instances, info};
+}
+"""
+
+Hits = list[tuple[str | None, str | None]]
+
+
+def describe_instances(roots: Locator) -> tuple[list[list[str]], dict[str, dict]]:
+    """For roots marked with COMPONENT_ATTR: the scan ids in each instance, and details per scan id."""
+    data = roots.evaluate_all(_INSTANCES_JS, SCAN_ATTR)
+    return data["instances"], data["info"]
 
 
 def _features(sibling: dict) -> set[str]:
@@ -309,37 +323,8 @@ def find_components(page: Page, elements: list[ElementInfo]) -> tuple[list[Compo
         name = _free(_component_name(group), names)
         component = ComponentSuggestion(name, roots_ok[0], len(marks), root_fallbacks=roots_ok[1 : 1 + MAX_FALLBACKS])
         roots = page.locator(f'[{COMPONENT_ATTR}^="{g}:"]')
-        cache: dict[str, list[tuple[str | None, str | None]]] = {}
-
-        def hits(spec: LocatorSpec) -> list[tuple[str | None, str | None]]:
-            if repr(spec) not in cache:
-                cache[repr(spec)] = instance_hits(roots, spec)
-            return cache[repr(spec)]
-
-        slot_names: set[str] = set()
-        claimed: set[str] = set()  # scan ids a chosen locator already finds, in any instance
-        # Instance order, so the first card's elements are named first; elements a locator already
-        # covers are skipped, and an element missing from the first card is still considered.
-        for scan_id in (i for instance in group["instances"] for i in instance):
-            el, info = by_id.get(scan_id), group["info"].get(scan_id, {})
-            if scan_id in claimed or el is None or (info.get("container") and not is_interactive(el)):
-                continue  # wrappers like a card's description block: their children are the useful parts
-            valid = [spec for spec in _slot_candidates(el, info.get("class_paths", []))
-                     if _valid_slot(hits(spec), scan_id, claimed)]
-            if not valid:
-                label = f"{el.tag} {el.accessible_name or el.text or ''}".strip()
-                if label not in component.skipped:
-                    component.skipped.append(label)
-                continue
-            primary = _widest(valid, hits)
-            found = set(hits(primary))
-            same = [spec for spec in valid if spec is not primary and set(hits(spec)) == found]
-            claimed |= {hit for _, hit in found if hit is not None}
-            optional = len(found) < len(marks)
-            slot = _free(_slot_name(el, primary, [primary, *same], name), slot_names)
-            component.locators.append(LocatorSuggestion(slot, primary, unique=True,
-                                                        fallbacks=same[:MAX_FALLBACKS], optional=optional,
-                                                        present_in=len(found) if optional else None))
+        instances, info = describe_instances(roots)
+        component.locators, component.skipped = build_slots(roots, marks, instances, info, by_id, name)
         if not component.locators:
             continue
         components.append(component)
@@ -347,7 +332,53 @@ def find_components(page: Page, elements: list[ElementInfo]) -> tuple[list[Compo
     return components, absorbed
 
 
-def _valid_slot(hits: list[tuple[str | None, str | None]], scan_id: str, claimed: set[str]) -> bool:
+def build_slots(roots: Locator, marks: list[str], instances: list[list[str]], info: dict[str, dict],
+                by_id: dict[str, ElementInfo], prefix: str, claimed: set[str] = frozenset(),
+                ) -> tuple[list[LocatorSuggestion], list[str]]:
+    """Locators inside one component, aggregated across every instance. Returns them plus the labels of
+    elements with no locator shared by MIN_SLOT_INSTANCES instances.
+
+    `roots` must be the instance roots marked with COMPONENT_ATTR values `marks`, and `instances` the scan ids
+    in each (from describe_instances). `claimed` are scan ids existing locators already find (pom-scan
+    --verify): those elements are not suggested again, and no new locator may find them. Slot names are
+    unique among the returned ones only; `prefix` (the component name) is stripped from them.
+    """
+    cache: dict[str, Hits] = {}
+
+    def hits(spec: LocatorSpec) -> Hits:
+        if repr(spec) not in cache:
+            cache[repr(spec)] = instance_hits(roots, spec)
+        return cache[repr(spec)]
+
+    slots: list[LocatorSuggestion] = []
+    skipped: list[str] = []
+    slot_names: set[str] = set()
+    claimed = set(claimed)  # grows as locators are chosen
+    # Instance order, so the first card's elements are named first; elements a locator already
+    # covers are skipped, and an element missing from the first card is still considered.
+    for scan_id in (i for instance in instances for i in instance):
+        el, details = by_id.get(scan_id), info.get(scan_id, {})
+        if scan_id in claimed or el is None or (details.get("container") and not is_interactive(el)):
+            continue  # wrappers like a card's description block: their children are the useful parts
+        valid = [spec for spec in _slot_candidates(el, details.get("class_paths", []))
+                 if _valid_slot(hits(spec), scan_id, claimed)]
+        if not valid:
+            label = f"{el.tag} {el.accessible_name or el.text or ''}".strip()
+            if label not in skipped:
+                skipped.append(label)
+            continue
+        primary = _widest(valid, hits)
+        found = set(hits(primary))
+        same = [spec for spec in valid if spec is not primary and set(hits(spec)) == found]
+        claimed |= {hit for _, hit in found if hit is not None}
+        optional = len(found) < len(marks)
+        slot = _free(_slot_name(el, primary, [primary, *same], prefix), slot_names)
+        slots.append(LocatorSuggestion(slot, primary, unique=True, fallbacks=same[:MAX_FALLBACKS],
+                                       optional=optional, present_in=len(found) if optional else None))
+    return slots, skipped
+
+
+def _valid_slot(hits: Hits, scan_id: str, claimed: set[str]) -> bool:
     """At most one match per instance, matches in at least MIN_SLOT_INSTANCES instances, one of them is the
     element we're naming, and none of them is already found by another locator."""
     per_instance = Counter(mark for mark, _ in hits)
