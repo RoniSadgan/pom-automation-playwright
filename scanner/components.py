@@ -5,26 +5,33 @@ locator (`add-to-cart-sauce-labs-backpack`, `text="$29.99"`). A component is ins
   - a root locator that matches every instance and nothing else (`data-test="inventory-item"`), and
   - locators resolved *inside* one instance that are the same for every instance (`role=button`).
 
-Detection: sibling elements with the same tag skeleton (SHAPE_DEPTH levels deep, ignoring text and
-attribute values) form a group if there are at least MIN_INSTANCES of them and each contains at least
-MIN_ELEMENTS scanned elements. That second rule keeps simple repeats (a list of single links) flat.
+Detection: among the children of one parent that contain scanned elements, siblings are clustered by
+`cluster_siblings`. Two siblings belong together if they have the same tag and either share a root test id
+value (`data-test="product"`) or have similar structure: the Jaccard similarity of their tag paths
+(SHAPE_DEPTH levels deep, ignoring text and attribute values) plus root classes is at least SIMILARITY.
+So a card with an extra badge, or one missing its button, stays in its group. A cluster is a group if
+it has at least MIN_INSTANCES members and its median member contains at least MIN_ELEMENTS scanned
+elements. That second rule keeps simple repeats (a list of single links) flat.
 When groups nest, the outermost one wins.
 
 Inside a component the root already narrows the search, so a bare role (`role=button`) is preferred
 over role + name: names are copy that varies per item or changes with state ("Add to cart" -> "Remove").
-A candidate is kept only if it finds exactly one element in *every* instance. As in the flat scanner,
-XPath and nth() are never generated.
+Candidates come from the elements of every instance, not just the first, so an element missing from
+the first card is still considered. A candidate is kept only if it finds exactly one element in *every*
+instance, and none of them is already claimed by another locator. As in the flat scanner, XPath and
+nth() are never generated.
 """
 
 from __future__ import annotations
 
 import re
 from collections import Counter
+from statistics import median
 
 from playwright.sync_api import Locator, Page
 
 from framework.locator_spec import LocatorSpec
-from scanner.extract import COMPONENT_ATTR, SCAN_ATTR
+from scanner.extract import COMPONENT_ATTR, SCAN_ATTR, SIBLING_ATTR
 from scanner.models import ComponentSuggestion, ElementInfo, LocatorSuggestion
 from scanner.rank import (
     MAX_FALLBACKS,
@@ -37,36 +44,56 @@ from scanner.rank import (
 
 MIN_INSTANCES = 2
 MIN_ELEMENTS = 2
-SHAPE_DEPTH = 2
+SHAPE_DEPTH = 3
+SIMILARITY = 0.6
 COMPONENT_SUFFIX = {**ROLE_SUFFIX, "img": "image"}
 IMPLICIT_ROLE = {"li": "listitem", "tr": "row", "article": "article"}
 _SIMPLE_CLASS = re.compile(r"^[A-Za-z_][\w-]*$")
 
-# Runs in the browser after collect_elements has marked elements with SCAN_ATTR. Marks every instance
-# root with COMPONENT_ATTR="<group>:<instance>" and returns facts about each group.
-_FIND_GROUPS_JS = """
-([scanAttr, compAttr, minInstances, minElements, depth]) => {
-  const shape = (el, d) => el.tagName +
-    (d > 0 && el.children.length ? '(' + [...el.children].map((c) => shape(c, d - 1)).join(',') + ')' : '');
-  const marked = (el) => [...el.querySelectorAll(`[${scanAttr}]`)];
-  const groups = [];
+# Runs in the browser after collect_elements has marked elements with SCAN_ATTR. For every parent with at
+# least MIN_INSTANCES children that contain scanned elements, marks those children with
+# SIBLING_ATTR="<parent>:<child>" and returns structural features of each one for cluster_siblings.
+_SIBLINGS_JS = """
+([scanAttr, siblingAttr, minInstances, depth]) => {
+  const simple = /^[A-Za-z_][\\w-]*$/;
+  const testIdAttr = /^data-(testid|test|qa|cy)$/;
+  const paths = (el, prefix, d, out) => {
+    const p = prefix + el.tagName.toLowerCase();
+    out.add(p);
+    if (d > 0) for (const c of el.children) paths(c, p + '>', d - 1, out);
+    return out;
+  };
+  const parents = [];
   for (const parent of document.querySelectorAll('body, body *')) {
-    if (parent.children.length < minInstances) continue;
-    const byShape = new Map();
-    for (const child of parent.children) {
-      const key = shape(child, depth);
-      if (!byShape.has(key)) byShape.set(key, []);
-      byShape.get(key).push(child);
-    }
-    for (const members of byShape.values()) {
-      if (members.length >= minInstances && members.every((m) => marked(m).length >= minElements)) {
-        groups.push(members);
-      }
-    }
+    const kids = [...parent.children].filter((c) => c.querySelector(`[${scanAttr}]`));
+    if (kids.length < minInstances) continue;
+    const p = parents.length;
+    parents.push(kids.map((c, i) => {
+      c.setAttribute(siblingAttr, `${p}:${i}`);
+      return {
+        tag: c.tagName.toLowerCase(),
+        test_ids: Object.fromEntries(c.getAttributeNames().filter((a) => testIdAttr.test(a)).map((a) => [a, c.getAttribute(a)])),
+        classes: [...c.classList].filter((x) => simple.test(x)),
+        paths: [...paths(c, '', depth, new Set())],
+        marked: c.querySelectorAll(`[${scanAttr}]`).length,
+      };
+    }));
   }
+  return parents;
+}
+"""
+
+# Takes the clusters that passed the size rules, as lists of SIBLING_ATTR values. Keeps the outermost
+# ones, marks every instance root with COMPONENT_ATTR="<group>:<instance>", removes the SIBLING_ATTR
+# marks, and returns facts about each group, with element details from every instance.
+_GROUPS_JS = """
+([scanAttr, compAttr, siblingAttr, clusters]) => {
+  const marked = (el) => [...el.querySelectorAll(`[${scanAttr}]`)];
+  const simple = /^[A-Za-z_][\\w-]*$/;
+  const groups = clusters.map((ids) => ids.map((id) => document.querySelector(`[${siblingAttr}="${id}"]`)));
+  document.querySelectorAll(`[${siblingAttr}]`).forEach((el) => el.removeAttribute(siblingAttr));
   const roots = groups.flat();
   const outermost = groups.filter((g) => !g.some((el) => roots.some((r) => r !== el && r.contains(el))));
-  const simple = /^[A-Za-z_][\\w-]*$/;
   return outermost.map((members, g) => {
     members.forEach((el, i) => el.setAttribute(compAttr, `${g}:${i}`));
     const first = members[0];
@@ -76,17 +103,19 @@ _FIND_GROUPS_JS = """
         testIds[a] = first.getAttribute(a);
       }
     }
-    // For each scanned element of the first instance: the classes of its nearest classed ancestor
-    // inside the root (for `.ancestor-class tag` locators), and whether it wraps other scanned elements.
-    const firstInfo = {};
-    for (const el of marked(first)) {
-      let anc = el.parentElement;
-      while (anc && anc !== first && ![...anc.classList].some((c) => simple.test(c))) anc = anc.parentElement;
-      const ancClasses = anc && anc !== first ? [...anc.classList].filter((c) => simple.test(c)) : [];
-      firstInfo[el.getAttribute(scanAttr)] = {
-        class_paths: ancClasses.map((c) => `.${c} ${el.tagName.toLowerCase()}`),
-        container: marked(el).length > 0,
-      };
+    // For each scanned element of every instance: the classes of its nearest classed ancestor inside
+    // its root (for `.ancestor-class tag` locators), and whether it wraps other scanned elements.
+    const info = {};
+    for (const root of members) {
+      for (const el of marked(root)) {
+        let anc = el.parentElement;
+        while (anc && anc !== root && ![...anc.classList].some((c) => simple.test(c))) anc = anc.parentElement;
+        const ancClasses = anc && anc !== root ? [...anc.classList].filter((c) => simple.test(c)) : [];
+        info[el.getAttribute(scanAttr)] = {
+          class_paths: ancClasses.map((c) => `.${c} ${el.tagName.toLowerCase()}`),
+          container: marked(el).length > 0,
+        };
+      }
     }
     const parent = first.parentElement;
     return {
@@ -99,11 +128,64 @@ _FIND_GROUPS_JS = """
         parent.getAttributeNames().filter((a) => /^data-(testid|test|qa|cy)$/.test(a)).map((a) => [a, parent.getAttribute(a)])),
       root_scan_ids: members.map((m) => m.getAttribute(scanAttr)).filter((x) => x !== null),
       instances: members.map((m) => marked(m).map((e) => e.getAttribute(scanAttr))),
-      first: firstInfo,
+      info: info,
     };
   });
 }
 """
+
+
+def _features(sibling: dict) -> set[str]:
+    return set(sibling["paths"]) | {f".{c}" for c in sibling["classes"]}
+
+
+def similarity(a: dict, b: dict) -> float:
+    """Jaccard similarity of two siblings' tag paths plus root classes (1.0 = same structure)."""
+    fa, fb = _features(a), _features(b)
+    return len(fa & fb) / len(fa | fb) if fa | fb else 1.0
+
+
+def _belongs(sibling: dict, members: list[dict], threshold: float) -> bool:
+    if sibling["tag"] != members[0]["tag"]:
+        return False
+    own_ids = set(sibling["test_ids"].items())
+    if own_ids and all(own_ids & set(m["test_ids"].items()) for m in members):
+        return True  # same root test id as every member: the page itself says they're the same thing
+    return sum(similarity(sibling, m) for m in members) / len(members) >= threshold
+
+
+def cluster_siblings(siblings: list[dict], threshold: float = SIMILARITY) -> list[list[int]]:
+    """Cluster one parent's children into likely instances of the same structure.
+
+    Each sibling is {tag, test_ids, classes, paths}. Greedy and order-stable: a sibling joins the first
+    cluster it belongs to (same tag, and a test id shared with every member or an average similarity
+    to the members of at least `threshold`), otherwise starts a new one. Returns lists of indexes.
+    """
+    clusters: list[list[int]] = []
+    for i, sibling in enumerate(siblings):
+        for cluster in clusters:
+            if _belongs(sibling, [siblings[j] for j in cluster], threshold):
+                cluster.append(i)
+                break
+        else:
+            clusters.append([i])
+    return clusters
+
+
+def _is_group(members: list[dict]) -> bool:
+    return len(members) >= MIN_INSTANCES and median(m["marked"] for m in members) >= MIN_ELEMENTS
+
+
+def _find_groups(page: Page) -> list[dict]:
+    parents = page.evaluate(_SIBLINGS_JS, [SCAN_ATTR, SIBLING_ATTR, MIN_INSTANCES, SHAPE_DEPTH])
+    clusters = [
+        [f"{p}:{i}" for i in cluster]
+        for p, siblings in enumerate(parents)
+        for cluster in cluster_siblings(siblings)
+        if _is_group([siblings[i] for i in cluster])
+    ]
+    return page.evaluate(_GROUPS_JS, [SCAN_ATTR, COMPONENT_ATTR, SIBLING_ATTR, clusters])
+
 
 # For each element a locator matched: the instance it's in (nearest marked root) and its scan id.
 _HITS_JS = """
@@ -208,11 +290,10 @@ def find_components(page: Page, elements: list[ElementInfo]) -> tuple[list[Compo
     Expects collect_elements to have marked the page; leaves COMPONENT_ATTR marks for clear_marks.
     """
     by_id = {el.scan_id: el for el in elements}
-    groups = page.evaluate(_FIND_GROUPS_JS, [SCAN_ATTR, COMPONENT_ATTR, MIN_INSTANCES, MIN_ELEMENTS, SHAPE_DEPTH])
     components: list[ComponentSuggestion] = []
     absorbed: set[str] = set()
     names: set[str] = set()
-    for g, group in enumerate(groups):
+    for g, group in enumerate(_find_groups(page)):
         marks = [f"{g}:{i}" for i in range(len(group["instances"]))]
         roots_ok = [spec for spec in _root_candidates(group) if _matches_exactly(page, spec, set(marks))]
         if not roots_ok:
@@ -220,18 +301,29 @@ def find_components(page: Page, elements: list[ElementInfo]) -> tuple[list[Compo
         name = _free(_component_name(group), names)
         component = ComponentSuggestion(name, roots_ok[0], len(marks), root_fallbacks=roots_ok[1 : 1 + MAX_FALLBACKS])
         roots = page.locator(f'[{COMPONENT_ATTR}^="{g}:"]')
+        cache: dict[str, list[tuple[str | None, str | None]]] = {}
+
+        def hits(spec: LocatorSpec) -> list[tuple[str | None, str | None]]:
+            if repr(spec) not in cache:
+                cache[repr(spec)] = instance_hits(roots, spec)
+            return cache[repr(spec)]
+
         slot_names: set[str] = set()
-        for scan_id in group["instances"][0]:
-            el, info = by_id.get(scan_id), group["first"].get(scan_id, {})
-            if el is None or (info.get("container") and not is_interactive(el)):
+        claimed: set[str] = set()  # scan ids a chosen locator already finds, in any instance
+        # Instance order, so the first card's elements are named first; elements a locator already
+        # covers are skipped, and an element missing from the first card is still considered.
+        for scan_id in (i for instance in group["instances"] for i in instance):
+            el, info = by_id.get(scan_id), group["info"].get(scan_id, {})
+            if scan_id in claimed or el is None or (info.get("container") and not is_interactive(el)):
                 continue  # wrappers like a card's description block: their children are the useful parts
             valid = [spec for spec in _slot_candidates(el, info.get("class_paths", []))
-                     if _valid_slot(roots, spec, marks, scan_id)]
+                     if _valid_slot(hits(spec), marks, scan_id, claimed)]
             if not valid:
                 label = f"{el.tag} {el.accessible_name or el.text or ''}".strip()
                 if label not in component.skipped:
                     component.skipped.append(label)
                 continue
+            claimed |= {hit for _, hit in hits(valid[0])}
             slot = _free(_slot_name(el, valid[0], valid, name), slot_names)
             component.locators.append(LocatorSuggestion(slot, valid[0], unique=True,
                                                         fallbacks=valid[1 : 1 + MAX_FALLBACKS]))
@@ -242,9 +334,10 @@ def find_components(page: Page, elements: list[ElementInfo]) -> tuple[list[Compo
     return components, absorbed
 
 
-def _valid_slot(roots: Locator, spec: LocatorSpec, marks: list[str], scan_id: str) -> bool:
-    """Exactly one match in every instance, and in the first instance it's the element we're naming."""
-    hits = instance_hits(roots, spec)
+def _valid_slot(hits: list[tuple[str | None, str | None]], marks: list[str], scan_id: str, claimed: set[str]) -> bool:
+    """Exactly one match in every instance, one of them is the element we're naming, and none of them
+    is already found by another locator."""
     if sorted(mark for mark, _ in hits) != sorted(marks):
         return False
-    return dict(hits).get(marks[0]) == scan_id
+    found = {hit for _, hit in hits}
+    return scan_id in found and not found & claimed

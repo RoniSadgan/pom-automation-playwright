@@ -78,14 +78,17 @@ components:
       add_to_cart_button: {strategy: role, value: button, name: Add to cart, unique: true}
 ```
 
-- **Detection:** sibling elements with the same tag skeleton (2 levels deep, ignoring text and attribute
-  values), at least 2 of them, each containing at least 2 scanned elements. The second rule keeps simple
-  repeats (a list of single links) flat. When groups nest, the outermost one wins.
+- **Detection:** siblings with the same tag are clustered if they share a root test id value, or if their
+  structure is similar: tag paths 3 levels deep plus root classes, ignoring text and attribute values, with a
+  Jaccard similarity of at least 0.6. So a card with an extra badge, or a sold-out card without its button,
+  stays in the group. A cluster needs at least 2 members, and its median member at least 2 scanned elements.
+  The second rule keeps simple repeats (a list of single links) flat. When groups nest, the outermost one wins.
 - **Locators inside a component** must find exactly one element in *every* instance, so per-item values
   (product names, per-product test ids) are ruled out automatically. Priority: test id, then a **bare
   role** (the card already narrows the search, and names are copy that varies or changes with state),
   then the usual order, then classes (`img.inventory_item_img`, `.inventory_item_label a`). Children
-  with no shared locator are printed as `skipped`, never dropped silently. Names lose the component
+  with no shared locator are printed as `skipped`, never dropped silently. Candidates come from the elements
+  of every instance, not just the first, so an element missing from the first card is still reported. Names lose the component
   prefix (`inventory_item_price` -> `price`).
 - **Runtime:** `BaseComponent(root)` resolves its `loc(name)` inside the root. `BasePage` adds
   `component_roots(name)`, `components(Cls)` (every instance) and `component(Cls, has_text=..., has=...)`.
@@ -263,7 +266,7 @@ Users are named in the site config (`site_config.user("locked_out")`). Any value
 
 - The scanner sees one page in one state. Elements that only appear after an action (error messages,
   cart badge) are still added to the YAML by hand, marked `dynamic: true` so `--verify` allows them to be absent.
-- Components are found only among siblings with the same tag skeleton: a card with an extra badge
-  falls out of its group. Component locators are taken from the first instance, so an element that
-  exists only in some instances isn't suggested. `--verify` doesn't suggest *new* component locators.
+- An element that exists only in some instances (a "Sale" badge, an add button missing from sold-out
+  cards) is listed under `skipped`, not suggested: component locators must exist in every instance.
+  `--verify` doesn't suggest *new* component locators.
 - Shadow DOM and iframes aren't scanned.

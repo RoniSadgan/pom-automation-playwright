@@ -13,11 +13,13 @@ from framework.locator_spec import LocatorSpec, load_components, load_locators
 from framework.naming import component_members, plural
 from generator.render import generate_site
 from scanner import scan_page, write_locator_file
+from scanner.components import SIMILARITY, cluster_siblings, similarity
 from scanner.extract import COMPONENT_ATTR, SCAN_ATTR
 from scanner.fix import apply_fixes
 from scanner.verify import check_page_object, find_page_object, load_ignore, verify_page
 
 FIXTURE = Path(__file__).parent / "fixtures" / "components.html"
+VARIANTS = Path(__file__).parent / "fixtures" / "components_variants.html"
 SITE = SiteConfig(name="demo", base_url="https://example.test", pages={"shop": "/shop"})
 
 
@@ -98,6 +100,77 @@ def test_locator_file_round_trips_components(locator_file):
     assert component.root.fallbacks == [LocatorSpec("css", "li.card")]
     assert set(component.locators) == {"image", "link", "price", "add_to_cart_button"}
     assert "price" not in load_locators(locator_file)  # component locators stay out of the page's own
+
+
+# --- scanner: grouping cards that differ ------------------------------------------------------------
+
+
+@pytest.fixture
+def variants(page: Page):
+    page.set_content(VARIANTS.read_text())
+    result = scan_page(page)
+    return {c.name: c for c in result.components}, {s.name for s in result.suggestions}
+
+
+def test_cards_with_extra_or_missing_elements_stay_one_component(variants):
+    components, _ = variants
+    product = components["product"]
+    assert product.root == LocatorSpec("test_id", "product", attribute="data-test")
+    assert product.matches == 4  # the "Sale" card and the sold-out card included
+
+
+def test_slots_shared_by_every_variant_are_kept_and_the_rest_skipped(variants):
+    components, _ = variants
+    product = components["product"]
+    assert {s.name: s.spec for s in product.locators} == {
+        "image": LocatorSpec("role", "img"),
+        "link": LocatorSpec("role", "link"),
+        "price": LocatorSpec("test_id", "price", attribute="data-test"),
+    }
+    assert product.skipped == ["button Add to cart", "span Sale"]  # not in every card yet
+
+
+def test_cards_without_test_ids_group_by_similar_structure(variants):
+    components, _ = variants
+    review = components["review"]
+    assert review.matches == 3  # one review has an extra image, one has no author link
+    assert {s.name for s in review.locators} == {"helpful_button", "report_button"}
+    # The link is missing from the first review: it's still looked at, and reported rather than dropped.
+    assert review.skipped == ["a Ana", "a Ben"]
+
+
+def test_unrelated_siblings_with_the_same_tag_do_not_merge(variants):
+    components, flat = variants
+    assert set(components) == {"product", "review"}
+    assert {"user_input", "password_input", "sign_in_button", "terms_link", "privacy_link"} <= flat
+    assert not [name for name in flat if "price" in name or "add" in name or "badge" in name]
+
+
+def _sibling(tag="li", paths=("li", "li>img", "li>a", "li>span", "li>button"), classes=(), test_ids=None):
+    return {"tag": tag, "paths": list(paths), "classes": list(classes), "test_ids": test_ids or {}, "marked": 3}
+
+
+def test_similarity_is_jaccard_of_paths_and_root_classes():
+    card = _sibling(classes=["card"])
+    assert similarity(card, card) == 1.0
+    assert similarity(card, _sibling(classes=["card"], paths=["li", "li>img", "li>a", "li>span", "li>button",
+                                                              "li>div"])) == 6 / 7
+    assert similarity(_sibling(paths=["div", "div>input"]), _sibling(paths=["div", "div>a"])) == 1 / 3
+
+
+def test_cluster_siblings():
+    card = _sibling()
+    badge_card = _sibling(paths=card["paths"] + ["li>div", "li>div>span"])
+    other = _sibling(paths=["li", "li>p"])
+    assert cluster_siblings([card, badge_card, card, other]) == [[0, 1, 2], [3]]
+    # Different tags never cluster, even with identical structure.
+    assert cluster_siblings([card, _sibling(tag="div")]) == [[0], [1]]
+    # A shared root test id groups siblings whose structure differs a lot.
+    ids = {"data-test": "product"}
+    assert cluster_siblings([_sibling(test_ids=ids), _sibling(paths=["li", "li>p"], test_ids=ids)]) == [[0, 1]]
+    # The threshold is the boundary.
+    assert similarity(card, badge_card) < 1 and cluster_siblings([card, badge_card], threshold=1.0) == [[0], [1]]
+    assert SIMILARITY <= similarity(card, badge_card)
 
 
 def test_plural():
