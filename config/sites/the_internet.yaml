@@ -1,9 +1,25 @@
 # Heroku "The Internet" practice site: https://the-internet.herokuapp.com
 base_url: https://the-internet.herokuapp.com
 
+# `states`: actions pom-scan runs to find elements that only appear afterwards (see saucedemo.yaml).
 pages:
-  login: /login
-  secure: {path: /secure, auth: true}
+  login:
+    path: /login
+    states:
+      bad_login:
+        - fill: {target: username_input, value: nobody}
+        - fill: {target: password_input, value: nothing}
+        - click: login_button
+  secure:
+    path: /secure
+    auth: true
+    states:
+      after_login:  # the flash message is shown on /secure right after logging in on /login
+        from: login
+        steps:
+          - fill: {target: username_input, user: standard, field: username}
+          - fill: {target: password_input, user: standard, field: password}
+          - click: login_button
   checkboxes: /checkboxes
 
 default_user: standard

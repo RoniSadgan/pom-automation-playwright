@@ -2,9 +2,20 @@
 base_url: https://www.saucedemo.com
 
 # Page name -> path. `auth: true` marks pages that need a logged-in session (scanner and fixtures log in first).
+# `states` are actions pom-scan runs (each in a fresh browser) to find elements that only appear afterwards;
+# they are written with `dynamic: true, state: <name>`. Use only actions that are safe to repeat.
 pages:
-  login: /
-  inventory: {path: /inventory.html, auth: true}
+  login:
+    path: /
+    states:
+      empty_submit:
+        - click: login_button
+  inventory:
+    path: /inventory.html
+    auth: true
+    states:
+      item_in_cart:
+        - click: {component: inventory_item, target: add_to_cart_button}
 
 # Test users. Any value can be {env: VAR, default: value}; the env var wins when set.
 default_user: standard
