@@ -103,6 +103,49 @@ components:
   (all roots), `inventory_item_list()` and `inventory_item(has_text)`.
 - `pom-scan --flat` turns grouping off.
 
+### Page states (elements that appear after an action)
+
+Error messages, cart badges and flash messages aren't on the page when it loads, so a plain scan can't see
+them. List the actions that reveal them under the page's `states` in `config/sites/<site>.yaml`:
+
+```yaml
+pages:
+  login:
+    path: /
+    states:
+      empty_submit:
+        - click: login_button                  # a locator name from the page's YAML
+  inventory:
+    path: /inventory.html
+    auth: true
+    states:
+      item_in_cart:
+        - click: {component: inventory_item, target: add_to_cart_button}   # inside the first card
+  secure:
+    path: /secure
+    auth: true
+    states:
+      after_login:                             # starts on another page, must end on this one
+        from: login
+        steps:
+          - fill: {target: username_input, user: standard, field: username}   # no credentials in config
+          - fill: {target: password_input, user: standard, field: password}
+          - click: login_button
+```
+
+- **Steps:** `click`, `check`, `wait_for` (a target), `fill` / `select` (`target` + `value`, or `user` +
+  `field`), `press` (`target` + `key`). A target is a locator name, `{component, target, nth}` or a raw
+  `{strategy: ...}` spec. Names come from the start page's locator file, or the fresh scan of the page.
+- **How:** each state runs in a fresh browser context (no cart or session leaks between states). After the
+  steps the page must be the scanned page. Anything whose locator finds no *visible* element on the page as
+  loaded appeared in that state, and is written with `dynamic: true, state: <name>`. Hidden-in-the-DOM
+  messages count as appearing.
+- **What's collected:** besides interactive and test-id elements, live regions (`role=alert`,
+  `role=status`, `aria-live`) and elements with an `id`, such as the-internet's `<div id="flash">`. Text is
+  never used as the locator for those: a message's text is the part that changes.
+- `pom-scan --state <name>` runs one state, `--no-states` none, `--out <file>` writes elsewhere (to compare
+  with a curated YAML). Only list actions that are safe to repeat: they run on every scan.
+
 ### Drift detection (`pom-scan --verify`)
 
 Sites change after the YAML was reviewed. `pom-scan --verify` re-checks the committed locator files
@@ -239,6 +282,8 @@ pom-scan --site the_internet --page login      # writes sites/the_internet/locat
 pom-scan --site saucedemo --page inventory     # `auth: true` page: logs in first
 pom-scan --site saucedemo --page inventory --user visual   # scan as another user
 pom-scan --site saucedemo --page inventory --flat          # no component grouping
+pom-scan --site saucedemo --page login --state empty_submit   # only one configured state (--no-states: none)
+pom-scan --site saucedemo --page login --out /tmp/login.yaml  # compare with the committed file
 pom-generate --site the_internet               # scaffolds missing page objects + smoke tests
 
 # Check committed locators against the live site (exit 1 on drift)
@@ -276,8 +321,9 @@ Users are named in the site config (`site_config.user("locked_out")`). Any value
 
 ## Limitations / next steps
 
-- The scanner sees one page in one state. Elements that only appear after an action (error messages,
-  cart badge) are still added to the YAML by hand, marked `dynamic: true` so `--verify` allows them to be absent.
+- Elements that appear after an action are found by configured page states, but only outside components
+  for now: a "Remove" button that replaces "Add to cart" in one card is still added by hand. `--verify`
+  doesn't replay states yet, so it reports `dynamic: true` entries as "not on the page right now".
 - An element in exactly one instance (the only "Sale" badge on the page) is `skipped` by the scanner and
   never suggested by `--verify`. Add it by hand with `optional: true`, or scan a page state where it
   appears in more instances.

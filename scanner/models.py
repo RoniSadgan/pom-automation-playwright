@@ -37,10 +37,16 @@ class LocatorSuggestion:
     matches: int = 1  # how many elements the locator matches (>1 for lists and flagged duplicates)
     optional: bool = False  # component locators only: not in every instance (a badge, a missing button)
     present_in: int | None = None  # with optional: how many instances had the element when scanned
+    dynamic: bool = False  # found only in a state reached by actions (pom-scan states), not on page load
+    state: str | None = None  # with dynamic: the state it was found in
 
     def to_dict(self) -> dict:
         data = self.spec.to_dict()
         data["unique"] = self.unique
+        if self.dynamic:
+            data["dynamic"] = True
+            if self.state:
+                data["state"] = self.state
         if self.optional:
             data["optional"] = True
             data["present_in"] = self.present_in
