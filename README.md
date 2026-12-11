@@ -143,6 +143,12 @@ pages:
 - **What's collected:** besides interactive and test-id elements, live regions (`role=alert`,
   `role=status`, `aria-live`) and elements with an `id`, such as the-internet's `<div id="flash">`. Text is
   never used as the locator for those: a message's text is the part that changes.
+- **Inside components:** elements that appear inside a card (SauceDemo's "Remove" button, after "Add to
+  cart") become dynamic component locators, e.g. `inventory_item.remove_button`. An action usually changes
+  one card, so one instance is enough, and per-item values can't be ruled out by comparing cards. Instead:
+  only **content-based** locators are used (role + name, text, label, placeholder; never test ids, ids or
+  CSS, which are often per item, like `data-test="remove-sauce-labs-backpack"`), and the locator must find
+  no visible element in any card on the page as loaded (a product name is there from the start).
 - `pom-scan --state <name>` runs one state, `--no-states` none, `--out <file>` writes elsewhere (to compare
   with a curated YAML). Only list actions that are safe to repeat: they run on every scan.
 
@@ -321,9 +327,10 @@ Users are named in the site config (`site_config.user("locked_out")`). Any value
 
 ## Limitations / next steps
 
-- Elements that appear after an action are found by configured page states, but only outside components
-  for now: a "Remove" button that replaces "Add to cart" in one card is still added by hand. `--verify`
-  doesn't replay states yet, so it reports `dynamic: true` entries as "not on the page right now".
+- `--verify` doesn't replay page states yet, so it reports `dynamic: true` entries as "not on the page
+  right now" instead of checking them.
+- A per-item element that only appears after an action (a "View Backpack in cart" link revealed in one card)
+  passes both component-state rules and is suggested. Review dynamic component locators before committing.
 - An element in exactly one instance (the only "Sale" badge on the page) is `skipped` by the scanner and
   never suggested by `--verify`. Add it by hand with `optional: true`, or scan a page state where it
   appears in more instances.

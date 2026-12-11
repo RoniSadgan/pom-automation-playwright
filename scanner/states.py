@@ -28,7 +28,14 @@ inside one instance, or a raw {strategy: ...} spec.
 Each state runs in a fresh browser context, so states don't affect each other (a cart, a session). After
 the steps the page must be the scanned page. Its elements are compared with the page as loaded: anything
 whose locator finds no *visible* element on the loaded page appeared in that state, and is written with
-`dynamic: true, state: <name>`. Elements inside components are left to the component scan.
+`dynamic: true, state: <name>`.
+
+Inside components (cards), the base scan's components are looked up on the state page, and elements no
+component locator finds become dynamic component locators (inventory_item.remove_button). An action
+usually changes one card, so one instance is enough, which means per-item values can't be ruled out by
+comparing cards. Two rules make up for it: only content-based locators are used (role + name, text,
+label, placeholder; never test ids, ids or CSS, which are often per item), and the locator must find no
+visible element in any instance on the page as loaded (a product name is there from the start).
 """
 
 from __future__ import annotations
@@ -43,9 +50,11 @@ from playwright.sync_api import Locator, Page
 from framework.config import SiteConfig, State, resolve_value
 from framework.locator_spec import LocatorSpec, load_components, load_locators
 from framework.naming import component_members
-from scanner import RedirectedError, ensure_on_page, scan_page
-from scanner.extract import STATE_EXTRA_SELECTOR
-from scanner.models import LocatorSuggestion, ScanResult
+from scanner import RedirectedError, ensure_on_page
+from scanner.components import build_slots, describe_instances, find_components
+from scanner.extract import COMPONENT_ATTR, SCAN_ATTR, STATE_EXTRA_SELECTOR, clear_marks, collect_elements
+from scanner.models import ComponentSuggestion, ElementInfo, LocatorSuggestion, ScanResult
+from scanner.rank import suggest_locators
 
 ACTIONS = ("click", "check", "wait_for", "fill", "select", "press")
 STEP_TIMEOUT_MS = 10_000  # a step that can't find its target fails fast, with the step named
@@ -60,6 +69,25 @@ _VISIBLE_COUNT_JS = """
 
 class StateError(Exception):
     """A state couldn't be run: bad config, a step that failed, or it ended on another page."""
+
+
+@dataclass
+class StateFindings:
+    """What appeared in a page's states: page locators, and locators per base component name."""
+
+    locators: list[LocatorSuggestion] = field(default_factory=list)
+    component_locators: dict[str, list[LocatorSuggestion]] = field(default_factory=dict)
+
+    def apply(self, base: ScanResult) -> ScanResult:
+        """The base scan with the dynamic locators added, ready for write_locator_file."""
+        for component in base.components:
+            component.locators += self.component_locators.get(component.name, [])
+        return ScanResult(base.suggestions + self.locators, base.components)
+
+
+def content_based(spec: LocatorSpec) -> bool:
+    """Locators from what the user sees (role + name, text, label, placeholder), not from attributes."""
+    return spec.strategy in ("text", "label", "placeholder") or (spec.strategy == "role" and spec.name is not None)
 
 
 @dataclass
@@ -150,10 +178,11 @@ def run_steps(page: Page, state: State, site: SiteConfig, targets: Targets) -> N
 
 
 def scan_states(open_page: Callable[[str], Page], site: SiteConfig, page_name: str, base_page: Page,
-                base: ScanResult, locator_dir: Path, only: str | None = None) -> list[LocatorSuggestion]:
-    """Run the page's configured states and return the elements that appeared in them, as dynamic
-    suggestions named apart from the base scan's. `open_page(name)` opens a page in a fresh context
-    (logging in if needed); `base_page` is the scanned page as loaded, still open."""
+                base: ScanResult, locator_dir: Path, only: str | None = None) -> StateFindings:
+    """Run the page's configured states and return what appeared in them: dynamic page locators named
+    apart from the base scan's, and dynamic locators for the base scan's components. `open_page(name)`
+    opens a page in a fresh context (logging in if needed); `base_page` is the scanned page as loaded,
+    still open."""
     states = site.states.get(page_name, {})
     if only is not None:
         if only not in states:
@@ -161,7 +190,8 @@ def scan_states(open_page: Callable[[str], Page], site: SiteConfig, page_name: s
         states = {only: states[only]}
     taken = {s.name for s in base.suggestions}.union(*(component_members(c.name) for c in base.components))
     seen = {repr(s.spec) for s in base.suggestions}
-    appeared: list[LocatorSuggestion] = []
+    seen_in = {c.name: {repr(s.spec) for s in c.locators} for c in base.components}
+    findings = StateFindings()
     for state in states.values():
         start = state.from_page or page_name
         targets = load_targets(locator_dir, start, base if start == page_name else None)
@@ -172,18 +202,76 @@ def scan_states(open_page: Callable[[str], Page], site: SiteConfig, page_name: s
                 ensure_on_page(page, site.url_for(page_name))
             except RedirectedError as exc:
                 raise StateError(f"state '{state.name}' must end on page '{page_name}': {exc}") from None
-            result = scan_page(page, extra_selector=STATE_EXTRA_SELECTOR, static_text=False)
+            suggestions, by_component = _scan_state_page(page, base_page, base.components)
         finally:
             page.context.close()
-        for suggestion in result.suggestions:
+        for suggestion in suggestions:
             key = repr(suggestion.spec)
-            if key in seen or suggestion.spec.resolve(base_page).evaluate_all(_VISIBLE_COUNT_JS):
+            if key in seen or _visible_count(suggestion.spec.resolve(base_page)):
                 continue  # visible on the page as loaded too (or found by an earlier state)
             seen.add(key)
             suggestion.name = _free(suggestion.name, taken)
             suggestion.dynamic, suggestion.state = True, state.name
-            appeared.append(suggestion)
-    return appeared
+            findings.locators.append(suggestion)
+        for component in base.components:
+            slot_names = {s.name for s in component.locators} | {
+                s.name for s in findings.component_locators.get(component.name, [])}
+            for slot in by_component.get(component.name, []):
+                if repr(slot.spec) in seen_in[component.name]:
+                    continue  # found by an earlier state
+                seen_in[component.name].add(repr(slot.spec))
+                slot.name = _free(slot.name, slot_names)
+                slot.dynamic, slot.state = True, state.name
+                slot.optional, slot.present_in = False, None  # how many cards depends on the steps, not the page
+                findings.component_locators.setdefault(component.name, []).append(slot)
+    return findings
+
+
+def _scan_state_page(page: Page, base_page: Page, components: list[ComponentSuggestion],
+                     ) -> tuple[list[LocatorSuggestion], dict[str, list[LocatorSuggestion]]]:
+    """Scan a page in a state: page-level suggestions (as scan_page, with the state extras and no text
+    locators for non-interactive elements), and new content-based locators inside each base component."""
+    elements = collect_elements(page, STATE_EXTRA_SELECTOR)
+    try:
+        found, absorbed = find_components(page, elements)
+        reserved = set().union(*(component_members(c.name) for c in found))
+        flat = [el for el in elements if el.scan_id not in absorbed]
+        suggestions = suggest_locators(page, flat, reserved, static_text=False)
+        by_id = {el.scan_id: el for el in elements}
+        # This page's own groups are marked with COMPONENT_ATTR too; drop those marks so instance lookups
+        # only see the base components' roots.
+        page.evaluate("(a) => document.querySelectorAll(`[${a}]`).forEach((e) => e.removeAttribute(a))", COMPONENT_ATTR)
+        by_component = {c.name: _component_slots(page, base_page, c, by_id) for c in components}
+        return suggestions, by_component
+    finally:
+        clear_marks(page)
+
+
+def _component_slots(page: Page, base_page: Page, component: ComponentSuggestion,
+                     by_id: dict[str, ElementInfo]) -> list[LocatorSuggestion]:
+    """Content-based locators for elements inside `component`'s instances on the state page that none of
+    its locators find, and that find no visible element in its instances on the page as loaded."""
+    roots = component.root.resolve(page)
+    count = roots.count()
+    if count == 0:
+        return []
+    name = f"state-{component.name}"
+    roots.evaluate_all("(els, [a, n]) => els.forEach((e, i) => e.setAttribute(a, `${n}:${i}`))",
+                       [COMPONENT_ATTR, name])
+    marks = [f"{name}:{i}" for i in range(count)]
+    claimed: set[str] = set()
+    for slot in component.locators:
+        claimed |= set(slot.spec.resolve(roots).evaluate_all(
+            "(els, a) => els.map((e) => e.getAttribute(a)).filter((x) => x !== null)", SCAN_ATTR))
+    instances, info = describe_instances(roots)
+    slots, _ = build_slots(roots, marks, instances, info, by_id, component.name, claimed,
+                           min_instances=1, allow=content_based)
+    base_roots = component.root.resolve(base_page)
+    return [slot for slot in slots if not _visible_count(slot.spec.resolve(base_roots))]
+
+
+def _visible_count(locator: Locator) -> int:
+    return locator.evaluate_all(_VISIBLE_COUNT_JS)
 
 
 def _free(base: str, taken: set[str]) -> str:

@@ -8,10 +8,10 @@ import pytest
 from playwright.sync_api import Browser, Page, Route
 
 from framework.config import State, load_site
-from framework.locator_spec import LocatorSpec, load_locators
+from framework.locator_spec import LocatorSpec, load_components, load_locators
 from generator.render import pick_key_locators
 from scanner import scan_page, write_locator_file
-from scanner.states import StateError, load_targets, run_steps, scan_states
+from scanner.states import StateError, content_based, load_targets, run_steps, scan_states
 
 BASE = "https://states.test"
 
@@ -41,6 +41,34 @@ SECURE = """<!doctype html><html><body>
   <a href="/logout">Logout</a>
 </body></html>"""
 
+CARD = """
+    <li class="card" data-test="product">
+      <img src="{item}.png" alt="{title}" data-test="img-{item}">
+      <a href="/p/{item}">{title}</a>
+      <span class="price" data-test="price">{price}</span>
+      <button data-test="add-{item}" onclick="toggle(this, '{item}')">Add to cart</button>
+      <button data-test="details-{item}">Details</button>
+    </li>"""
+
+SHOP = """<!doctype html><html><body>
+  <header><a href="/cart">Cart</a> <span id="badge-slot"></span></header>
+  <ul class="products">{cards}</ul>
+  <script>
+    let inCart = 0;
+    function toggle(button, item) {
+      // Like SauceDemo: the same button turns into "Remove", with a per-item test id.
+      const adding = button.textContent === 'Add to cart';
+      button.textContent = adding ? 'Remove' : 'Add to cart';
+      button.dataset.test = (adding ? 'remove-' : 'add-') + item;
+      inCart += adding ? 1 : -1;
+      document.getElementById('badge-slot').innerHTML = inCart ? `<span data-test="cart-badge">${inCart}</span>` : '';
+    }
+  </script>
+</body></html>""".replace("{cards}", "".join(
+    CARD.replace("{item}", item).replace("{title}", title).replace("{price}", price)
+    for item, title, price in [("backpack", "Backpack", "$29.99"), ("bike", "Bike Light", "$9.99"),
+                               ("onesie", "Onesie", "$7.99")]))
+
 CONFIG = """\
 base_url: https://states.test
 pages:
@@ -62,6 +90,14 @@ pages:
           - fill: {target: username_input, user: tom, field: username}
           - fill: {target: password_input, user: tom, field: password}
           - click: log_in_button
+  shop:
+    path: /shop
+    states:
+      one_in_cart:
+        - click: {component: product, target: add_to_cart_button}
+      two_in_cart:
+        - click: {component: product, target: add_to_cart_button}
+        - click: {component: product, target: add_to_cart_button, nth: 1}
 users:
   tom: {username: tomsmith, password: secret}
 """
@@ -77,6 +113,8 @@ def _serve(route: Route) -> None:
     elif url.path == "/secure":
         flash = '<div id="flash" class="flash success">You logged in!</div>' if parse_qs(url.query).get("flash") else ""
         route.fulfill(content_type="text/html", body=SECURE.replace("{flash}", flash))
+    elif url.path == "/shop":
+        route.fulfill(content_type="text/html", body=SHOP)
     else:
         route.fulfill(status=404, body="")
 
@@ -112,7 +150,7 @@ def open_page(browser: Browser, site):
 def _scan_with_states(open_page, site, page_name: str, locator_dir: Path, only: str | None = None):
     base_page = open_page(page_name)
     base = scan_page(base_page)
-    return base, scan_states(open_page, site, page_name, base_page, base, locator_dir, only=only)
+    return base, scan_states(open_page, site, page_name, base_page, base, locator_dir, only=only).locators
 
 
 # --- config ------------------------------------------------------------------------------------------
@@ -194,6 +232,59 @@ def test_dynamic_entries_round_trip_and_are_named_apart(open_page, site, tmp_pat
     assert (entries["flash"].dynamic, entries["flash"].state) == (True, "bad_login")
     assert (entries["log_in_button"].dynamic, entries["log_in_button"].state) == (False, None)
     assert len(entries) == len(base.suggestions) + len(appeared)
+
+
+# --- states inside components ------------------------------------------------------------------------
+
+
+@pytest.fixture
+def shop(open_page, site, tmp_path: Path):
+    base_page = open_page("shop")
+    base = scan_page(base_page)
+    assert [c.name for c in base.components] == ["product"]
+    return base, scan_states(open_page, site, "shop", base_page, base, tmp_path)
+
+
+def test_element_revealed_in_one_card_becomes_a_dynamic_component_locator(shop):
+    _, findings = shop
+    [remove] = findings.component_locators["product"]
+    assert (remove.name, remove.spec) == ("remove_button", LocatorSpec("role", "button", name="Remove"))
+    assert (remove.dynamic, remove.state, remove.optional, remove.present_in) == (True, "one_in_cart", False, None)
+    # The page-level badge appears too, outside the cards.
+    assert [(s.name, s.state) for s in findings.locators] == [("cart_badge", "one_in_cart")]
+
+
+def test_component_state_locators_are_content_based_only(shop):
+    _, findings = shop
+    [remove] = findings.component_locators["product"]
+    # data-test="remove-backpack" is per item: no test id, id or CSS, not even as a fallback.
+    assert all(content_based(spec) for spec in [remove.spec, *remove.fallbacks])
+    assert LocatorSpec("text", "Remove") in remove.fallbacks
+
+
+def test_a_later_state_does_not_repeat_a_component_locator(shop):
+    _, findings = shop
+    # two_in_cart shows "Remove" in two cards: same locator, already found by one_in_cart.
+    assert [s.state for s in findings.component_locators["product"]] == ["one_in_cart"]
+
+
+def test_findings_are_added_to_the_scan_and_written(shop, tmp_path: Path):
+    base, findings = shop
+    result = findings.apply(base)
+    path = tmp_path / "out" / "shop.yaml"
+    write_locator_file(path, "shop", f"{BASE}/shop", result.suggestions, result.components)
+    slots = load_components(path)["product"].locators
+    assert (slots["remove_button"].dynamic, slots["remove_button"].state) == (True, "one_in_cart")
+    assert not slots["add_to_cart_button"].dynamic
+    assert (load_locators(path)["cart_badge"].dynamic, load_locators(path)["cart_badge"].state) == (True, "one_in_cart")
+
+
+def test_content_based():
+    assert content_based(LocatorSpec("role", "button", name="Remove"))
+    assert content_based(LocatorSpec("text", "Remove"))
+    assert not content_based(LocatorSpec("role", "button"))
+    assert not content_based(LocatorSpec("test_id", "remove", attribute="data-test"))
+    assert not content_based(LocatorSpec("css", "button.remove"))
 
 
 # --- the step runner ---------------------------------------------------------------------------------
