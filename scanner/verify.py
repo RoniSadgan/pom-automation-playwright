@@ -6,6 +6,9 @@ then each YAML entry is resolved and the scan ids it hits tell us which elements
 
 Locator file keys that only verify reads (load_locators ignores the rest):
   dynamic: true   on an entry: it only appears after a user action, so being absent is not drift.
+  state: <name>   with dynamic: the page state (config/sites, pages.<page>.states) it appears in. With a
+                  StateReplay, verify runs that state in a fresh browser and checks the entry there: it
+                  must appear (a visible match; for a component locator, in at least one instance).
   optional: true  on a component locator: missing from some instances by design (a "Sale" badge), so
                   only "missing from every instance" is drift (unless it's dynamic too).
   components.<name>.ignore: [...]   like `ignore:`, for elements inside an instance that should never
@@ -24,6 +27,7 @@ info, like a list), and each component locator must find exactly one element in 
 from __future__ import annotations
 
 import ast
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -34,13 +38,16 @@ from framework.locator_spec import (STRATEGIES, ComponentDef, LocatorEntry, Loca
                                     load_locators, parse_ignore)
 from scanner.components import MIN_SLOT_INSTANCES, build_slots, describe_instances, hits_per_instance, instance_hits
 from scanner.extract import COMPONENT_ATTR, SCAN_ATTR, clear_marks, collect_elements
+from framework.config import SiteConfig
+from scanner import RedirectedError, ensure_on_page
 from scanner.models import ElementInfo
 from scanner.rank import choose_locator, element_name, is_interactive
+from scanner.states import StateError, load_targets, run_steps, visible_count
 
 # Drift: the locator file no longer describes the page. Info: worth knowing, not a failure by default.
-DRIFT_KINDS = ("broken", "ambiguous", "changed", "new", "missing_key")
-INFO_KINDS = ("list_count", "dynamic_absent")
-STRICT_KINDS = ("list_count",)  # info that --strict promotes to drift
+DRIFT_KINDS = ("broken", "ambiguous", "changed", "new", "missing_key", "state_failed")
+INFO_KINDS = ("list_count", "dynamic_absent", "state_missing", "state_checked")
+STRICT_KINDS = ("list_count", "state_missing")  # info that --strict promotes to drift
 
 # Scan ids of every element a locator matches (and optionally their marked descendants).
 _SCAN_IDS_JS = """
@@ -150,15 +157,33 @@ def _working_fallback(page: Page, entry: LocatorEntry) -> tuple[LocatorSpec, lis
     return None
 
 
+@dataclass
+class StateReplay:
+    """What verify needs to replay a page's states: a way to open pages in fresh contexts (logging in as
+    needed, like pom-scan's PageOpener.open), the site config with the states, and the locator files
+    (state steps use locator names from their start page's file)."""
+
+    open_page: Callable[[str], Page]
+    site: SiteConfig
+    page_name: str
+    locator_dir: Path
+
+
 def verify_page(page: Page, entries: dict[str, LocatorEntry], ignore: list[LocatorSpec] = (),
-                components: dict[str, ComponentDef] | None = None) -> list[Finding]:
-    """Compare locator entries (and components) with the page in its current state.
-    Returns findings in entry order, then components, new elements last."""
+                components: dict[str, ComponentDef] | None = None,
+                replay: StateReplay | None = None) -> list[Finding]:
+    """Compare locator entries (and components) with the page in its current state. With `replay`,
+    dynamic entries that name a configured `state` are then checked by replaying that state.
+    Returns findings in entry order, then components, new elements, and state results last."""
+    components = components or {}
     elements = collect_elements(page)
     try:
-        return _verify(page, elements, entries, ignore, components or {})
+        findings = _verify(page, elements, entries, ignore, components)
     finally:
         clear_marks(page)
+    if replay is None:
+        return findings
+    return _with_replayed_states(findings, entries, components, replay)
 
 
 def _verify(page: Page, elements: list[ElementInfo], entries: dict[str, LocatorEntry],
@@ -451,12 +476,127 @@ def check_page_object(info: PageObjectInfo, entries: dict[str, LocatorEntry], lo
     return findings
 
 
-def verify_locator_file(page: Page, locator_file: Path, pages_dir: Path) -> tuple[list[Finding], PageObjectInfo | None]:
-    """Everything for one page: live DOM checks plus the static page-object check."""
+def verify_locator_file(page: Page, locator_file: Path, pages_dir: Path,
+                        replay: StateReplay | None = None) -> tuple[list[Finding], PageObjectInfo | None]:
+    """Everything for one page: live DOM checks (and state replays), plus the static page-object check."""
     entries = load_locators(locator_file)
     components = load_components(locator_file)
-    findings = verify_page(page, entries, load_ignore(locator_file), components)
+    findings = verify_page(page, entries, load_ignore(locator_file), components, replay)
     info = find_page_object(pages_dir, locator_file.stem)
     if info:
         findings += check_page_object(info, entries, locator_file, components)
     return findings, info
+
+
+# --- page states: replay a state and check the dynamic entries that appear in it --------------------
+
+
+def _with_replayed_states(findings: list[Finding], entries: dict[str, LocatorEntry],
+                          components: dict[str, ComponentDef], replay: StateReplay) -> list[Finding]:
+    """Replace "dynamic, not on the page right now" for entries whose state can be replayed with the result
+    of replaying it. An entry naming a state the config doesn't have keeps the base check, as state_missing."""
+    configured = replay.site.states.get(replay.page_name, {})
+    by_state: dict[str, list[tuple[str | None, str, LocatorEntry]]] = {}
+    missing: dict[tuple[str | None, str], str] = {}
+    dynamic = [(None, name, entry) for name, entry in entries.items()] + [
+        (component, slot, entry) for component, c in components.items() for slot, entry in c.locators.items()]
+    for component, name, entry in dynamic:
+        if not (entry.dynamic and entry.state):
+            continue
+        if entry.state in configured:
+            by_state.setdefault(entry.state, []).append((component, name, entry))
+        else:
+            missing[(component, name)] = entry.state
+    replayed = {(component, name) for items in by_state.values() for component, name, _ in items}
+    kept: list[Finding] = []
+    for f in findings:
+        key = (f.component, f.name)
+        if f.kind == "dynamic_absent" and key in replayed:
+            continue  # checked in its state below
+        if f.kind == "dynamic_absent" and key in missing:
+            f.kind = "state_missing"
+            f.detail = (f"state '{missing[key]}' isn't configured for page '{replay.page_name}' "
+                        f"(known: {sorted(configured) or 'none'}); only checked as dynamic")
+        kept.append(f)
+    for state_name in [name for name in configured if name in by_state]:  # config order
+        kept += _replay_state(replay, configured[state_name], by_state[state_name], components)
+    return kept
+
+
+def _replay_state(replay: StateReplay, state, items: list[tuple[str | None, str, LocatorEntry]],
+                  components: dict[str, ComponentDef]) -> list[Finding]:
+    labels = ", ".join(f"{c}.{n}" if c else n for c, n, _ in items)
+    start = state.from_page or replay.page_name
+    page = None
+    try:
+        page = replay.open_page(start)
+        run_steps(page, state, replay.site, load_targets(replay.locator_dir, start))
+        try:
+            ensure_on_page(page, replay.site.url_for(replay.page_name))
+        except RedirectedError as exc:
+            raise StateError(f"state '{state.name}' must end on page '{replay.page_name}': {exc}") from None
+        findings = []
+        for component, name, entry in items:
+            finding = (_check_in_state(page, state.name, name, entry) if component is None
+                       else _check_slot_in_state(page, state.name, component, components[component], name, entry))
+            if finding:
+                finding.component = component
+                findings.append(finding)
+    except (StateError, RedirectedError) as exc:
+        detail = str(exc).splitlines()[0]
+        return [Finding("state_failed", state.name, f"{detail} (not checked: {labels})")]
+    finally:
+        if page is not None:
+            page.context.close()
+    count = len(items)
+    findings.append(Finding("state_checked", state.name,
+                            f"replayed; {count} dynamic {'entry' if count == 1 else 'entries'} checked: {labels}"))
+    return findings
+
+
+def _check_in_state(page: Page, state: str, name: str, entry: LocatorEntry) -> Finding | None:
+    """A page-level dynamic entry must have a visible match in its state (exactly one if unique)."""
+    count = visible_count(entry.spec.resolve(page))
+    if count == 0:
+        finding = Finding("broken", name, f"did not appear in state '{state}'", old=entry.spec)
+    elif entry.unique and count > 1:
+        finding = Finding("ambiguous", name, f"should be unique but matches {count} elements in state '{state}'",
+                          old=entry.spec)
+    else:
+        return None
+    for i, spec in enumerate(entry.fallbacks):
+        found = visible_count(spec.resolve(page))
+        if found == 1 or (found and not entry.unique):
+            finding.new, finding.fallbacks = spec, entry.fallbacks[:i] + entry.fallbacks[i + 1 :]
+            finding.detail += "; a fallback works in that state"
+            break
+    return finding
+
+
+def _check_slot_in_state(page: Page, state: str, component: str, definition: ComponentDef, slot: str,
+                         entry: LocatorEntry) -> Finding | None:
+    """A dynamic component locator must be in at least one instance in its state (an action usually
+    changes one card), and at most once per instance if unique."""
+    roots = definition.root.spec.resolve(page)
+    count = roots.count()
+    if count == 0:
+        return Finding("broken", slot, f"component root matches no elements in state '{state}'", old=entry.spec)
+    name = f"replay-{component}"
+    marks = [f"{name}:{i}" for i in range(count)]
+    roots.evaluate_all("(els, [a, n]) => els.forEach((e, i) => e.setAttribute(a, `${n}:${i}`))",
+                       [COMPONENT_ATTR, name])
+    counts = hits_per_instance(roots, entry.spec, marks)
+    if not any(counts):
+        finding = Finding("broken", slot, f"did not appear in any instance in state '{state}'", old=entry.spec)
+    elif entry.unique and any(c > 1 for c in counts):
+        finding = Finding("ambiguous", slot, f"matches up to {max(counts)} elements in one instance "
+                                             f"in state '{state}'", old=entry.spec)
+    else:
+        return None
+    for i, spec in enumerate(entry.fallbacks):
+        found = hits_per_instance(roots, spec, marks)
+        if any(found) and all(c <= 1 for c in found):
+            finding.new, finding.fallbacks = spec, entry.fallbacks[:i] + entry.fallbacks[i + 1 :]
+            finding.detail += "; a fallback works in that state"
+            break
+    return finding

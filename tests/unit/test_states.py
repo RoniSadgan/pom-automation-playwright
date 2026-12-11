@@ -1,17 +1,24 @@
 """Page states: config parsing, the step runner, and scanning states for elements that only appear after
 actions. Offline: a small fake site is served through Playwright request routing."""
 
+import shutil
+from contextlib import contextmanager
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
 from playwright.sync_api import Browser, Page, Route
 
+import tests.unit.test_states as fake_site  # _serve reads the page HTML from these globals: tests patch them
+
 from framework.config import State, load_site
 from framework.locator_spec import LocatorSpec, load_components, load_locators
 from generator.render import pick_key_locators
 from scanner import scan_page, write_locator_file
+from scanner.fix import apply_fixes
+from scanner.report import render_text
 from scanner.states import StateError, content_based, load_targets, run_steps, scan_states
+from scanner.verify import PageReport, StateReplay, load_ignore, verify_page
 
 BASE = "https://states.test"
 
@@ -34,6 +41,8 @@ LOGIN = """<!doctype html><html><body>
   <a href="/secure">Secure area</a>
   {flash}
 </body></html>"""
+
+LOGIN_FLASH = '<div id="flash" class="flash error">Your username is invalid!</div>'  # after a failed login
 
 SECURE = """<!doctype html><html><body>
   <h1>Secure area</h1>
@@ -108,7 +117,7 @@ def _serve(route: Route) -> None:
     if url.path == "/login":
         flash = ""
         if route.request.method == "POST":  # a failed login reloads the page with a message
-            flash = '<div id="flash" class="flash error">Your username is invalid!</div>'
+            flash = LOGIN_FLASH
         route.fulfill(content_type="text/html", body=LOGIN.replace("{flash}", flash))
     elif url.path == "/secure":
         flash = '<div id="flash" class="flash success">You logged in!</div>' if parse_qs(url.query).get("flash") else ""
@@ -119,14 +128,18 @@ def _serve(route: Route) -> None:
         route.fulfill(status=404, body="")
 
 
+def _load_site(config_dir: Path):
+    (config_dir / "states.yaml").write_text(CONFIG)
+    return load_site("states", config_dir)
+
+
 @pytest.fixture
 def site(tmp_path: Path):
-    (tmp_path / "states.yaml").write_text(CONFIG)
-    return load_site("states", tmp_path)
+    return _load_site(tmp_path)
 
 
-@pytest.fixture
-def open_page(browser: Browser, site):
+@contextmanager
+def _opener(browser: Browser, site):
     """Like pom-scan's PageOpener.open: every page in a fresh context."""
     contexts = []
 
@@ -139,12 +152,20 @@ def open_page(browser: Browser, site):
         page.wait_for_load_state("networkidle")
         return page
 
-    yield open_
-    for context in contexts:
-        try:
-            context.close()
-        except Exception:
-            pass  # already closed by scan_states
+    try:
+        yield open_
+    finally:
+        for context in contexts:
+            try:
+                context.close()
+            except Exception:
+                pass  # already closed by scan_states
+
+
+@pytest.fixture
+def open_page(browser: Browser, site):
+    with _opener(browser, site) as open_:
+        yield open_
 
 
 def _scan_with_states(open_page, site, page_name: str, locator_dir: Path, only: str | None = None):
@@ -285,6 +306,146 @@ def test_content_based():
     assert not content_based(LocatorSpec("role", "button"))
     assert not content_based(LocatorSpec("test_id", "remove", attribute="data-test"))
     assert not content_based(LocatorSpec("css", "button.remove"))
+
+
+# --- verify: replaying states ------------------------------------------------------------------------
+
+
+def _scan_to_file(open_page, site, page_name: str, locator_dir: Path) -> Path:
+    """What `pom-scan --page <page_name>` writes, with its states."""
+    base_page = open_page(page_name)
+    base = scan_page(base_page)
+    result = scan_states(open_page, site, page_name, base_page, base, locator_dir).apply(base)
+    path = locator_dir / f"{page_name}.yaml"
+    write_locator_file(path, page_name, site.url_for(page_name), result.suggestions, result.components)
+    base_page.context.close()
+    return path
+
+
+def _verify(open_page, site, page_name: str, locator_dir: Path) -> dict[str, list]:
+    """`pom-scan --verify` for one page, with state replay. Findings by label (a state's findings by name)."""
+    path = locator_dir / f"{page_name}.yaml"
+    findings = verify_page(open_page(page_name), load_locators(path), load_ignore(path), load_components(path),
+                           StateReplay(open_page, site, page_name, locator_dir))
+    by_label: dict[str, list] = {}
+    for f in findings:
+        by_label.setdefault(f.label, []).append(f)
+    return by_label
+
+
+@pytest.fixture(scope="module")
+def scanned_once(browser: Browser, tmp_path_factory) -> Path:
+    """Locator files for every fake-site page, as pom-scan writes them (login first: secure's state uses it).
+    Scanned once per module: scanning with states is the slow part."""
+    directory = tmp_path_factory.mktemp("scanned")
+    site = _load_site(tmp_path_factory.mktemp("config"))
+    with _opener(browser, site) as open_:
+        for page_name in ("login", "secure", "shop"):
+            _scan_to_file(open_, site, page_name, directory)
+    return directory
+
+
+@pytest.fixture
+def scanned(scanned_once: Path, tmp_path: Path) -> Path:
+    """A copy per test, since tests apply fixes to the files."""
+    directory = tmp_path / "locators"
+    shutil.copytree(scanned_once, directory)
+    return directory
+
+
+def _kinds(by_label: dict[str, list]) -> dict[str, list[str]]:
+    return {label: [f.kind for f in fs] for label, fs in by_label.items()}
+
+
+@pytest.mark.parametrize("page_name, states", [
+    ("login", {"check": "error, alert", "bad_login": "flash"}),
+    ("secure", {"after_login": "flash"}),  # a `from: login` state
+    ("shop", {"one_in_cart": "cart_badge, product.remove_button"}),  # page and component locators
+])
+def test_unchanged_site_replays_every_state_clean(open_page, site, scanned, page_name, states):
+    found = _verify(open_page, site, page_name, scanned)
+    assert _kinds(found) == {name: ["state_checked"] for name in states}  # no drift, no "not on the page"
+    for name, labels in states.items():
+        assert found[name][0].detail.endswith(f"checked: {labels}")
+
+
+def test_without_replay_dynamic_entries_are_only_excused(open_page, scanned):
+    path = scanned / "login.yaml"
+    findings = verify_page(open_page("login"), load_locators(path), load_ignore(path), load_components(path))
+    # error and alert are in the DOM from the start (hidden), so the base check finds them; flash isn't.
+    assert [(f.name, f.kind) for f in findings] == [("flash", "dynamic_absent")]
+
+
+def test_dynamic_entry_that_does_not_appear_is_broken_and_a_fallback_fixes_it(open_page, site, scanned, monkeypatch):
+    assert load_locators(scanned / "login.yaml")["error"].fallbacks == [LocatorSpec("css", "#msg")]
+    monkeypatch.setattr(fake_site, "LOGIN", fake_site.LOGIN.replace('data-test="error"', 'data-test="problem"'))
+    found = _verify(open_page, site, "login", scanned)
+    [error] = found["error"]
+    assert (error.kind, error.detail) == ("broken", "did not appear in state 'check'; a fallback works in that state")
+    assert error.new == LocatorSpec("css", "#msg")
+    assert [f.kind for f in found["check"]] == ["state_checked"]  # the state itself ran fine
+
+    apply_fixes(scanned / "login.yaml", [error])
+    entry = load_locators(scanned / "login.yaml")["error"]
+    assert (entry.spec, entry.dynamic, entry.state) == (LocatorSpec("css", "#msg"), True, "check")
+    assert _kinds(_verify(open_page, site, "login", scanned)) == {"check": ["state_checked"],
+                                                                  "bad_login": ["state_checked"]}
+
+
+def test_dynamic_entry_with_no_working_fallback_stays_broken(open_page, site, scanned, monkeypatch):
+    monkeypatch.setattr(fake_site, "LOGIN_FLASH", fake_site.LOGIN_FLASH.replace('id="flash"', 'id="notice"'))
+    [flash] = _verify(open_page, site, "login", scanned)["flash"]
+    assert (flash.kind, flash.detail, flash.fixable) == ("broken", "did not appear in state 'bad_login'", False)
+
+
+def test_dynamic_component_locator_must_appear_in_an_instance(open_page, site, scanned, monkeypatch):
+    shop = fake_site.SHOP.replace("adding ? 'Remove'", "adding ? 'Delete'")
+    monkeypatch.setattr(fake_site, "SHOP", shop)
+    found = _verify(open_page, site, "shop", scanned)
+    [remove] = found["product.remove_button"]
+    assert (remove.kind, remove.component) == ("broken", "product")
+    assert remove.detail == "did not appear in any instance in state 'one_in_cart'"
+    assert not remove.fixable  # its fallback is text "Remove": gone too
+    assert [f.kind for f in found["one_in_cart"]] == ["state_checked"]
+
+
+def test_a_failing_state_is_drift_and_names_what_was_not_checked(open_page, site, scanned):
+    site.states["login"]["check"] = State("check", ({"click": "nope"},))
+    found = _verify(open_page, site, "login", scanned)
+    [failed] = found["check"]
+    assert failed.kind == "state_failed" and not failed.fixable
+    assert failed.detail.startswith("state 'check', step 1 {'click': 'nope'}: no locator named 'nope'")
+    assert failed.detail.endswith("(not checked: error, alert)")
+    assert "error" not in found and "alert" not in found  # neither excused nor reported broken
+    assert [f.kind for f in found["bad_login"]] == ["state_checked"]
+
+
+def test_a_state_ending_on_another_page_fails(open_page, site, scanned):
+    site.states["login"]["bad_login"] = State("bad_login", ({"click": "secure_area_link"},))
+    [failed] = _verify(open_page, site, "login", scanned)["bad_login"]
+    assert failed.kind == "state_failed" and "must end on page 'login'" in failed.detail
+
+
+def test_a_state_missing_from_the_config_warns_and_falls_back(open_page, site, scanned, tmp_path: Path):
+    del site.states["login"]["bad_login"]
+    found = _verify(open_page, site, "login", scanned)
+    [flash] = found["flash"]
+    assert flash.kind == "state_missing"
+    assert flash.detail == ("state 'bad_login' isn't configured for page 'login' (known: ['check']); "
+                            "only checked as dynamic")
+    report = PageReport("states", "login", f"{BASE}/login", scanned / "login.yaml",
+                        findings=[f for fs in found.values() for f in fs])
+    assert not report.drift() and [f.name for f in report.drift(strict=True)] == ["flash"]
+
+
+def test_report_shows_state_lines(open_page, site, scanned):
+    site.states["login"]["check"] = State("check", ({"click": "nope"},))
+    report = PageReport("states", "login", f"{BASE}/login", scanned / "login.yaml",
+                        findings=[f for fs in _verify(open_page, site, "login", scanned).values() for f in fs])
+    text = render_text(report)
+    assert "  - state      check" in text
+    assert "  i state      bad_login" in text
+    assert "=> DRIFT: 1 issue needs attention" in text
 
 
 # --- the step runner ---------------------------------------------------------------------------------

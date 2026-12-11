@@ -36,3 +36,4 @@ locators:
     value: '#flash'
     unique: true
     dynamic: true  # only shown after submitting
+    state: bad_login
