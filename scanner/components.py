@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
+from collections.abc import Callable
 from statistics import median
 
 from playwright.sync_api import Locator, Page
@@ -334,9 +335,13 @@ def find_components(page: Page, elements: list[ElementInfo]) -> tuple[list[Compo
 
 def build_slots(roots: Locator, marks: list[str], instances: list[list[str]], info: dict[str, dict],
                 by_id: dict[str, ElementInfo], prefix: str, claimed: set[str] = frozenset(),
+                min_instances: int = MIN_SLOT_INSTANCES, allow: Callable[[LocatorSpec], bool] | None = None,
                 ) -> tuple[list[LocatorSuggestion], list[str]]:
     """Locators inside one component, aggregated across every instance. Returns them plus the labels of
-    elements with no locator shared by MIN_SLOT_INSTANCES instances.
+    elements with no locator shared by `min_instances` instances.
+
+    State scans (scanner.states) pass min_instances=1 and an `allow` filter (content-based strategies only),
+    because an element revealed in one card can't be compared across cards.
 
     `roots` must be the instance roots marked with COMPONENT_ATTR values `marks`, and `instances` the scan ids
     in each (from describe_instances). `claimed` are scan ids existing locators already find (pom-scan
@@ -361,7 +366,7 @@ def build_slots(roots: Locator, marks: list[str], instances: list[list[str]], in
         if scan_id in claimed or el is None or (details.get("container") and not is_interactive(el)):
             continue  # wrappers like a card's description block: their children are the useful parts
         valid = [spec for spec in _slot_candidates(el, details.get("class_paths", []))
-                 if _valid_slot(hits(spec), scan_id, claimed)]
+                 if (allow is None or allow(spec)) and _valid_slot(hits(spec), scan_id, claimed, min_instances)]
         if not valid:
             label = f"{el.tag} {el.accessible_name or el.text or ''}".strip()
             if label not in skipped:
@@ -378,11 +383,11 @@ def build_slots(roots: Locator, marks: list[str], instances: list[list[str]], in
     return slots, skipped
 
 
-def _valid_slot(hits: Hits, scan_id: str, claimed: set[str]) -> bool:
-    """At most one match per instance, matches in at least MIN_SLOT_INSTANCES instances, one of them is the
+def _valid_slot(hits: Hits, scan_id: str, claimed: set[str], min_instances: int = MIN_SLOT_INSTANCES) -> bool:
+    """At most one match per instance, matches in at least `min_instances` instances, one of them is the
     element we're naming, and none of them is already found by another locator."""
     per_instance = Counter(mark for mark, _ in hits)
-    if len(per_instance) < MIN_SLOT_INSTANCES or any(count > 1 for count in per_instance.values()):
+    if len(per_instance) < min_instances or any(count > 1 for count in per_instance.values()):
         return False
     found = {hit for _, hit in hits}
     return scan_id in found and not found & claimed

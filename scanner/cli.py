@@ -111,15 +111,16 @@ def run_scan(site: SiteConfig, args: argparse.Namespace) -> int:
         try:
             page = opener.open(args.page)
             result = scan_page(page, components=not args.flat)
-            dynamic = [] if args.no_states else scan_states(opener.open, site, args.page, page, result,
-                                                             locator_dir, only=args.state)
+            if not args.no_states:
+                result = scan_states(opener.open, site, args.page, page, result, locator_dir,
+                                     only=args.state).apply(result)
         except (RedirectedError, StateError) as exc:
             print(f"error: {exc}\nNothing was written.", file=sys.stderr)
             return EXIT_ERROR
         finally:
             browser.close()
 
-    suggestions, components = result.suggestions + dynamic, result.components
+    suggestions, components = result.suggestions, result.components
     write_locator_file(out_path, args.page, url, suggestions, components)
 
     names = [s.name for s in suggestions] + [f"  {s.name}" for c in components for s in c.locators]
@@ -134,6 +135,8 @@ def run_scan(site: SiteConfig, args: argparse.Namespace) -> int:
         print(f"\n  component {c.name} ({c.class_name}): {c.root.describe()}, {c.matches} instances")
         for s in c.locators:
             flag = f"   (optional: in {s.present_in} of {c.matches})" if s.optional else ""
+            if s.dynamic:
+                flag += f"   (dynamic: appears in state '{s.state}')"
             print(f"    {s.name:<{width}}{s.spec.describe()}{flag}")
         for skipped in c.skipped:
             print(f"    skipped: {skipped}  <-- no locator shared by at least {MIN_SLOT_INSTANCES} instances")
