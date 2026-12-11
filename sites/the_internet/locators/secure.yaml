@@ -20,6 +20,7 @@ locators:
     value: '#flash'
     unique: true
     dynamic: true  # only shown right after logging in
+    state: after_login
   logout_link:
     strategy: role
     value: link
