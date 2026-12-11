@@ -207,7 +207,7 @@ def scan_states(open_page: Callable[[str], Page], site: SiteConfig, page_name: s
             page.context.close()
         for suggestion in suggestions:
             key = repr(suggestion.spec)
-            if key in seen or _visible_count(suggestion.spec.resolve(base_page)):
+            if key in seen or visible_count(suggestion.spec.resolve(base_page)):
                 continue  # visible on the page as loaded too (or found by an earlier state)
             seen.add(key)
             suggestion.name = _free(suggestion.name, taken)
@@ -267,10 +267,10 @@ def _component_slots(page: Page, base_page: Page, component: ComponentSuggestion
     slots, _ = build_slots(roots, marks, instances, info, by_id, component.name, claimed,
                            min_instances=1, allow=content_based)
     base_roots = component.root.resolve(base_page)
-    return [slot for slot in slots if not _visible_count(slot.spec.resolve(base_roots))]
+    return [slot for slot in slots if not visible_count(slot.spec.resolve(base_roots))]
 
 
-def _visible_count(locator: Locator) -> int:
+def visible_count(locator: Locator) -> int:
     return locator.evaluate_all(_VISIBLE_COUNT_JS)
 
 

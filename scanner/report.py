@@ -14,6 +14,9 @@ SYMBOL = {
     "missing_key": "!",
     "list_count": "i",
     "dynamic_absent": "i",
+    "state_failed": "-",
+    "state_missing": "i",
+    "state_checked": "i",
 }
 LABEL = {
     "broken": "broken",
@@ -23,6 +26,9 @@ LABEL = {
     "missing_key": "page obj",
     "list_count": "list",
     "dynamic_absent": "dynamic",
+    "state_failed": "state",
+    "state_missing": "state",
+    "state_checked": "state",
 }
 
 

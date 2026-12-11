@@ -35,3 +35,4 @@ locators:
     attribute: data-test
     unique: true
     dynamic: true
+    state: empty_submit

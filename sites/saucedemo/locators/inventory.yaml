@@ -33,6 +33,7 @@ locators:
     attribute: data-test
     unique: true
     dynamic: true  # only shown while the cart has items
+    state: item_in_cart
   sort_select:
     strategy: test_id
     value: product-sort-container
@@ -88,3 +89,4 @@ components:
         name: Remove
         unique: true
         dynamic: true  # only once the product is in the cart
+        state: item_in_cart
