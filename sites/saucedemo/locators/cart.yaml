@@ -1,0 +1,76 @@
+# Written from `pom-scan --site saucedemo --page cart` (and its item_in_cart state), then reviewed by hand:
+# header layout containers and per-product links/test ids (item-4-title-link, remove-<product>) left out.
+page: cart
+url: https://www.saucedemo.com/cart.html
+ignore:
+- {strategy: test_id, value: footer, attribute: data-test}  # social links
+locators:
+  menu_button:
+    strategy: role
+    value: button
+    name: Open Menu
+    unique: true
+  cart_link:
+    strategy: test_id
+    value: shopping-cart-link
+    attribute: data-test
+    unique: true
+  title:
+    strategy: test_id
+    value: title
+    attribute: data-test
+    unique: true
+  cart_badge:
+    strategy: test_id
+    value: shopping-cart-badge
+    attribute: data-test
+    unique: true
+    dynamic: true
+    state: item_in_cart
+  # Cart rows: the cart is empty as loaded, and a component needs a root on the loaded page, so the rows are
+  # list entries (unique: false). The page object narrows them to one product by name.
+  cart_items:
+    strategy: test_id
+    value: inventory-item
+    attribute: data-test
+    unique: false
+    dynamic: true
+    state: item_in_cart
+  cart_item_names:
+    strategy: test_id
+    value: inventory-item-name
+    attribute: data-test
+    unique: false
+    dynamic: true
+    state: item_in_cart
+  cart_item_prices:
+    strategy: test_id
+    value: inventory-item-price
+    attribute: data-test
+    unique: false
+    dynamic: true
+    state: item_in_cart
+  cart_item_quantities:
+    strategy: test_id
+    value: item-quantity
+    attribute: data-test
+    unique: false
+    dynamic: true
+    state: item_in_cart
+  remove_buttons:  # one per row; narrowed to a row in CartPage.remove()
+    strategy: role
+    value: button
+    name: Remove
+    unique: false
+    dynamic: true
+    state: item_in_cart
+  continue_shopping_button:
+    strategy: test_id
+    value: continue-shopping
+    attribute: data-test
+    unique: true
+  checkout_button:
+    strategy: test_id
+    value: checkout
+    attribute: data-test
+    unique: true

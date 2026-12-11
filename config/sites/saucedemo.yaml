@@ -16,6 +16,47 @@ pages:
     states:
       item_in_cart:
         - click: {component: inventory_item, target: add_to_cart_button}
+      menu_open:  # the burger menu's links are only visible while it's open
+        - click: menu_button
+  cart:
+    path: /cart.html
+    auth: true
+    states:
+      item_in_cart:  # the cart lives in localStorage, so each state starts empty: add one product first
+        from: inventory
+        steps:
+          - click: {component: inventory_item, target: add_to_cart_button}
+          - click: cart_link
+          # client-side navigation: the URL changes before the cart renders
+          - wait_for: {strategy: css, value: '[data-test="cart-list"] [data-test="inventory-item"]'}
+  checkout_info:  # checkout step one: name and postal code
+    path: /checkout-step-one.html
+    auth: true
+    states:
+      missing_info:  # rejected by validation
+        - click: {strategy: css, value: '[data-test="continue"]'}
+  checkout_overview:  # checkout step two: items and totals
+    path: /checkout-step-two.html
+    auth: true
+    states:
+      item_in_cart:
+        from: inventory
+        steps:
+          - click: {component: inventory_item, target: add_to_cart_button}
+          - click: cart_link
+          - click: {strategy: css, value: '[data-test="checkout"]'}
+          - fill: {target: {strategy: css, value: '[data-test="firstName"]'}, value: Pom}
+          - fill: {target: {strategy: css, value: '[data-test="lastName"]'}, value: Scanner}
+          - fill: {target: {strategy: css, value: '[data-test="postalCode"]'}, value: "12345"}
+          - click: {strategy: css, value: '[data-test="continue"]'}
+          - wait_for: {strategy: css, value: '[data-test="finish"]'}
+  checkout_complete: {path: /checkout-complete.html, auth: true}
+  product:  # product details; id=4 is the Sauce Labs Backpack (other ids share the layout)
+    path: /inventory-item.html?id=4
+    auth: true
+    states:
+      item_in_cart:
+        - click: {strategy: css, value: '[data-test="add-to-cart"]'}
 
 # Test users. Any value can be {env: VAR, default: value}; the env var wins when set.
 default_user: standard
