@@ -5,13 +5,20 @@ Locators live in ../locators/inventory.yaml (scanned while logged in, then revie
 are an `inventory_item` component there, wrapped by InventoryItem below.
 """
 
+from __future__ import annotations
+
 from pathlib import Path
-from typing import Self
+from typing import TYPE_CHECKING, Self
 
 from playwright.sync_api import Locator
 
 from framework.base_component import BaseComponent
 from framework.base_page import BasePage
+from sites.saucedemo.pages.cart_page import CartPage
+from sites.saucedemo.pages.product_page import ProductPage
+
+if TYPE_CHECKING:
+    from sites.saucedemo.pages.login_page import LoginPage
 
 LOCATORS_FILE = Path(__file__).parent.parent / "locators" / "inventory.yaml"
 
@@ -84,6 +91,28 @@ class InventoryPage(BasePage):
     def sort_select(self) -> Locator:
         return self.loc("sort_select")
 
+    # Burger menu links: only visible while the menu is open (open_menu()).
+
+    @property
+    def all_items_link(self) -> Locator:
+        return self.loc("all_items_link")
+
+    @property
+    def about_link(self) -> Locator:
+        return self.loc("about_link")
+
+    @property
+    def logout_link(self) -> Locator:
+        return self.loc("logout_link")
+
+    @property
+    def reset_app_state_link(self) -> Locator:
+        return self.loc("reset_app_state_link")
+
+    @property
+    def close_menu_button(self) -> Locator:
+        return self.loc("close_menu_button")
+
     # --- Product cards (the inventory_item component) ------------------------------------------
 
     @property
@@ -140,6 +169,38 @@ class InventoryPage(BasePage):
 
     def remove_from_cart(self, product_name: str) -> Self:
         self.product(product_name).remove_from_cart()
+        return self
+
+    def open_product(self, product_name: str) -> ProductPage:
+        """Click the product's name to open its details page."""
+        self.product(product_name).name.click()
+        return ProductPage(self.page, self.site).wait_until_loaded()
+
+    def go_to_cart(self) -> CartPage:
+        self.cart_link.click()
+        return CartPage(self.page, self.site).wait_until_loaded()
+
+    # --- Burger menu ---------------------------------------------------------------------------
+
+    def open_menu(self) -> Self:
+        self.menu_button.click()
+        self.close_menu_button.wait_for()  # the menu slides in
+        return self
+
+    def close_menu(self) -> Self:
+        self.close_menu_button.click()
+        self.logout_link.wait_for(state="hidden")
+        return self
+
+    def logout(self) -> LoginPage:
+        from sites.saucedemo.pages.login_page import LoginPage  # login_page imports this module
+
+        self.open_menu().logout_link.click()
+        return LoginPage(self.page, self.site).wait_until_loaded()
+
+    def reset_app_state(self) -> Self:
+        """Empty the cart (Menu > Reset App State). The menu stays open; close_menu() if needed."""
+        self.open_menu().reset_app_state_link.click()
         return self
 
     def sort_by(self, option_label: str) -> Self:

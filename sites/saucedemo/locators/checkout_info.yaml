@@ -1,0 +1,66 @@
+# Written from `pom-scan --site saucedemo --page checkout_info` (and its missing_info state), reviewed by hand.
+page: checkout_info
+url: https://www.saucedemo.com/checkout-step-one.html
+ignore:
+- {strategy: test_id, value: footer, attribute: data-test}  # social links
+locators:
+  menu_button:
+    strategy: role
+    value: button
+    name: Open Menu
+    unique: true
+  cart_link:
+    strategy: test_id
+    value: shopping-cart-link
+    attribute: data-test
+    unique: true
+  title:
+    strategy: test_id
+    value: title
+    attribute: data-test
+    unique: true
+  first_name_input:
+    strategy: test_id
+    value: firstName
+    attribute: data-test
+    unique: true
+    fallbacks:
+    - {strategy: placeholder, value: First Name}
+  last_name_input:
+    strategy: test_id
+    value: lastName
+    attribute: data-test
+    unique: true
+    fallbacks:
+    - {strategy: placeholder, value: Last Name}
+  postal_code_input:
+    strategy: test_id
+    value: postalCode
+    attribute: data-test
+    unique: true
+    fallbacks:
+    - {strategy: placeholder, value: Zip/Postal Code}
+  cancel_button:
+    strategy: test_id
+    value: cancel
+    attribute: data-test
+    unique: true
+  continue_button:
+    strategy: test_id
+    value: continue
+    attribute: data-test
+    unique: true
+  error_message:
+    strategy: test_id
+    value: error
+    attribute: data-test
+    unique: true
+    dynamic: true
+    state: missing_info
+  error_close_button:
+    strategy: test_id
+    value: error-button
+    attribute: data-test
+    unique: true
+    dynamic: true
+    state: missing_info

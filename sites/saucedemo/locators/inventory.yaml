@@ -6,11 +6,14 @@
 #   and remove_button was added by hand: it replaces add_to_cart_button once a product is in the cart.
 # - Removed header/footer layout containers and social links.
 # - cart_badge was added by hand: it only appears after adding a product.
+# - Burger menu links added from a `menu_open` state scan (renamed *_sidebar_link_button -> *_link).
 page: inventory
 url: https://www.saucedemo.com/inventory.html
 # Elements left out on purpose; `pom-scan --verify` won't report them as new.
 ignore:
 - {strategy: test_id, value: footer, attribute: data-test}  # social links
+- {strategy: test_id, value: dynamic-catalog-sidebar-link, attribute: data-test}  # menu link to another app
+- {strategy: test_id, value: close-menu, attribute: data-test}  # the image inside close_menu_button
 locators:
   title:
     strategy: test_id
@@ -41,6 +44,50 @@ locators:
     unique: true
     fallbacks:
     - {strategy: role, value: combobox, name: Sort products}
+  # Burger menu (added from a `--state menu_open` scan): its links are only visible while it's open.
+  all_items_link:
+    strategy: test_id
+    value: inventory-sidebar-link
+    attribute: data-test
+    unique: true
+    dynamic: true
+    state: menu_open
+    fallbacks:
+    - {strategy: role, value: button, name: All Items}
+  about_link:
+    strategy: test_id
+    value: about-sidebar-link
+    attribute: data-test
+    unique: true
+    dynamic: true
+    state: menu_open
+    fallbacks:
+    - {strategy: role, value: link, name: About}
+  logout_link:
+    strategy: test_id
+    value: logout-sidebar-link
+    attribute: data-test
+    unique: true
+    dynamic: true
+    state: menu_open
+    fallbacks:
+    - {strategy: role, value: button, name: Logout}
+  reset_app_state_link:
+    strategy: test_id
+    value: reset-sidebar-link
+    attribute: data-test
+    unique: true
+    dynamic: true
+    state: menu_open
+    fallbacks:
+    - {strategy: role, value: button, name: Reset App State}
+  close_menu_button:
+    strategy: role
+    value: button
+    name: Close Menu
+    unique: true
+    dynamic: true
+    state: menu_open
 components:
   inventory_item:
     # The links wrapping the image and the name: left out on purpose, `image` and `name` cover them.

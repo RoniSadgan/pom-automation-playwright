@@ -1,0 +1,36 @@
+# Written from `pom-scan --site saucedemo --page checkout_complete`, reviewed by hand.
+page: checkout_complete
+url: https://www.saucedemo.com/checkout-complete.html
+ignore:
+- {strategy: test_id, value: footer, attribute: data-test}  # social links
+locators:
+  menu_button:
+    strategy: role
+    value: button
+    name: Open Menu
+    unique: true
+  cart_link:
+    strategy: test_id
+    value: shopping-cart-link
+    attribute: data-test
+    unique: true
+  title:
+    strategy: test_id
+    value: title
+    attribute: data-test
+    unique: true
+  complete_header:
+    strategy: test_id
+    value: complete-header
+    attribute: data-test
+    unique: true
+  complete_text:
+    strategy: test_id
+    value: complete-text
+    attribute: data-test
+    unique: true
+  back_home_button:
+    strategy: test_id
+    value: back-to-products
+    attribute: data-test
+    unique: true

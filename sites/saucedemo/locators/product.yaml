@@ -1,0 +1,57 @@
+# Written from `pom-scan --site saucedemo --page product` (id=4, and its item_in_cart state), reviewed by hand:
+# the product image is ignored: its only test id names the product (item-sauce-labs-backpack-img).
+page: product
+url: https://www.saucedemo.com/inventory-item.html?id=4
+ignore:
+- {strategy: test_id, value: footer, attribute: data-test}  # social links
+- '[data-test$="-img"]'  # product image
+locators:
+  menu_button:
+    strategy: role
+    value: button
+    name: Open Menu
+    unique: true
+  cart_link:
+    strategy: test_id
+    value: shopping-cart-link
+    attribute: data-test
+    unique: true
+  cart_badge:
+    strategy: test_id
+    value: shopping-cart-badge
+    attribute: data-test
+    unique: true
+    dynamic: true
+    state: item_in_cart
+  back_to_products_button:
+    strategy: test_id
+    value: back-to-products
+    attribute: data-test
+    unique: true
+  name:
+    strategy: test_id
+    value: inventory-item-name
+    attribute: data-test
+    unique: true
+  description:
+    strategy: test_id
+    value: inventory-item-desc
+    attribute: data-test
+    unique: true
+  price:
+    strategy: test_id
+    value: inventory-item-price
+    attribute: data-test
+    unique: true
+  add_to_cart_button:
+    strategy: test_id
+    value: add-to-cart
+    attribute: data-test
+    unique: true
+  remove_button:
+    strategy: test_id
+    value: remove
+    attribute: data-test
+    unique: true
+    dynamic: true
+    state: item_in_cart
