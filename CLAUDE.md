@@ -28,7 +28,8 @@ See README.md for the workflow and design decisions.
 .venv/bin/pom-scan --site <site> --page <page>    # writes sites/<site>/locators/<page>.yaml (--flat: no components)
 .venv/bin/pom-scan --site <site> --page <p> --user <u>   # scan as a user (auto for `auth: true` pages)
 .venv/bin/pom-scan --site <site> --page <p> [--state s | --no-states] [--out f]   # page states (pages.<p>.states)
-.venv/bin/pom-scan --site <site> [--page p] --verify [--fix] [--strict] [--json]   # drift check: exit 1 on drift
+.venv/bin/pom-scan --site <site> [--page p] --verify [--fix] [--strict] [--json | --markdown]   # drift check: exit 1 on drift
+.venv/bin/python -m scanner.drift_issue {status|summary|sync --run-url u [--dry-run]} reports/*.json   # drift.yml helpers
 .venv/bin/pom-generate --site <site> [--page p]   # scaffolds missing page objects + smoke tests
 .venv/bin/pom-auth --site <site> [--user u] [--manual]   # save a login session to .auth/ (gitignored)
 ```
@@ -50,6 +51,8 @@ See README.md for the workflow and design decisions.
   top-level `ignore:` (or, inside a card, under that component's `ignore:`), so `pom-scan --verify` stays
   clean (exit 0) on an unchanged site.
 - `pom-scan --verify --fix` only edits locator YAML (comments are kept). It never edits page objects.
+- `.github/workflows/drift.yml` checks the live sites daily and keeps one `locator-drift` issue in step. Keep
+  its jobs least-privilege, and keep CI setup in `.github/actions/setup-playwright` (shared, cached Chromium).
 - `pom-scan` without `--out` overwrites the page's locator YAML, including hand edits. To check what a scan
   (or a new page state) produces against a curated file, scan with `--out` and compare.
 - Users come from `site_config.user(name)`. Never hard-code credentials in tests.

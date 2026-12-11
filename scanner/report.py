@@ -1,4 +1,5 @@
-"""Render verify results as a readable diff-style report (or JSON for CI tooling)."""
+"""Render verify results as a readable diff-style report, JSON for CI tooling, or Markdown tables for job
+summaries, issues and pull requests."""
 
 from __future__ import annotations
 
@@ -106,3 +107,74 @@ def property_stubs(report: PageReport, applied: list[Finding]) -> str:
 
 def render_json(reports: list[PageReport], strict: bool = False) -> str:
     return json.dumps([r.to_dict(strict) for r in reports], indent=2)
+
+
+# --- Markdown (from the JSON report dicts, so CI can render once-verified results without a browser) ---
+
+MARKDOWN_ICON = {
+    "broken": "🔴",
+    "ambiguous": "🔴",
+    "state_failed": "🔴",
+    "changed": "🟡",
+    "new": "🆕",
+    "missing_key": "❗",
+}
+
+
+def _cell(text) -> str:
+    """Table-safe text: no line breaks, and `|` escaped (GitHub honours `\\|` inside code spans too)."""
+    return " ".join(str(text or "").split()).replace("|", "\\|")
+
+
+def _code(text) -> str:
+    return f"`{_cell(text)}`" if text else ""
+
+
+def markdown_summary(reports: list[dict]) -> str:
+    """One line: how much drift on how many pages, and how many couldn't be checked."""
+    drifting = [r for r in reports if not r.get("error") and any(f["drift"] and not f["fixed"] for f in r["findings"])]
+    issues = sum(1 for r in drifting for f in r["findings"] if f["drift"] and not f["fixed"])
+    errors = [r for r in reports if r.get("error")]
+    fixed = sum(1 for r in reports for f in r["findings"] if f["fixed"])
+    parts = [f"**Locator drift: {issues} {'issue' if issues == 1 else 'issues'} on {len(drifting)} of "
+             f"{len(reports)} pages**" if drifting else f"**No locator drift** on {len(reports) - len(errors)} "
+             f"of {len(reports)} pages"]
+    if fixed:
+        parts.append(f"{fixed} fixed by `--fix`")
+    if errors:
+        parts.append(f"⚠️ {len(errors)} {'page' if len(errors) == 1 else 'pages'} could not be checked")
+    return " · ".join(parts)
+
+
+def render_markdown(reports: list[dict]) -> str:
+    """A summary line, then a section per page with a table of findings (the dicts of PageReport.to_dict)."""
+    out = [markdown_summary(reports)]
+    for r in reports:
+        title = f"{r['site']}/{r['page']}"
+        drift = [f for f in r["findings"] if f["drift"] and not f["fixed"]]
+        if r.get("error"):
+            status = "⚠️ could not be checked"
+        elif drift:
+            status = f"🔴 {len(drift)} drift"
+        else:
+            status = "✅ no drift"
+        out.append(f"\n### {title} — {status}\n\n{r['url']}")
+        if r.get("error"):
+            out.append(f"\n> {_cell(r['error'])}")
+            continue
+        if not r["findings"]:
+            continue
+        out.append("\n| | Kind | Entry | Locator | Detail |\n|---|---|---|---|---|")
+        # Drift first (the report's own order within each group), then fixed, then info.
+        ordered = drift + [f for f in r["findings"] if f["fixed"]] + [f for f in r["findings"] if not f["drift"] and not f["fixed"]]
+        for f in ordered:
+            icon = "✅" if f["fixed"] else MARKDOWN_ICON.get(f["kind"], "🔴") if f["drift"] else "ℹ️"
+            label = LABEL.get(f["kind"], f["kind"])
+            locator = _code(f.get("old") or f.get("new"))
+            detail = _cell(f["detail"])
+            if f.get("new") and f.get("old"):
+                detail += f"; fix: {_code(f['new'])}"
+            if f["fixed"]:
+                detail += " **(fixed)**"
+            out.append(f"| {icon} | {label} | {_code(f['name'])} | {locator} | {detail} |")
+    return "\n".join(out) + "\n"
