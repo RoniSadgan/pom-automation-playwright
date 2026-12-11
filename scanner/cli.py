@@ -159,7 +159,7 @@ def run_verify(site: SiteConfig, args: argparse.Namespace) -> int:
     # Imported here so a plain scan doesn't need ruamel.yaml loaded.
     from scanner.fix import apply_fixes
     from scanner.report import render_json, render_text
-    from scanner.verify import PageReport, verify_locator_file
+    from scanner.verify import PageReport, StateReplay, verify_locator_file
 
     try:
         pages = verify_targets(site, args.page)
@@ -182,7 +182,8 @@ def run_verify(site: SiteConfig, args: argparse.Namespace) -> int:
             except RedirectedError as exc:
                 report.error = str(exc)
             else:
-                report.findings, info = verify_locator_file(page, locator_file, site.site_dir / "pages")
+                replay = StateReplay(opener.open, site, name, site.site_dir / "locators")
+                report.findings, info = verify_locator_file(page, locator_file, site.site_dir / "pages", replay)
                 if info:
                     report.page_object, report.page_object_class = info.path, info.class_name
                     report.page_object_locs = frozenset(info.loc_names)

@@ -44,7 +44,8 @@ See README.md for the workflow and design decisions.
 - Generated files (`pages/*_page.py`, `tests/test_*_smoke.py`) are owned by humans after creation. Never run
   `pom-generate --force` on them without asking. Hand-written behaviour tests go in `tests/test_<page>.py`.
 - Hand-written YAML entries skip the scanner's uniqueness check, so verify new ones by running the tests.
-  Mark entries that only appear after an action `dynamic: true`, component locators missing from some instances
+  Mark entries that only appear after an action `dynamic: true` plus `state: <name>` (a page state in the site
+  config; `--verify` replays it to check the entry), component locators missing from some instances
   by design `optional: true` (not `dynamic`), and list elements left out on purpose under the file's
   top-level `ignore:` (or, inside a card, under that component's `ignore:`), so `pom-scan --verify` stays
   clean (exit 0) on an unchanged site.

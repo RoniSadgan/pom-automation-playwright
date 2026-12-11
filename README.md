@@ -168,8 +168,8 @@ saucedemo/login  https://www.saucedemo.com/
   + new        password_input  data-test="password"
   ! page obj   password_input
                                LoginPage uses self.loc("password_input") (line 28) but login.yaml has no such entry
-  i dynamic    error_message   data-test="error"
-                               dynamic, not on the page right now
+  i state      empty_submit
+                               replayed; 1 dynamic entry checked: error_message
   => DRIFT: 4 issues need attention (3 fixable with --fix)
 ```
 
@@ -181,7 +181,17 @@ saucedemo/login  https://www.saucedemo.com/
 | `+ new` | an interactive element no entry covers | yes | appends it, marked `# added by pom-scan --verify` |
 | `! page obj` | a page object calls `self.loc("x")` and the YAML has no `x` | yes | resolved only if a new entry supplies `x` |
 | `i list` | a list's `matches:` count changed (that's data, not structure) | with `--strict` | updates `matches:` |
-| `i dynamic` | a `dynamic: true` entry isn't on the page right now | no | - |
+| `i state` (checked) | a page state was replayed and its dynamic entries checked | no | - |
+| `- state` (failed) | a state couldn't be replayed: a step failed, or it ended on another page. Its entries weren't checked | yes | - |
+| `i state` (missing) | a `dynamic: true` entry names a `state:` the site config doesn't have: only checked as dynamic | with `--strict` | - |
+| `i dynamic` | a `dynamic: true` entry without a `state:` isn't on the page right now | no | - |
+
+**Replaying states:** a `dynamic: true` entry with `state: <name>` (written by `pom-scan`, or by hand) is
+checked by replaying that page state from the site config, in a fresh browser. A page entry needs a visible
+match there, exactly one if `unique`; a component entry needs to be in at least one instance, at most once
+per instance. If it doesn't appear: `- broken  error_message  did not appear in state 'empty_submit'`, and
+a saved fallback that works in that state is the `--fix`. Each state is replayed once per page, for all
+of its entries.
 
 Exit codes: `0` no drift, `1` drift (after `--fix`: drift that still needs a human), `2` a page couldn't be
 checked (e.g. redirected to a login page). Without `--page`, every page with a locator file is checked.
@@ -198,6 +208,7 @@ locators:
     value: '#flash'
     unique: true
     dynamic: true        # only appears after an action, so being absent isn't drift
+    state: bad_login     # ...and it's checked by replaying this state (config/sites, pages.login.states)
 ```
 
 Elements inside something a list entry or a component root matches belong to it and aren't reported as
@@ -327,8 +338,8 @@ Users are named in the site config (`site_config.user("locked_out")`). Any value
 
 ## Limitations / next steps
 
-- `--verify` doesn't replay page states yet, so it reports `dynamic: true` entries as "not on the page
-  right now" instead of checking them.
+- Replaying a state runs its actions again on the live site on every `--verify`, like `pom-scan` does.
+  Keep states to actions that are safe to repeat.
 - A per-item element that only appears after an action (a "View Backpack in cart" link revealed in one card)
   passes both component-state rules and is suggested. Review dynamic component locators before committing.
 - An element in exactly one instance (the only "Sale" badge on the page) is `skipped` by the scanner and
