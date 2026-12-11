@@ -43,6 +43,7 @@ jobs:
           mkdir -p reports
           for config in config/sites/*.yaml; do
             site=$(basename "$config" .yaml)
+            grep -q '^local: true' "$config" && continue  # served from this repo: it can't drift
             status=0
             pom-scan --site "$site" --verify --json > "reports/$site.json" || status=$?
             if [ "$status" -ne 0 ]; then
@@ -100,6 +101,7 @@ jobs:
         run: |
           for config in config/sites/*.yaml; do
             site=$(basename "$config" .yaml)
+            grep -q '^local: true' "$config" && continue  # served from this repo: it can't drift
             # Exit 1 = drift a human still has to fix; the PR body lists it. Locator YAML only, never page objects.
             pom-scan --site "$site" --verify --fix --markdown >> fix-report.md || true
             echo >> fix-report.md

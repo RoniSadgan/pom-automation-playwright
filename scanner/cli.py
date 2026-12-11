@@ -21,21 +21,34 @@ from scanner.states import StateError, scan_states
 EXIT_OK, EXIT_DRIFT, EXIT_ERROR = 0, 1, 2
 
 
+class LoginError(Exception):
+    """Logging in (for an `auth: true` page or --user) failed, so the page can't be opened."""
+
+
 class PageOpener:
     """Opens a site's pages in fresh contexts, logging in where needed (once per user per run)."""
 
     def __init__(self, browser: Browser, site: SiteConfig, user: str | None, storage_state: Path | None):
         self.browser, self.site, self.user, self.storage_state = browser, site, user, storage_state
         self._states: dict[str | None, Path] = {}
+        self._login_errors: dict[str | None, LoginError] = {}  # failed logins aren't retried for every page
 
     def _state_for(self, page_name: str) -> Path | None:
         if self.storage_state is not None:
             return self.storage_state
         if not (self.user or self.site.requires_auth(page_name)):
             return None
+        if self.user in self._login_errors:
+            raise self._login_errors[self.user]
         if self.user not in self._states:
             # Log in fresh on every run: cheap, and saved sessions expire (saucedemo's after 10 minutes).
-            self._states[self.user] = create_storage_state(self.browser, self.site, self.user)
+            try:
+                self._states[self.user] = create_storage_state(self.browser, self.site, self.user)
+            except Exception as exc:  # the site's login hook can fail any way (rejected, timeout, no user)
+                who = self.user or self.site.default_user
+                error = LoginError(f"Could not log in as '{who}': {exc}")
+                self._login_errors[self.user] = error
+                raise error from None
             print(f"Logged in as '{self.user or self.site.default_user}' (session saved to {self._states[self.user]})",
                   file=sys.stderr)
         return self._states[self.user]
@@ -118,7 +131,7 @@ def run_scan(site: SiteConfig, args: argparse.Namespace) -> int:
             if not args.no_states:
                 result = scan_states(opener.open, site, args.page, page, result, locator_dir,
                                      only=args.state).apply(result)
-        except (RedirectedError, StateError) as exc:
+        except (RedirectedError, LoginError, StateError) as exc:
             print(f"error: {exc}\nNothing was written.", file=sys.stderr)
             return EXIT_ERROR
         finally:
@@ -183,7 +196,7 @@ def run_verify(site: SiteConfig, args: argparse.Namespace) -> int:
             report = PageReport(site.name, name, site.url_for(name), locator_file)
             try:
                 page = opener.open(name)
-            except RedirectedError as exc:
+            except (RedirectedError, LoginError) as exc:
                 report.error = str(exc)
             else:
                 replay = StateReplay(opener.open, site, name, site.site_dir / "locators")

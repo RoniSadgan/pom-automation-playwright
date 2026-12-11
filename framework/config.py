@@ -17,7 +17,7 @@ AUTH_DIR = PROJECT_ROOT / ".auth"  # saved login state (session cookies): gitign
 @dataclass(frozen=True)
 class Credentials:
     username: str
-    password: str
+    password: str = field(repr=False)  # kept out of reprs, so tracebacks and logs never show it
 
 
 @dataclass(frozen=True)

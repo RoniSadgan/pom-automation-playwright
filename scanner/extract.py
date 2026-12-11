@@ -76,6 +76,8 @@ _ARIA_LINE = re.compile(r'^- (?P<role>[a-z]+)(?: "(?P<name>(?:[^"\\]|\\.)*)")?')
 
 def _role_and_name(page: Page, scan_id: str) -> tuple[str | None, str | None]:
     element = page.locator(f'[{SCAN_ATTR}="{scan_id}"]')
+    if element.count() == 0:
+        return None, None  # re-rendered since it was marked (a list a framework redraws): nothing to read
     snapshot = element.aria_snapshot().strip()
     match = _ARIA_LINE.match(snapshot.splitlines()[0]) if snapshot else None
     if not match:
@@ -99,6 +101,8 @@ def collect_elements(page: Page, extra_selector: str = "") -> list[ElementInfo]:
     raw = page.evaluate(_COLLECT_JS, [selector, SCAN_ATTR, list(TEST_ID_ATTRIBUTES)])
     elements = []
     for item in raw:
+        if page.locator(f'[{SCAN_ATTR}="{item["scan_id"]}"]').count() == 0:
+            continue  # removed or re-rendered since it was marked: its marker (and locator check) is gone
         role, accessible_name = _role_and_name(page, item["scan_id"])
         elements.append(ElementInfo(role=role, accessible_name=accessible_name, **item))
     return elements

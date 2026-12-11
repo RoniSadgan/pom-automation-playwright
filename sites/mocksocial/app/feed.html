@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Feed · MockSocial</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body data-page="feed">
+  <header class="topbar">
+    <a class="brand" href="/feed" data-testid="brand-link"><span class="logo" aria-hidden="true">♥</span>MockSocial</a>
+    <nav aria-label="Main">
+      <a href="/feed" data-testid="nav-feed" aria-current="page">Feed</a>
+      <a href="/settings" data-testid="nav-settings">Settings</a>
+    </nav>
+    <div class="me">
+      <span class="avatar sm" data-testid="current-user-avatar" aria-hidden="true"></span>
+      <span data-testid="current-user"></span>
+    </div>
+    <button type="button" class="ghost" data-testid="sign-out-button">Sign out</button>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar left" aria-label="Your profile">
+      <section class="card profile" data-testid="profile-card">
+        <div class="cover" aria-hidden="true"></div>
+        <span class="avatar lg" data-testid="profile-avatar" aria-hidden="true"></span>
+        <h2 data-testid="profile-name"></h2>
+        <p data-testid="profile-bio"></p>
+        <dl class="stats">
+          <div><dt>Posts</dt><dd data-testid="profile-post-count"></dd></div>
+          <div><dt>Liked</dt><dd data-testid="profile-like-count"></dd></div>
+        </dl>
+      </section>
+    </aside>
+
+    <main>
+      <h1 class="page-title">Home feed</h1>
+      <section class="card composer" aria-label="New post">
+        <span class="avatar" data-testid="composer-avatar" aria-hidden="true"></span>
+        <form data-testid="new-post-form" novalidate>
+          <label for="post-body">What's on your mind?</label>
+          <textarea id="post-body" rows="3" maxlength="280" placeholder="Share something with your crew… use #tags" data-testid="post-input"></textarea>
+          <p class="error" role="alert" data-testid="post-error" hidden></p>
+          <div class="composer-foot">
+            <span class="muted" data-testid="post-char-count" aria-label="Characters used"></span>
+            <button type="submit" data-testid="post-button">Post</button>
+          </div>
+        </form>
+      </section>
+      <ul class="posts" aria-label="Posts" data-testid="post-list"></ul>
+    </main>
+
+    <aside class="sidebar right" aria-label="Trending">
+      <section class="card" data-testid="trending-card">
+        <h2 class="side-title">🔥 Trending tags</h2>
+        <ul class="trends" data-testid="trending-list"></ul>
+      </section>
+    </aside>
+  </div>
+
+  <template id="post-template">
+    <li data-testid="post-card">
+      <article class="card">
+        <header class="post-head">
+          <span class="avatar" data-testid="post-avatar" aria-hidden="true"></span>
+          <div>
+            <h2><span data-testid="post-author"></span> <span class="badge" data-testid="post-author-badge"></span></h2>
+            <p class="meta"><span data-testid="post-handle"></span> · <time data-testid="post-time"></time></p>
+          </div>
+        </header>
+        <p class="post-body" data-testid="post-body"></p>
+        <ul class="tags" aria-label="Tags" data-testid="post-tags"></ul>
+        <div class="actions">
+          <button type="button" class="like" aria-pressed="false" data-testid="like-button">
+            <span class="heart" aria-hidden="true">♥</span><span data-testid="like-label">Like</span>
+          </button>
+          <span data-testid="like-count"></span>
+          <span class="spacer"></span>
+          <span data-testid="comment-count"></span>
+        </div>
+        <section class="comments" aria-label="Comments">
+          <ul class="comment-list" data-testid="comment-list"></ul>
+          <form class="comment-form" data-testid="comment-form" novalidate>
+            <label class="sr-only">Add a comment</label>
+            <input type="text" maxlength="200" placeholder="Write a comment…" data-testid="comment-input">
+            <button type="submit" data-testid="comment-button">Comment</button>
+            <p class="error" role="alert" data-testid="comment-error" hidden></p>
+          </form>
+        </section>
+      </article>
+    </li>
+  </template>
+
+  <template id="comment-template">
+    <li class="comment" data-testid="comment">
+      <span class="avatar xs" data-testid="comment-avatar" aria-hidden="true"></span>
+      <div class="bubble">
+        <p class="meta"><strong data-testid="comment-author"></strong> · <time data-testid="comment-time"></time></p>
+        <p data-testid="comment-body"></p>
+      </div>
+    </li>
+  </template>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -58,3 +58,9 @@ def test_unknown_user_and_page_list_the_options(config_dir):
         site.user("carol")
     with pytest.raises(KeyError, match="account"):
         site.url_for("checkout")
+
+
+def test_credentials_repr_hides_password():
+    creds = Credentials("alice", "s3cret-pw")
+    assert "s3cret-pw" not in repr(creds)
+    assert "alice" in repr(creds)

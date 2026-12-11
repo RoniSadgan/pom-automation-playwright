@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Settings · MockSocial</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body data-page="settings">
+  <header class="topbar">
+    <a class="brand" href="/feed" data-testid="brand-link"><span class="logo" aria-hidden="true">♥</span>MockSocial</a>
+    <nav aria-label="Main">
+      <a href="/feed" data-testid="nav-feed">Feed</a>
+      <a href="/settings" data-testid="nav-settings" aria-current="page">Settings</a>
+    </nav>
+    <div class="me">
+      <span class="avatar sm" data-testid="current-user-avatar" aria-hidden="true"></span>
+      <span data-testid="current-user"></span>
+    </div>
+    <button type="button" class="ghost" data-testid="sign-out-button">Sign out</button>
+  </header>
+  <main class="narrow">
+    <h1 class="page-title">Settings</h1>
+    <section class="card" aria-label="Profile settings">
+      <div class="settings-preview">
+        <span class="avatar lg" data-testid="settings-avatar" aria-hidden="true"></span>
+        <div>
+          <strong data-testid="settings-preview-name"></strong>
+          <p class="meta">This is how others see you on the feed.</p>
+        </div>
+      </div>
+      <form class="settings-form" data-testid="settings-form" novalidate>
+        <label class="field-label" for="display-name">Display name</label>
+        <input id="display-name" type="text" maxlength="40" data-testid="display-name-input">
+        <label class="field-label" for="bio">Bio</label>
+        <textarea id="bio" rows="3" maxlength="160" data-testid="bio-input"></textarea>
+        <label class="field-label" for="theme">Theme</label>
+        <select id="theme" data-testid="theme-select">
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+        <label class="check"><input id="email-notifications" type="checkbox" data-testid="email-notifications-checkbox"> Email notifications</label>
+        <p class="status" role="status" data-testid="settings-status" hidden></p>
+        <button type="submit" data-testid="save-settings-button">Save settings</button>
+      </form>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
