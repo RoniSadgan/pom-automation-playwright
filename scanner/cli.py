@@ -84,10 +84,14 @@ def main(argv: list[str] | None = None) -> int:
     verify.add_argument("--strict", action="store_true",
                         help="with --verify: list size changes count as drift too")
     verify.add_argument("--json", action="store_true", help="with --verify: print the report as JSON")
+    verify.add_argument("--markdown", action="store_true",
+                        help="with --verify: print the report as Markdown tables (job summaries, issues, PRs)")
     args = parser.parse_args(argv)
 
-    if (args.fix or args.strict or args.json) and not args.verify:
-        parser.error("--fix, --strict and --json need --verify")
+    if (args.fix or args.strict or args.json or args.markdown) and not args.verify:
+        parser.error("--fix, --strict, --json and --markdown need --verify")
+    if args.json and args.markdown:
+        parser.error("--json and --markdown can't be combined")
     if args.verify and (args.state or args.no_states or args.out):
         parser.error("--state, --no-states and --out are for scanning, not --verify")
     if args.state and args.no_states:
@@ -158,7 +162,7 @@ def verify_targets(site: SiteConfig, page: str | None) -> list[str]:
 def run_verify(site: SiteConfig, args: argparse.Namespace) -> int:
     # Imported here so a plain scan doesn't need ruamel.yaml loaded.
     from scanner.fix import apply_fixes
-    from scanner.report import render_json, render_text
+    from scanner.report import render_json, render_markdown, render_text
     from scanner.verify import PageReport, StateReplay, verify_locator_file
 
     try:
@@ -197,6 +201,7 @@ def run_verify(site: SiteConfig, args: argparse.Namespace) -> int:
                 added = {(f.component, f.name) for f in applied if f.kind == "new"}
                 applied += [f for f in report.findings
                             if f.kind == "missing_key" and f.name and (f.component, f.name) in added]
+            report.applied = applied
             reports.append(report)
             blocks.append(render_text(report, args.strict, applied))
             remaining = [f for f in report.drift(args.strict) if f not in applied]
@@ -206,7 +211,12 @@ def run_verify(site: SiteConfig, args: argparse.Namespace) -> int:
                 exit_code = EXIT_DRIFT
         browser.close()
 
-    print(render_json(reports, args.strict) if args.json else "\n\n".join(blocks))
+    if args.json:
+        print(render_json(reports, args.strict))
+    elif args.markdown:
+        print(render_markdown([r.to_dict(args.strict) for r in reports]))
+    else:
+        print("\n\n".join(blocks))
     return exit_code
 
 

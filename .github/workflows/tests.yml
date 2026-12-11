@@ -24,14 +24,9 @@ jobs:
         python-version: ["3.11", "3.x"]  # oldest supported (pyproject) and latest stable
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: ./.github/actions/setup-playwright  # Python, the project, cached Chromium
         with:
           python-version: ${{ matrix.python-version }}
-          cache: pip
-      - name: Install project
-        run: pip install -e .
-      - name: Install Chromium
-        run: playwright install --with-deps chromium
       - name: Run offline unit tests (scanner, generator, config)
         run: pytest tests/unit
 
@@ -41,14 +36,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.x"
-          cache: pip
-      - name: Install project
-        run: pip install -e .
-      - name: Install Chromium
-        run: playwright install --with-deps chromium
+      - uses: ./.github/actions/setup-playwright
       - name: Run page object, smoke and multi-user tests
         run: pytest sites -rxX
       - name: Check committed locators for drift against the live sites
