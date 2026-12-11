@@ -1,0 +1,138 @@
+name: Locator drift
+
+# Checks every site's committed locators against the live site once a day, keeps one `locator-drift`
+# issue in step with the result (opened, updated, closed when resolved), and can open a pull request with
+# `pom-scan --verify --fix` applied. See "Drift monitoring" in README.md.
+on:
+  schedule:
+    - cron: "17 6 * * *"  # daily at 06:17 UTC
+  workflow_dispatch:
+    inputs:
+      fix:
+        description: "If there's drift, open a pull request with `pom-scan --verify --fix` applied"
+        type: boolean
+        default: false
+  pull_request:  # when the monitoring itself changes: a dry run (report only; no issue or pull request)
+    paths:
+      - .github/workflows/drift.yml
+      - .github/actions/setup-playwright/**
+      - scanner/drift_issue.py
+      - scanner/report.py
+
+permissions: {}  # each job asks for what it needs
+
+concurrency:
+  group: drift-${{ github.ref }}
+  cancel-in-progress: false  # never cut an issue update or a fix push in half
+
+jobs:
+  check:
+    name: Check locators against the live sites
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write  # create, update, comment on or close the locator-drift issue
+    outputs:
+      drift: ${{ steps.status.outputs.drift }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-playwright
+
+      - name: Verify every site (retry once)
+        run: |
+          mkdir -p reports
+          for config in config/sites/*.yaml; do
+            site=$(basename "$config" .yaml)
+            status=0
+            pom-scan --site "$site" --verify --json > "reports/$site.json" || status=$?
+            if [ "$status" -ne 0 ]; then
+              # Live sites are flaky: one slow page load shouldn't open an issue. The retry's result counts.
+              echo "::notice::$site: exit $status, retrying once in 30 s"
+              sleep 30
+              status=0
+              pom-scan --site "$site" --verify --json > "reports/$site.json" || status=$?
+            fi
+            echo "$site: exit $status (0 no drift, 1 drift, 2 a page couldn't be checked)"
+          done
+
+      - name: Drift?
+        id: status
+        run: python -m scanner.drift_issue status reports/*.json | tee -a "$GITHUB_OUTPUT"
+
+      - name: Job summary
+        run: python -m scanner.drift_issue summary reports/*.json >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the locator-drift issue in step
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python -m scanner.drift_issue sync reports/*.json --run-url "$RUN_URL"
+
+      - name: Issue sync (dry run on pull requests)
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python -m scanner.drift_issue sync reports/*.json --run-url "$RUN_URL" --dry-run
+
+      - name: Upload the JSON reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: drift-reports
+          path: reports/
+          retention-days: 14
+
+  fix:
+    name: Open a pull request with the fixable drift fixed
+    needs: check
+    if: github.event_name == 'workflow_dispatch' && inputs.fix && needs.check.outputs.drift == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # push the drift/fix-<date> branch
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-playwright
+
+      - name: Apply pom-scan --verify --fix
+        run: |
+          for config in config/sites/*.yaml; do
+            site=$(basename "$config" .yaml)
+            # Exit 1 = drift a human still has to fix; the PR body lists it. Locator YAML only, never page objects.
+            pom-scan --site "$site" --verify --fix --markdown >> fix-report.md || true
+            echo >> fix-report.md
+          done
+
+      - name: Push the fixes and open (or update) the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.ref_name }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if git diff --quiet -- sites; then
+            echo "::notice::Drift found, but none of it is fixable automatically: see the locator-drift issue."
+            exit 0
+          fi
+          branch="drift/fix-$(date -u +%F)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add sites
+          git commit -m "Fix locator drift found on $(date -u +%F)"
+          git push --force origin "$branch"  # a same-day rerun replaces the bot's own branch
+          {
+            echo "Fixes from \`pom-scan --verify --fix\` ([workflow run]($RUN_URL)). Locator YAML only: page"
+            echo "objects are never edited. Review the changes; findings marked fixed below are in this PR."
+            echo
+            echo "Pull requests opened with the workflow token don't start CI: close and reopen this one"
+            echo "(or push a commit) to run the tests."
+            echo
+            cat fix-report.md
+          } > pr-body.md
+          if gh pr view "$branch" --json number > /dev/null 2>&1; then
+            gh pr edit "$branch" --body-file pr-body.md
+          else
+            gh pr create --base "$BASE" --head "$branch" --title "Fix locator drift ($(date -u +%F))" --body-file pr-body.md
+          fi

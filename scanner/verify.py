@@ -113,6 +113,7 @@ class PageReport:
     component_classes: dict[str, tuple[str, frozenset[str]]] = field(default_factory=dict)
     findings: list[Finding] = field(default_factory=list)
     error: str | None = None  # the page couldn't be verified (e.g. redirected to a login page)
+    applied: list[Finding] = field(default_factory=list)  # findings --fix wrote to the locator file
 
     def drift(self, strict: bool = False) -> list[Finding]:
         kinds = DRIFT_KINDS + (STRICT_KINDS if strict else ())
@@ -131,7 +132,8 @@ class PageReport:
             "page_object": str(self.page_object) if self.page_object else None,
             "error": self.error,
             "drift": bool(self.error) or bool(self.drift(strict)),
-            "findings": [f.to_dict() for f in self.findings],
+            "findings": [{**f.to_dict(), "drift": f in drift, "fixed": f in self.applied}
+                         for f in self.findings for drift in [self.drift(strict)]],
         }
 
 

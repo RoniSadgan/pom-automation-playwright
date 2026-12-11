@@ -195,7 +195,8 @@ of its entries.
 
 Exit codes: `0` no drift, `1` drift (after `--fix`: drift that still needs a human), `2` a page couldn't be
 checked (e.g. redirected to a login page). Without `--page`, every page with a locator file is checked.
-`--json` prints a machine-readable report.
+`--json` prints a machine-readable report (each finding says whether it's `drift` and whether `--fix` `fixed`
+it), and `--markdown` prints Markdown tables for job summaries, issues and pull requests.
 
 Two locator file keys keep the baseline clean:
 
@@ -224,6 +225,35 @@ elements you left out of a component on purpose under that component's own `igno
 instance), e.g. `ignore: [.inventory_item_img a]`, so they aren't suggested again. `--fix` edits YAML with ruamel.yaml's round-trip mode, so
 comments, key order and quoting survive and the diff shows only real changes. It never deletes a broken
 entry and never edits page objects: it prints `@property` stubs for new entries instead.
+
+### Drift monitoring (scheduled)
+
+`.github/workflows/drift.yml` runs `pom-scan --verify` (with state replay) for every site in `config/sites/`
+once a day, so drift shows up even in a week nobody pushes:
+
+```
+⏰ daily 06:17 UTC, or "Run workflow" (with an optional `fix` box)
+ └─ pom-scan --site <each site> --verify --json      (a site with drift or errors is retried once after 30 s)
+     ├─ Markdown report → the run's job summary, and the JSON reports as an artifact
+     ├─ drift      → open, or update, one issue labelled `locator-drift`
+     ├─ no drift   → close that issue as resolved
+     ├─ a page couldn't be checked (site down, redirected) → comment on the issue if one is open;
+     │                                                         never opens or closes it on that alone
+     └─ fix: true and drift → pom-scan --verify --fix → pull request from `drift/fix-<date>`
+```
+
+- **One issue, kept in step:** its body holds the latest report and is only edited when the report changes.
+- **Fix pull requests are opt-in** (the `fix` input on a manual run). They contain locator YAML only, and
+  list what was fixed and what still needs a human. Pull requests opened with the workflow's token don't
+  start CI: close and reopen one (or push to it) to run the tests.
+- **Least privilege:** the check job can write issues; only the fix job can push and open pull requests.
+- On a pull request that changes the monitoring itself, the workflow does a dry run: the report and the
+  issue actions it *would* take, nothing written.
+- Locally: `pom-scan --site saucedemo --verify --json > saucedemo.json`, then
+  `python -m scanner.drift_issue summary saucedemo.json` (or `status`, or `sync --run-url <url> --dry-run`).
+
+Both workflows install Chromium through `.github/actions/setup-playwright`, which caches the browser
+download, keyed on the Playwright version. The system libraries still come from apt on every run.
 
 ## Multi-user bug detection (SauceDemo)
 
@@ -307,6 +337,8 @@ pom-generate --site the_internet               # scaffolds missing page objects 
 pom-scan --site saucedemo --verify             # every page with a locator file
 pom-scan --site saucedemo --page login --verify --fix   # update the YAML, keep comments
 pom-scan --site saucedemo --verify --strict --json      # list size changes count too; JSON report
+pom-scan --site saucedemo --verify --markdown           # Markdown tables (as in the drift issue)
+python -m scanner.drift_issue summary saucedemo.json   # Markdown from saved --json output
 pom-auth --site saucedemo [--user problem] [--manual]      # just save a login session
 ```
 
