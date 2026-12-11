@@ -40,5 +40,6 @@ filterwarnings = [
 markers = [
     "smoke: generated smoke tests (page loads, key elements visible)",
     "live: tests that hit a real website over the network",
+    "local: tests against an app served from this repo (sites/mocksocial), no network needed",
     "users: the SauceDemo multi-user matrix (known bugs are strict xfails)",
 ]

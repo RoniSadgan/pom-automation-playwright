@@ -336,6 +336,27 @@ def test_cluster_siblings():
     assert SIMILARITY <= similarity(card, badge_card)
 
 
+CUSTOM_ELEMENTS = """<!doctype html><html><body>
+  <article-list>
+    <article-card><a class="author" href="/u/ana">ana</a><button>♥ 3</button><a class="title" href="/a/1">One</a></article-card>
+    <article-card><a class="author" href="/u/ben">ben</a><button>♥ 0</button><a class="title" href="/a/2">Two</a></article-card>
+    <article-card><a class="author" href="/u/cy">cy</a><button>♥ 9</button><a class="title" href="/a/3">Three</a></article-card>
+  </article-list>
+</body></html>"""
+
+
+def test_custom_element_cards_without_classes_or_test_ids_become_a_component(page: Page):
+    # Like Angular's <app-article-preview>: no class, test id, role or parent id to build a root from.
+    page.set_content(CUSTOM_ELEMENTS)
+    [card] = scan_page(page).components
+    assert (card.name, card.root, card.matches) == ("article_card", LocatorSpec("css", "article-card"), 3)
+    assert {s.name: s.spec for s in card.locators} == {
+        "author_link": LocatorSpec("css", "a.author"),
+        "button": LocatorSpec("role", "button"),  # the name is a per-item count: bare role
+        "title_link": LocatorSpec("css", "a.title"),
+    }
+
+
 def test_plural():
     assert [plural(n) for n in ("product", "entry", "box", "day")] == ["products", "entries", "boxes", "days"]
 

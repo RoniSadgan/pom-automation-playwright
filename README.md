@@ -5,12 +5,19 @@
 A Page Object Model test framework for Python that **discovers locators automatically** and **scaffolds
 page objects and tests** for any website, instead of hand-coding everything for one site.
 
-It's demonstrated on two practice sites with different markup styles:
+It's demonstrated on two practice sites with different markup styles, plus a local mock app:
 
 | Site | Markup style | What the scanner picked |
 |---|---|---|
 | [saucedemo.com](https://www.saucedemo.com) | `data-test` attributes everywhere | test ids |
 | [the-internet.herokuapp.com](https://the-internet.herokuapp.com) | no test ids, plain HTML | role + accessible name, labels |
+| MockSocial (local, `sites/mocksocial/app/`) | `data-testid` plus semantic roles and labels | test ids, card component |
+
+MockSocial is a small social app served from this repo: sign in, post to a feed of several mock users, like/unlike
+posts, comment under them and save settings, all kept in the browser's localStorage, so every fresh browser starts from the same seed data.
+Demo account: `demo@mocksocial.test` / `Demo123!`. pytest starts the server itself. Start it yourself to open it
+in a browser or to run `pom-scan` (`.venv/bin/python -m sites.mocksocial.server`, http://127.0.0.1:8765).
+Its tests are marked `local` (not `live`), so `pytest -m "not live"` runs them offline.
 
 ## How it works
 
@@ -229,7 +236,7 @@ entry and never edits page objects: it prints `@property` stubs for new entries 
 ### Drift monitoring (scheduled)
 
 `.github/workflows/drift.yml` runs `pom-scan --verify` (with state replay) for every site in `config/sites/`
-once a day, so drift shows up even in a week nobody pushes:
+(except `local: true` ones) once a day, so drift shows up even in a week nobody pushes:
 
 ```
 ⏰ daily 06:17 UTC, or "Run workflow" (with an optional `fix` box)

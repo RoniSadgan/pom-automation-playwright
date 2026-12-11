@@ -116,3 +116,22 @@ def test_candidates_are_in_priority_order():
                      test_ids={"data-qa": "user-field"})
     strategies = [c.strategy for c in build_candidates(el)]
     assert strategies == ["test_id", "role", "label", "placeholder", "css", "css"]
+
+
+def test_elements_removed_after_marking_are_skipped_not_waited_for(page):
+    # A framework re-renders a list between marking and reading it: the marked nodes are gone.
+    import time
+    from scanner.extract import _role_and_name, collect_elements
+    page.set_content("<button>Keep</button><ul id='list'><li><a href='/a'>A</a></li></ul>")
+    page.evaluate("""() => {
+      const original = Element.prototype.setAttribute;
+      Element.prototype.setAttribute = function (name, value) {
+        original.call(this, name, value);
+        if (name === 'data-pom-scan-id' && this.tagName === 'A') queueMicrotask(() => this.remove());
+      };
+    }""")
+    start = time.monotonic()
+    elements = collect_elements(page)
+    assert [el.tag for el in elements] == ["button"]  # the removed link is dropped
+    assert _role_and_name(page, "no-such-id") == (None, None)
+    assert time.monotonic() - start < 5  # no 30 s aria_snapshot wait

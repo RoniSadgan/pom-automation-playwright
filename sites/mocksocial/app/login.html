@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · MockSocial</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body data-page="login">
+  <div class="auth">
+    <section class="hero" aria-label="About MockSocial">
+      <span class="brand"><span class="logo" aria-hidden="true">♥</span>MockSocial</span>
+      <h1>Share, like and chat with your test crew.</h1>
+      <p>A friendly little social network for practicing Playwright page objects. Everything stays in your browser.</p>
+      <div class="bubbles" aria-hidden="true">
+        <span class="avatar" style="--hue:330">AT</span>
+        <span class="avatar" style="--hue:190">GL</span>
+        <span class="avatar" style="--hue:28">LP</span>
+        <span class="avatar" style="--hue:145">MP</span>
+      </div>
+    </section>
+    <main class="auth-panel">
+      <div class="card auth-card">
+        <h2>Welcome back 👋</h2>
+        <div class="demo-box" data-testid="demo-credentials">
+          <span>Demo account: <code>demo@mocksocial.test</code> / <code>Demo123!</code></span>
+          <button type="button" class="soft" data-testid="use-demo-button">Use demo account</button>
+        </div>
+        <form data-testid="login-form" aria-label="Sign in" novalidate>
+          <label class="field-label" for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="username" placeholder="you@example.com" data-testid="email-input">
+          <label class="field-label" for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" data-testid="password-input">
+          <p class="error" role="alert" data-testid="login-error" hidden></p>
+          <button type="submit" data-testid="sign-in-button">Sign in</button>
+        </form>
+      </div>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

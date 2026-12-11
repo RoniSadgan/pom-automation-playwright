@@ -1,0 +1,36 @@
+# MockSocial: a local practice app in this repo (sites/mocksocial/app/), served by sites/mocksocial/server.py.
+# pytest starts the server itself. For pom-scan, start it first: .venv/bin/python -m sites.mocksocial.server
+# All app data lives in the browser's localStorage, so every fresh browser starts from the same seed data
+# and states may post, like or save freely.
+base_url: http://127.0.0.1:8765  # override with MOCKSOCIAL_BASE_URL
+local: true  # served from this repo, not a live site: the daily drift check skips it
+
+pages:
+  login:
+    path: /login
+    states:
+      bad_login:
+        - fill: {target: {strategy: test_id, value: email-input}, value: nobody@mocksocial.test}
+        - fill: {target: {strategy: test_id, value: password-input}, value: wrong-password}
+        - click: {strategy: test_id, value: sign-in-button}
+  feed:
+    path: /feed
+    auth: true
+    states:
+      empty_post:
+        - click: {strategy: test_id, value: post-button}
+      empty_comment:  # the first post's comment form, sent empty
+        - click: {strategy: css, value: '[data-testid="comment-button"] >> nth=0'}
+  settings:
+    path: /settings
+    auth: true
+    states:
+      saved:
+        - click: {strategy: test_id, value: save-settings-button}
+
+# Fixed demo account, documented on the login page. Not a secret: the app is local-only.
+default_user: standard
+users:
+  standard:
+    username: {env: MOCKSOCIAL_EMAIL, default: demo@mocksocial.test}
+    password: {env: MOCKSOCIAL_PASSWORD, default: Demo123!}

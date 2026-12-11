@@ -242,6 +242,9 @@ def _root_candidates(group: dict) -> list[LocatorSpec]:
     role = group["role"] or IMPLICIT_ROLE.get(tag)
     if role:
         candidates.append(LocatorSpec("role", role))
+    if _is_custom_element(tag):
+        # <app-article-preview>, <product-card>: a component's own tag, named for exactly this purpose.
+        candidates.append(LocatorSpec("css", tag))
     candidates += [LocatorSpec("css", f"{tag}.{c}") for c in group["classes"]]
     candidates += [LocatorSpec("css", f'[{a}="{v}"] > {tag}') for a, v in group["parent_test_ids"].items()]
     if group["parent_id"]:
@@ -291,12 +294,19 @@ def _slot_name(el: ElementInfo, spec: LocatorSpec, valid: list[LocatorSpec], pre
     return base or el.tag
 
 
+def _is_custom_element(tag: str) -> bool:
+    """Custom element names (web components, Angular/Vue components) must contain a hyphen."""
+    return "-" in tag
+
+
 def _component_name(group: dict) -> str:
     if group["test_ids"]:
         return to_snake(next(iter(group["test_ids"].values())))
+    if _is_custom_element(group["tag"]):
+        return to_snake(group["tag"])  # app-article-preview -> app_article_preview
     if group["classes"]:
         return to_snake(group["classes"][0])
-    return f"{group['tag']}_item"
+    return f"{to_snake(group['tag'])}_item"
 
 
 def _free(base: str, taken: set[str]) -> str:
