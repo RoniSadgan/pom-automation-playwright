@@ -277,6 +277,11 @@ components:
           name: Comment
         - strategy: text
           value: Comment
+      comment_char_count:  # live "n/200" under the comment input
+        strategy: test_id
+        value: comment-char-count
+        attribute: data-testid
+        unique: true
       # Hand-added below (the scanner doesn't look for lists nested inside a card). Verified by the tests.
       comment_error:
         strategy: test_id

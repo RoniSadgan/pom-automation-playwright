@@ -1,24 +1,24 @@
 # Graph Report - pom_automation_playwright  (2026-12-12)
 
 ## Corpus Check
-- 111 files · ~43,563 words
+- 117 files · ~45,410 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 2 file(s) not represented in the graph (top: (none) 1, .css 1)
 
 ## Summary
-- 2464 nodes · 4754 edges · 202 communities (174 shown, 28 thin omitted)
-- Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 390 edges (avg confidence: 0.91)
+- 2542 nodes · 5060 edges · 196 communities (172 shown, 24 thin omitted)
+- Extraction: 89% EXTRACTED · 11% INFERRED · 0% AMBIGUOUS · INFERRED: 554 edges (avg confidence: 0.9)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `fb033739`
+- Built from commit: `cbf54d7f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - test_components.py
 - test_states.py
-- .loc
+- FeedPage
 - test_drift.py
 - login_button
 - login_button
@@ -42,13 +42,12 @@
 - components.py
 - verify.py
 - Locator
-- states.py
-- render.py
+- .post_card
 - locators
 - cart_badge
 - locators
 - image
-- FeedPage
+- .create_post
 - CLAUDE.md
 - locators
 - steps
@@ -66,7 +65,7 @@
 - locators
 - locators
 - scanner/cli.py
-- strategy
+- value
 - steps
 - test_verify.py
 - SettingsPage
@@ -76,38 +75,38 @@
 - name
 - scanner/__init__.py
 - CartPage
-- apply_fixes
+- test_layout.py
 - InventoryPage
 - locators
 - name
 - test_sorting.py
-- open_page
+- .component_roots
 - states.py
-- drift_issue.py
+- test_drift.py
 - ProductPage
 - Gh
 - CheckoutInfoPage
 - server.py
 - app.js
 - strategy
-- Path
+- nav_feed_link
 - mocksocial/conftest.py
 - .product
 - item_in_cart
 - locators
 - failing_gh
 - pages
-- load_components
-- similarity
+- post_char_count
+- tags
 - ._all_items
-- load_ignore
+- test_char_counters.py
 - comment_error
 - post_error
 - locators
 - locators
 - locators
-- .resolve
-- scan_page
+- comment_list
+- current_user
 - settings_status
 - cart_badge
 - cart_item_names
@@ -135,7 +134,7 @@
 - comment_button
 - comment_input
 - like_button
-- nav_settings_link
+- post_avatar
 - post_author_badge
 - post_body
 - post_handle
@@ -147,11 +146,8 @@
 - profile_post_count
 - sign_out_button
 - checkout_info
-- composer_avatar
-- like_count
-- post_author
+- trending_card
 - post_time
-- profile_avatar
 - bio_input
 - brand_link
 - current_user_avatar
@@ -165,7 +161,6 @@
 - settings_preview_name
 - sign_out_button
 - theme_select
-- inventory_page
 - cart_link
 - checkout_button
 - continue_shopping_button
@@ -199,24 +194,22 @@
 - price
 - cart
 - product
-- test_feed_smoke.py
-- test_settings_smoke.py
+- playwright_sync_api
 - image
 - locators
 - ignore
-- test_inventory_smoke.py
 
 ## God Nodes (most connected - your core abstractions)
-1. `InventoryPage` - 95 edges
-2. `SiteConfig` - 77 edges
-3. `LocatorSpec` - 76 edges
-4. `FeedPage` - 63 edges
+1. `FeedPage` - 99 edges
+2. `InventoryPage` - 95 edges
+3. `SiteConfig` - 86 edges
+4. `LocatorSpec` - 76 edges
 5. `BasePage` - 43 edges
-6. `Finding` - 33 edges
-7. `SettingsPage` - 30 edges
+6. `SettingsPage` - 41 edges
+7. `Finding` - 33 edges
 8. `CartPage` - 30 edges
-9. `LoginPage` - 29 edges
-10. `CheckoutOverviewPage` - 29 edges
+9. `CheckoutOverviewPage` - 29 edges
+10. `load_components()` - 28 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Design decisions` --references--> `InventoryPage`  [INFERRED]
@@ -225,27 +218,31 @@
   README.md → framework/base_page.py
 - `Conventions` --references--> `InventoryItem`  [INFERRED]
   CLAUDE.md → sites/saucedemo/pages/inventory_page.py
-- `Conventions` --references--> `InventoryPage`  [INFERRED]
-  CLAUDE.md → sites/saucedemo/pages/inventory_page.py
 - `Conventions` --references--> `BaseComponent`  [INFERRED]
   CLAUDE.md → framework/base_component.py
+- `Conventions` --references--> `InventoryPage`  [INFERRED]
+  CLAUDE.md → sites/saucedemo/pages/inventory_page.py
 
 ## Import Cycles
 - None detected.
 
-## Communities (202 total, 28 thin omitted)
+## Communities (196 total, 24 thin omitted)
 
 ### Community 0 - "test_components.py"
-Cohesion: 0.12
-Nodes (29): _classes(), generated(), locator_file(), product(), scan(), test_card_elements_leave_the_flat_list_and_small_repeats_stay(), test_component_drift_is_reported_per_instance_and_fixed(), test_component_ignore_stops_suggestions() (+21 more)
+Cohesion: 0.05
+Nodes (55): load_components(), _read(), _belongs(), cluster_siblings(), _features(), similarity(), apply_fixes(), _flow() (+47 more)
 
 ### Community 1 - "test_states.py"
-Cohesion: 0.15
-Nodes (15): State, fake_site(), _kinds(), test_a_failing_state_is_drift_and_names_what_was_not_checked(), test_a_state_ending_on_another_page_fails(), test_a_state_missing_from_the_config_warns_and_falls_back(), test_bad_state_config_is_rejected(), test_bad_steps_name_the_state_and_step() (+7 more)
+Cohesion: 0.07
+Nodes (43): State, run_scan(), write_locator_file(), run_steps(), StateError, _value(), fake_site(), _kinds() (+35 more)
+
+### Community 2 - "FeedPage"
+Cohesion: 0.16
+Nodes (11): FeedPage, test_a_tag_enters_trending_once_it_leads(), test_post_without_hashtags_has_no_tags(), test_seed_trending_is_ordered_by_count_then_name(), test_tags_are_parsed_from_the_post(), test_empty_feed_shows_no_posts_or_trending(), test_navigation_marks_the_current_page(), test_sign_out_from_settings_locks_every_page() (+3 more)
 
 ### Community 3 - "test_drift.py"
-Cohesion: 0.16
-Nodes (20): Issue, markdown_summary(), render_markdown(), set_issues(), _report(), test_decide_messages(), test_gh_finds_the_open_issue(), test_json_marks_drift_per_finding_and_honours_strict() (+12 more)
+Cohesion: 0.18
+Nodes (13): _cell(), _code(), markdown_summary(), render_markdown(), _report(), test_json_marks_drift_per_finding_and_honours_strict(), test_json_marks_fixed_findings(), test_markdown_after_fix() (+5 more)
 
 ### Community 4 - "login_button"
 Cohesion: 0.07
@@ -256,8 +253,8 @@ Cohesion: 0.07
 Nodes (31): strategy, value, dynamic, state, strategy, unique, value, ignore (+23 more)
 
 ### Community 6 - "render.py"
-Cohesion: 0.14
-Nodes (14): class_name(), pick_key_locators(), generate(), sites_dir(), test_class_name(), test_existing_files_are_not_overwritten_without_force(), test_generates_valid_python(), test_key_locators_fall_back_to_first_unique() (+6 more)
+Cohesion: 0.09
+Nodes (21): component_class_name(), main(), class_name(), _ensure_package(), generate_page(), generate_site(), GeneratedFile, pick_key_locators() (+13 more)
 
 ### Community 7 - ".cart_badge"
 Cohesion: 0.24
@@ -268,12 +265,12 @@ Cohesion: 0.08
 Nodes (23): strategy, value, dynamic, state, strategy, unique, value, name (+15 more)
 
 ### Community 9 - "playwright_sync_api"
-Cohesion: 0.11
-Nodes (4): BasePage, _cached_components(), _cached_locators(), component_def()
+Cohesion: 0.10
+Nodes (5): BaseComponent, BasePage, _cached_components(), _cached_locators(), component_def()
 
 ### Community 10 - ".attempt_login"
-Cohesion: 0.19
-Nodes (3): LoginPage, test_login_page_loads(), test_invalid_login_shows_error()
+Cohesion: 0.13
+Nodes (5): inventory_page(), login_page(), LoginPage, test_login_page_loads(), test_invalid_login_shows_error()
 
 ### Community 11 - "site_config"
 Cohesion: 0.07
@@ -293,51 +290,47 @@ Nodes (9): strategy, unique, value, ignore, locators, checkboxes, page, scanned_
 
 ### Community 27 - "config.py"
 Cohesion: 0.10
-Nodes (14): Credentials, load_site(), _parse_pages(), _parse_state(), _parse_users(), resolve_value(), log_in(), config_dir() (+6 more)
+Nodes (15): Credentials, load_site(), _parse_pages(), _parse_state(), _parse_users(), resolve_value(), log_in(), log_in() (+7 more)
 
 ### Community 28 - "locators"
 Cohesion: 0.05
 Nodes (43): name, strategy, unique, value, name, strategy, value, name (+35 more)
 
 ### Community 29 - "framework/auth.py"
-Cohesion: 0.18
-Nodes (5): create_storage_state(), login_hook(), main(), state_path(), main()
+Cohesion: 0.22
+Nodes (4): create_storage_state(), login_hook(), main(), state_path()
 
 ### Community 30 - "CheckboxesPage"
-Cohesion: 0.23
-Nodes (4): CheckboxesPage, test_checkboxes_page_loads(), test_checkboxes_can_be_toggled(), test_initial_state()
+Cohesion: 0.16
+Nodes (6): checkboxes_page(), login_page(), CheckboxesPage, test_checkboxes_page_loads(), test_checkboxes_can_be_toggled(), test_initial_state()
 
 ### Community 31 - "with"
 Cohesion: 0.06
 Nodes (34): concurrency, cancel-in-progress, group, jobs, live, unit, name, needs (+26 more)
 
 ### Community 32 - "SiteConfig"
-Cohesion: 0.09
-Nodes (11): SiteConfig, log_in(), login_page(), LoginPage, test_login_page_loads(), test_demo_user_lands_on_feed(), test_sign_out_returns_to_login(), test_use_demo_account_fills_the_form() (+3 more)
+Cohesion: 0.12
+Nodes (16): SiteConfig, verify_targets(), test_demo_user_lands_on_feed(), test_email_is_trimmed_before_sign_in(), test_missing_credentials_are_required(), test_password_is_not_trimmed(), test_sign_out_returns_to_login(), test_signed_in_user_skips_the_login_page() (+8 more)
 
 ### Community 33 - "locators"
 Cohesion: 0.12
 Nodes (16): attribute, strategy, unique, value, locators, cart_link, menu_button, sort_select (+8 more)
 
 ### Community 34 - "components.py"
-Cohesion: 0.10
-Nodes (17): build_slots(), hits(), _component_name(), describe_instances(), find_components(), _find_groups(), _free(), hits_per_instance() (+9 more)
+Cohesion: 0.06
+Nodes (27): build_slots(), hits(), _component_name(), describe_instances(), find_components(), _find_groups(), _free(), hits_per_instance() (+19 more)
 
 ### Community 35 - "verify.py"
-Cohesion: 0.09
-Nodes (29): ComponentDef, LocatorEntry, choose_locator(), _line(), _better_locator(), _check_in_state(), check_page_object(), _check_slot() (+21 more)
+Cohesion: 0.08
+Nodes (29): ComponentDef, LocatorEntry, parse_ignore(), _better_locator(), _check_in_state(), check_page_object(), _check_slot(), _check_slot_in_state() (+21 more)
 
 ### Community 36 - "Locator"
 Cohesion: 0.16
 Nodes (3): InventoryItem, test_about_links_to_sauce_labs(), test_menu_opens_and_closes()
 
-### Community 37 - "states.py"
-Cohesion: 0.13
-Nodes (12): run_scan(), _free(), load_targets(), locate(), run_steps(), scan_states(), StateError, Targets (+4 more)
-
-### Community 38 - "render.py"
-Cohesion: 0.25
-Nodes (8): plural(), _ensure_package(), generate_page(), generate_site(), GeneratedFile, _write(), test_generated_component_documents_optional_properties(), test_plural()
+### Community 37 - ".post_card"
+Cohesion: 0.12
+Nodes (12): test_unsent_draft_and_its_count_are_dropped_on_reload(), test_add_comment(), test_comments_survive_reload(), test_empty_comment_is_rejected(), test_first_comment_on_a_new_post(), test_seed_comments_show_author_time_and_text(), test_likes_and_comment_tags_do_not_change_trending(), test_enter_on_an_empty_comment_shows_the_error_and_keeps_focus() (+4 more)
 
 ### Community 39 - "locators"
 Cohesion: 0.12
@@ -355,9 +348,9 @@ Nodes (50): attribute, strategy, unique, value, attribute, fallbacks, strategy, 
 Cohesion: 0.42
 Nodes (10): fallbacks, fallbacks, fallbacks, name, strategy, value, fallbacks, fallbacks (+2 more)
 
-### Community 43 - "FeedPage"
-Cohesion: 0.10
-Nodes (12): FeedPage, test_add_comment(), test_comments_survive_reload(), test_empty_comment_is_rejected(), test_first_comment_on_a_new_post(), test_seed_comments_show_author_time_and_text(), test_empty_post_is_rejected(), test_like_toggles_and_updates_count() (+4 more)
+### Community 43 - ".create_post"
+Cohesion: 0.13
+Nodes (14): test_post_counter_counts_whitespace_but_post_is_trimmed(), test_post_counter_follows_typing_and_deleting(), test_empty_post_is_rejected(), test_new_post_appears_first(), test_new_post_gets_badges_and_updates_sidebars(), test_posts_and_likes_survive_reload(), test_seed_posts_come_from_several_users(), test_enter_in_the_composer_adds_a_line_instead_of_posting() (+6 more)
 
 ### Community 44 - "CLAUDE.md"
 Cohesion: 0.29
@@ -380,8 +373,8 @@ Cohesion: 0.21
 Nodes (9): inventory_as(), test_add_and_remove_every_product(), test_catalogue_matches_standard_user(), test_each_product_has_its_own_image(), test_login_is_fast(), test_sort_by_name_z_to_a(), test_sort_by_price_low_to_high(), test_user_can_log_in() (+1 more)
 
 ### Community 51 - ".loc"
-Cohesion: 0.07
-Nodes (6): BaseComponent, Comment, PostCard, TrendingTag, has_horizontal_scroll(), test_mobile_is_one_column_and_usable()
+Cohesion: 0.09
+Nodes (4): Comment, PostCard, TrendingTag, test_like_toggles_and_updates_count()
 
 ### Community 52 - "remove_button"
 Cohesion: 0.29
@@ -400,8 +393,8 @@ Cohesion: 0.40
 Nodes (5): price, attribute, strategy, unique, value
 
 ### Community 56 - "playwright_sync_api"
-Cohesion: 0.08
-Nodes (10): log_in(), checkboxes_page(), login_page(), LoginPage, SecurePage, test_login_page_loads(), test_invalid_login_shows_error(), test_logout_returns_to_login() (+2 more)
+Cohesion: 0.12
+Nodes (5): LoginPage, SecurePage, test_login_page_loads(), test_invalid_login_shows_error(), test_secure_page_loads()
 
 ### Community 57 - "mocksocial.yaml"
 Cohesion: 0.06
@@ -409,83 +402,79 @@ Nodes (36): click, fill, base_url, strategy, value, default_user, click, click (
 
 ### Community 58 - "locators"
 Cohesion: 0.07
-Nodes (29): attribute, attribute, strategy, unique, value, strategy, unique, value (+21 more)
+Nodes (29): attribute, strategy, unique, value, attribute, strategy, unique, value (+21 more)
 
 ### Community 59 - "locators"
 Cohesion: 0.07
-Nodes (30): attribute, strategy, unique, value, attribute, strategy, unique, value (+22 more)
+Nodes (29): attribute, strategy, unique, value, attribute, strategy, unique, value (+21 more)
 
 ### Community 60 - "scanner/cli.py"
-Cohesion: 0.14
-Nodes (13): main(), PageOpener, run_verify(), verify_targets(), _cell(), _code(), property_stubs(), render_json() (+5 more)
+Cohesion: 0.17
+Nodes (12): main(), PageOpener, run_verify(), _line(), property_stubs(), render_json(), render_text(), _stub() (+4 more)
 
-### Community 61 - "strategy"
-Cohesion: 0.09
-Nodes (26): attribute, fallbacks, strategy, unique, value, strategy, value, attribute (+18 more)
+### Community 61 - "value"
+Cohesion: 0.15
+Nodes (13): value, attribute, fallbacks, strategy, unique, value, like_label, new_post_form (+5 more)
 
 ### Community 62 - "steps"
 Cohesion: 0.10
 Nodes (20): description, inputs, python-version, name, default, description, runs, steps (+12 more)
 
 ### Community 63 - "test_verify.py"
-Cohesion: 0.19
-Nodes (12): drift(), locator_file(), test_broken_locator_with_working_fallback_is_fixable(), test_fix_updates_yaml_and_keeps_comments(), test_fix_without_changes_leaves_file_untouched(), test_more_stable_locator_is_reported_as_changed(), test_new_interactive_element_is_reported(), test_page_object_using_unknown_locator_is_drift() (+4 more)
+Cohesion: 0.18
+Nodes (13): load_locators(), drift(), locator_file(), test_broken_locator_with_working_fallback_is_fixable(), test_fix_updates_yaml_and_keeps_comments(), test_fix_without_changes_leaves_file_untouched(), test_more_stable_locator_is_reported_as_changed(), test_new_interactive_element_is_reported() (+5 more)
 
 ### Community 64 - "SettingsPage"
-Cohesion: 0.19
-Nodes (4): SettingsPage, test_display_name_is_used_for_new_posts(), test_preview_follows_the_display_name(), test_settings_persist_after_reload()
+Cohesion: 0.14
+Nodes (14): SettingsPage, test_longest_name_and_bio_are_capped_saved_and_shown(), test_longest_unbroken_name_does_not_overflow(), test_settings_form_fits_small_and_large_screens(), background(), test_bio_shows_on_the_feed_profile_card(), test_blank_display_name_falls_back_to_the_default(), test_dark_theme_applies_on_save_and_on_other_pages() (+6 more)
 
 ### Community 66 - "title"
 Cohesion: 0.40
 Nodes (5): title, attribute, strategy, unique, value
 
 ### Community 67 - "LocatorSpec"
-Cohesion: 0.07
-Nodes (25): LocatorSpec, _slot_candidates(), ElementInfo, build_candidates(), clean_name(), element_name(), is_interactive(), content_based() (+17 more)
+Cohesion: 0.09
+Nodes (17): LocatorSpec, scan_page(), clean_name(), content_based(), suggestions(), test_clean_name_strips_icon_glyphs(), test_every_unique_suggestion_resolves_to_one_element(), test_label_is_a_fallback_and_generated_ids_are_skipped() (+9 more)
 
 ### Community 68 - "name"
-Cohesion: 0.12
-Nodes (22): matches, root, components, comment, trending_tag, name, attribute, fallbacks (+14 more)
+Cohesion: 0.10
+Nodes (21): components, trending_tag, attribute, fallbacks, strategy, unique, value, strategy (+13 more)
 
 ### Community 69 - "scanner/__init__.py"
-Cohesion: 0.18
+Cohesion: 0.23
 Nodes (5): ensure_on_page(), _normalise(), RedirectedError, test_redirect_to_login_raises(), test_same_page_passes_ignoring_query_and_trailing_slash()
 
-### Community 71 - "apply_fixes"
-Cohesion: 0.17
-Nodes (8): apply_fixes(), _flow(), _new_entry(), _set_matches(), _set_optional(), _set_spec(), _target(), _yaml()
+### Community 71 - "test_layout.py"
+Cohesion: 0.26
+Nodes (5): has_horizontal_scroll(), test_desktop_shows_profile_and_trending(), test_long_unbroken_text_wraps_on_mobile(), test_mobile_is_one_column_and_usable(), test_feed_columns_at_breakpoints()
 
 ### Community 72 - "InventoryPage"
 Cohesion: 0.22
 Nodes (13): InventoryPage, test_cart_lists_added_products_with_price_and_quantity(), test_cart_survives_a_page_reload(), test_continue_shopping_keeps_the_cart(), test_empty_cart_has_no_items_or_badge(), test_removing_from_the_cart_page(), test_removing_in_the_cart_restores_add_to_cart_on_inventory(), test_cancel_on_checkout_info_returns_to_the_cart() (+5 more)
 
 ### Community 73 - "locators"
-Cohesion: 0.10
-Nodes (21): attribute, strategy, unique, value, attribute, strategy, unique, value (+13 more)
+Cohesion: 0.08
+Nodes (29): attribute, strategy, unique, value, attribute, strategy, unique, value (+21 more)
 
 ### Community 74 - "name"
 Cohesion: 0.11
-Nodes (19): attribute, fallbacks, strategy, unique, value, name, brand_link, nav_feed_link (+11 more)
+Nodes (19): attribute, fallbacks, strategy, unique, value, name, brand_link, nav_settings_link (+11 more)
 
 ### Community 75 - "test_sorting.py"
 Cohesion: 0.13
 Nodes (6): test_checkout_with_an_empty_cart_completes_with_zero_totals(), test_returning_from_details_resets_the_sort_order(), test_adding_after_sorting_adds_the_product_shown(), test_sort_by_name_a_to_z_restores_the_default_order(), test_sort_by_price_high_to_low(), test_sorting_keeps_items_in_the_cart()
 
-### Community 76 - "open_page"
-Cohesion: 0.16
-Nodes (11): _load_site(), login_page(), open_page(), _opener(), open_(), _scan_to_file(), scanned(), scanned_once() (+3 more)
-
 ### Community 77 - "states.py"
-Cohesion: 0.09
-Nodes (14): component_class_name(), component_members(), clear_marks(), collect_elements(), _role_and_name(), ComponentSuggestion, LocatorSuggestion, ScanResult (+6 more)
+Cohesion: 0.07
+Nodes (21): _entry(), component_members(), plural(), clear_marks(), collect_elements(), _role_and_name(), ComponentSuggestion, LocatorSuggestion (+13 more)
 
-### Community 78 - "drift_issue.py"
-Cohesion: 0.19
-Nodes (11): Action, decide(), issue_body(), load_reports(), main(), report_in(), Status, status_of() (+3 more)
+### Community 78 - "test_drift.py"
+Cohesion: 0.11
+Nodes (17): decide(), GhError, issue_body(), load_reports(), main(), report_in(), Status, status_of() (+9 more)
 
 ### Community 80 - "Gh"
-Cohesion: 0.16
-Nodes (9): Gh, GhError, calls(), test_decide(), test_gh_actions(), test_gh_create_makes_sure_the_label_exists_and_sends_the_body_on_stdin(), test_pom_scan_markdown_flag_validation(), test_sync_dry_run_only_reads() (+1 more)
+Cohesion: 0.23
+Nodes (13): Action, Gh, Issue, sync(), calls(), set_issues(), test_gh_actions(), test_gh_create_makes_sure_the_label_exists_and_sends_the_body_on_stdin() (+5 more)
 
 ### Community 82 - "server.py"
 Cohesion: 0.15
@@ -499,13 +488,13 @@ Nodes (13): initFeed(), render(), renderComment(), renderPost(), renderSidebars(
 Cohesion: 0.34
 Nodes (14): fallbacks, fallbacks, fallbacks, fallbacks, name, strategy, value, fallbacks (+6 more)
 
-### Community 85 - "Path"
-Cohesion: 0.28
-Nodes (11): write_locator_file(), _scan_with_states(), test_dynamic_entries_round_trip_and_are_named_apart(), test_elements_revealed_in_a_state_are_dynamic(), test_every_state_runs_and_an_element_is_reported_once(), test_findings_are_added_to_the_scan_and_written(), test_from_state_without_a_locator_file_names_the_missing_locator(), test_state_after_a_full_page_reload() (+3 more)
+### Community 85 - "nav_feed_link"
+Cohesion: 0.33
+Nodes (6): nav_feed_link, attribute, fallbacks, strategy, unique, value
 
 ### Community 86 - "mocksocial/conftest.py"
-Cohesion: 0.21
-Nodes (3): feed_page(), mocksocial_server(), settings_page()
+Cohesion: 0.22
+Nodes (4): feed_page(), login_page(), mocksocial_server(), settings_page()
 
 ### Community 87 - ".product"
 Cohesion: 0.20
@@ -520,24 +509,24 @@ Cohesion: 0.20
 Nodes (9): attribute, strategy, unique, value, locators, current_user, page, scanned_at (+1 more)
 
 ### Community 90 - "failing_gh"
-Cohesion: 0.24
-Nodes (5): failing_gh(), fake_gh(), report_files(), test_gh_errors_carry_what_gh_printed(), test_sync_command_reports_gh_errors_without_a_traceback()
+Cohesion: 0.28
+Nodes (4): failing_gh(), fake_gh(), report_files(), test_gh_errors_carry_what_gh_printed()
 
 ### Community 91 - "pages"
 Cohesion: 0.22
 Nodes (9): auth, path, click, path, states, pages, checkout_complete, login (+1 more)
 
-### Community 92 - "load_components"
+### Community 92 - "post_char_count"
 Cohesion: 0.33
-Nodes (6): load_components(), load_locators(), _read(), test_locator_file_round_trips_components(), test_optional_locators_round_trip(), test_page_object_component_classes_are_checked()
+Nodes (6): post_char_count, attribute, fallbacks, strategy, unique, value
 
-### Community 93 - "similarity"
-Cohesion: 0.28
-Nodes (7): _belongs(), cluster_siblings(), _features(), similarity(), _sibling(), test_cluster_siblings(), test_similarity_is_jaccard_of_paths_and_root_classes()
+### Community 93 - "tags"
+Cohesion: 0.33
+Nodes (6): tags, attribute, optional, strategy, unique, value
 
-### Community 95 - "load_ignore"
-Cohesion: 0.25
-Nodes (4): _entry(), parse_ignore(), load_ignore(), test_without_replay_dynamic_entries_are_only_excused()
+### Community 95 - "test_char_counters.py"
+Cohesion: 0.40
+Nodes (3): test_comment_at_the_200_limit(), test_comment_counter_keeps_a_rejected_draft_and_resets_after_sending(), test_post_at_the_280_limit()
 
 ### Community 96 - "comment_error"
 Cohesion: 0.25
@@ -559,9 +548,13 @@ Nodes (7): ignore, attribute, strategy, value, locators, page, url
 Cohesion: 0.25
 Nodes (7): ignore, attribute, strategy, value, locators, page, url
 
-### Community 102 - "scan_page"
-Cohesion: 0.38
-Nodes (4): scan_page(), suggestions(), test_every_unique_suggestion_resolves_to_one_element(), test_scan_cleans_up_its_marker_attribute()
+### Community 101 - "comment_list"
+Cohesion: 0.40
+Nodes (5): attribute, strategy, unique, value, comment_list
+
+### Community 102 - "current_user"
+Cohesion: 0.40
+Nodes (5): attribute, strategy, unique, value, current_user
 
 ### Community 103 - "settings_status"
 Cohesion: 0.29
@@ -667,9 +660,9 @@ Nodes (6): attribute, fallbacks, strategy, unique, value, comment_input
 Cohesion: 0.33
 Nodes (6): attribute, fallbacks, strategy, unique, value, like_button
 
-### Community 130 - "nav_settings_link"
-Cohesion: 0.33
-Nodes (6): nav_settings_link, attribute, fallbacks, strategy, unique, value
+### Community 130 - "post_avatar"
+Cohesion: 0.40
+Nodes (5): post_avatar, attribute, strategy, unique, value
 
 ### Community 131 - "post_author_badge"
 Cohesion: 0.33
@@ -715,25 +708,13 @@ Nodes (6): sign_out_button, attribute, fallbacks, strategy, unique, value
 Cohesion: 0.40
 Nodes (5): auth, path, states, checkout_info, missing_info
 
-### Community 142 - "composer_avatar"
+### Community 142 - "trending_card"
 Cohesion: 0.40
-Nodes (5): attribute, strategy, unique, value, composer_avatar
-
-### Community 143 - "like_count"
-Cohesion: 0.40
-Nodes (5): attribute, strategy, unique, value, like_count
-
-### Community 144 - "post_author"
-Cohesion: 0.40
-Nodes (5): post_author, attribute, strategy, unique, value
+Nodes (5): trending_card, attribute, strategy, unique, value
 
 ### Community 145 - "post_time"
 Cohesion: 0.40
 Nodes (5): post_time, attribute, strategy, unique, value
-
-### Community 146 - "profile_avatar"
-Cohesion: 0.40
-Nodes (5): profile_avatar, attribute, strategy, unique, value
 
 ### Community 147 - "bio_input"
 Cohesion: 0.40
@@ -919,6 +900,10 @@ Nodes (4): auth, path, states, cart
 Cohesion: 0.50
 Nodes (4): product, auth, path, states
 
+### Community 194 - "playwright_sync_api"
+Cohesion: 0.10
+Nodes (6): log_in(), LoginPage, test_feed_page_loads(), test_login_page_loads(), test_settings_page_loads(), test_inventory_page_loads()
+
 ### Community 196 - "image"
 Cohesion: 0.50
 Nodes (4): strategy, unique, value, image
@@ -933,23 +918,23 @@ Nodes (4): ignore, attribute, strategy, value
 
 ## Knowledge Gaps
 - **1 isolated node(s):** `pom-automation-playwright`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1202 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **28 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1219 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **24 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `BasePage` connect `playwright_sync_api` to `SiteConfig`, `SettingsPage`, `.loc`, `CheckoutOverviewPage`, `test_components.py`, `CartPage`, `InventoryPage`, `.attempt_login`, `FeedPage`, `site_config`, `ProductPage`, `CheckoutCompletePage`, `CheckoutInfoPage`, `.loc`, `playwright_sync_api`, `CheckboxesPage`?**
-  _High betweenness centrality (0.026) - this node is a cross-community bridge._
-- **Are the 41 inferred relationships involving `InventoryPage` (e.g. with `Conventions` and `Design decisions`) actually correct?**
-  _`InventoryPage` has 41 INFERRED edges - model-reasoned connections that need verification._
+- **Why does `BasePage` connect `playwright_sync_api` to `SiteConfig`, `SettingsPage`, `playwright_sync_api`, `FeedPage`, `CheckoutOverviewPage`, `test_components.py`, `CartPage`, `InventoryPage`, `.attempt_login`, `site_config`, `.component_roots`, `ProductPage`, `CheckoutInfoPage`, `CheckoutCompletePage`, `playwright_sync_api`, `CheckboxesPage`?**
+  _High betweenness centrality (0.040) - this node is a cross-community bridge._
+- **Are the 44 inferred relationships involving `FeedPage` (e.g. with `feed_page()` and `SettingsPage`) actually correct?**
+  _`FeedPage` has 44 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `pom-automation-playwright` to the rest of the system?**
   _1 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `test_components.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.12311265969802555 - nodes in this community are weakly interconnected._
-- **Why does `SiteConfig` connect `SiteConfig` to `test_components.py`, `playwright_sync_api`, `.attempt_login`, `site_config`, `config.py`, `framework/auth.py`, `CheckboxesPage`, `inventory_page`, `verify.py`, `states.py`, `._state_for`, `test_users.py`, `playwright_sync_api`, `scanner/cli.py`, `test_feed_smoke.py`, `test_settings_smoke.py`, `test_inventory_smoke.py`, `states.py`, `mocksocial/conftest.py`?**
-  _High betweenness centrality (0.023) - this node is a cross-community bridge._
-- **Are the 33 inferred relationships involving `SiteConfig` (e.g. with `login_as()` and `site_config()`) actually correct?**
-  _`SiteConfig` has 33 INFERRED edges - model-reasoned connections that need verification._
-- **Should `login_button` be split into smaller, more focused modules?**
-  _Cohesion score 0.07196969696969698 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05238095238095238 - nodes in this community are weakly interconnected._
+- **Why does `SiteConfig` connect `SiteConfig` to `test_components.py`, `test_states.py`, `playwright_sync_api`, `verify.py`, `FeedPage`, `test_layout.py`, `playwright_sync_api`, `.attempt_login`, `site_config`, `states.py`, `._state_for`, `test_users.py`, `mocksocial/conftest.py`, `playwright_sync_api`, `config.py`, `scanner/cli.py`, `framework/auth.py`, `CheckboxesPage`?**
+  _High betweenness centrality (0.037) - this node is a cross-community bridge._
+- **Are the 41 inferred relationships involving `InventoryPage` (e.g. with `Conventions` and `Design decisions`) actually correct?**
+  _`InventoryPage` has 41 INFERRED edges - model-reasoned connections that need verification._
+- **Should `test_states.py` be split into smaller, more focused modules?**
+  _Cohesion score 0.07192460317460317 - nodes in this community are weakly interconnected._

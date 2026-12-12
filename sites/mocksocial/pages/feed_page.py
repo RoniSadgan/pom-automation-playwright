@@ -113,6 +113,11 @@ class PostCard(BaseComponent):
         return self.loc("comment_button")
 
     @property
+    def comment_char_count(self) -> Locator:
+        """Live "n/200" counter for this post's comment input."""
+        return self.loc("comment_char_count")
+
+    @property
     def comment_error(self) -> Locator:
         return self.loc("comment_error")
 
