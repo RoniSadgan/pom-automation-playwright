@@ -38,3 +38,21 @@ def test_menu_opens_and_closes(inventory_page: InventoryPage) -> None:
         expect(link).to_be_visible()
     inventory_page.close_menu()
     expect(inventory_page.logout_link).to_be_hidden()
+
+
+def test_reset_app_state_after_sorting_keeps_the_sort(inventory_page: InventoryPage) -> None:
+    inventory_page.sort_by("Price (high to low)").add_to_cart(BACKPACK).add_to_cart("Sauce Labs Onesie")
+    inventory_page.reset_app_state().close_menu()
+    expect(inventory_page.cart_badge).to_be_hidden()
+    prices = inventory_page.product_prices()
+    assert prices == sorted(prices, reverse=True)  # reset clears the cart, not the sort
+    expect(inventory_page.go_to_cart().cart_items).to_have_count(0)
+
+
+def test_reset_app_state_restores_add_buttons_after_reload(inventory_page: InventoryPage) -> None:
+    """Reset leaves the cards' Remove buttons stale until the page is reloaded (observed on the live site)."""
+    inventory_page.add_to_cart(BACKPACK).reset_app_state()
+    inventory = inventory_page.open()
+    expect(inventory.cart_badge).to_be_hidden()
+    for product in inventory.products():
+        expect(product.add_to_cart_button).to_be_visible()

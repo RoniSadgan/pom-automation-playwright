@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING, Self
 from playwright.sync_api import Locator
 
 from framework.base_page import BasePage
+from sites.saucedemo.pages.cart_page import CartPage
 
 if TYPE_CHECKING:
     from sites.saucedemo.pages.inventory_page import InventoryPage
@@ -87,3 +88,7 @@ class ProductPage(BasePage):
 
         self.back_to_products_button.click()
         return InventoryPage(self.page, self.site).wait_until_loaded()
+
+    def go_to_cart(self) -> CartPage:
+        self.cart_link.click()
+        return CartPage(self.page, self.site).wait_until_loaded()

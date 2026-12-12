@@ -152,8 +152,11 @@ class InventoryPage(BasePage):
         """The URL changes before the product list renders: wait for the cards too.
 
         Without this, list reads like product_names() can run against an empty page and return [].
+        The details page also has an `inventory-item` container, so after Back to products wait for the
+        sort dropdown (list page only) before the cards.
         """
         super().wait_until_loaded()
+        self.sort_select.wait_for()
         self.inventory_items.first.wait_for()
         return self
 
