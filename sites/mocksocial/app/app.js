@@ -201,6 +201,8 @@
         post.likes += post.liked ? 1 : -1;
         save();
         render();
+        // render() rebuilds every card: keep keyboard focus on this post's Like button.
+        list.querySelector(`[data-post-id="${post.id}"] [data-testid="like-button"]`)?.focus();
       });
 
       $("comment-count", item).textContent = plural(post.comments.length, "comment");
@@ -210,6 +212,10 @@
       const inputId = `comment-input-${post.id}`;
       input.id = inputId;
       item.querySelector(".comment-form label").htmlFor = inputId;
+      const commentCount = $("comment-char-count", item);
+      const updateCommentCount = () => { commentCount.textContent = `${input.value.length}/${input.maxLength}`; };
+      input.addEventListener("input", updateCommentCount);
+      updateCommentCount();
       $("comment-form", item).addEventListener("submit", (event) => {
         event.preventDefault();
         const body = input.value.trim();

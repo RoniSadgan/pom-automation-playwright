@@ -160,6 +160,7 @@ button.soft { background: var(--surface-2); color: var(--primary); box-shadow: n
 .comment-form input { border-radius: 999px; padding: 8px 14px; }
 .comment-form button { padding: 8px 16px; }
 .comment-form .error { grid-column: 1 / -1; }
+.comment-form .char-count { grid-column: 1 / -1; justify-self: end; font-size: 12px; margin-top: -4px; }
 
 /* --- messages --- */
 .error, .status { margin: 0; padding: 8px 12px; border-radius: 10px; font-size: 14px; font-weight: 600; }
@@ -187,6 +188,11 @@ button.soft { background: var(--surface-2); color: var(--primary); box-shadow: n
 
 /* --- settings --- */
 .narrow { max-width: 640px; margin: 24px auto; padding: 0 16px; }
+/* Names are up to 40 characters with no guaranteed spaces: let them wrap instead of widening the page. */
+.settings-preview > div, .post-head > div { min-width: 0; }
+.settings-preview strong, .profile h2, .post-head h2 span, .bubble .meta strong { overflow-wrap: anywhere; }
+.me { min-width: 0; }
+.me span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
 .settings-preview { display: flex; align-items: center; gap: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 6px; }
 .check { display: flex; align-items: center; gap: 10px; font-weight: 600; }
 .settings-form button[type="submit"] { justify-self: start; margin-top: 6px; }
