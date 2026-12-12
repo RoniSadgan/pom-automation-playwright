@@ -4,12 +4,18 @@ Scaffolded by pom-generate, then edited by hand to add actions.
 Locators live in ../locators/settings.yaml. Run `pom-scan --site mocksocial --page settings` to refresh them.
 """
 
+from __future__ import annotations
+
 from pathlib import Path
-from typing import Self
+from typing import TYPE_CHECKING, Self
 
 from playwright.sync_api import Locator
 
 from framework.base_page import BasePage
+
+if TYPE_CHECKING:
+    from sites.mocksocial.pages.feed_page import FeedPage
+    from sites.mocksocial.pages.login_page import LoginPage
 
 LOCATORS_FILE = Path(__file__).parent.parent / "locators" / "settings.yaml"
 
@@ -95,8 +101,14 @@ class SettingsPage(BasePage):
         self.save_settings_button.click()
         return self
 
-    def go_to_feed(self) -> "FeedPage":
+    def go_to_feed(self) -> FeedPage:
         from sites.mocksocial.pages.feed_page import FeedPage
 
         self.nav_feed_link.click()
         return FeedPage(self.page, self.site).wait_until_loaded()
+
+    def sign_out(self) -> LoginPage:
+        from sites.mocksocial.pages.login_page import LoginPage  # login_page imports feed_page
+
+        self.sign_out_button.click()
+        return LoginPage(self.page, self.site).wait_until_loaded()
