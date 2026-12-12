@@ -47,3 +47,34 @@ def test_cancel_on_overview_keeps_the_cart(inventory_page: InventoryPage) -> Non
     overview = inventory_page.add_to_cart(BACKPACK).go_to_cart().checkout().continue_to_overview(*BUYER)
     inventory = overview.cancel()
     expect(inventory.cart_badge).to_have_text("1")
+
+
+def test_checkout_with_an_empty_cart_completes_with_zero_totals(inventory_page: InventoryPage) -> None:
+    """Edge case: SauceDemo lets an empty cart through checkout (observed on the live site)."""
+    overview = inventory_page.go_to_cart().checkout().continue_to_overview(*BUYER)
+    expect(overview.cart_items).to_have_count(0)
+    assert (overview.subtotal(), overview.tax(), overview.total()) == (0, 0, 0)
+    complete = overview.finish()
+    expect(complete.complete_header).to_have_text("Thank you for your order!")
+
+
+def test_tax_is_eight_percent_of_the_item_total(inventory_page: InventoryPage) -> None:
+    overview = (inventory_page.add_to_cart(BACKPACK).add_to_cart(FLEECE)
+                .go_to_cart().checkout().continue_to_overview(*BUYER))
+    assert overview.subtotal() == pytest.approx(sum(overview.item_prices()))
+    assert overview.tax() == pytest.approx(round(overview.subtotal() * 0.08, 2))
+
+
+def test_cancel_on_checkout_info_returns_to_the_cart(inventory_page: InventoryPage) -> None:
+    cart = inventory_page.add_to_cart(BACKPACK).add_to_cart(FLEECE).go_to_cart().checkout().cancel()
+    assert cart.item_names() == [BACKPACK, FLEECE]
+    expect(cart.cart_badge).to_have_text("2")
+
+
+def test_checkout_error_can_be_dismissed(inventory_page: InventoryPage) -> None:
+    info = inventory_page.add_to_cart(BACKPACK).go_to_cart().checkout().attempt_continue()
+    expect(info.error_message).to_have_text("Error: First Name is required")
+    info.error_close_button.click()
+    expect(info.error_message).to_be_hidden()
+    overview = info.continue_to_overview(*BUYER)  # the form still works after dismissing the error
+    assert overview.item_names() == [BACKPACK]
