@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Activity · PayFlow</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body data-page="activity">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/dashboard" data-testid="brand-link" aria-label="PayFlow home"><img class="brand-mark" src="/favicon.svg" alt=""><span aria-hidden="true">Pay<b>Flow</b></span></a>
+      <nav class="nav" aria-label="Main">
+        <a href="/dashboard" data-testid="nav-dashboard">Dashboard</a>
+        <a href="/activity" data-testid="nav-activity" aria-current="page">Activity</a>
+        <a href="/wallet" data-testid="nav-wallet">Cards &amp; Settings</a>
+      </nav>
+      <div class="account">
+        <span class="user-badge" data-testid="user-badge">
+          <span class="avatar" data-testid="user-avatar" aria-hidden="true"></span>
+          <span class="user-name" data-testid="user-name"></span>
+          <span class="currency-pill" data-testid="currency-badge" title="Display currency"></span>
+        </span>
+        <button type="button" class="btn btn-ghost" data-testid="logout-button">Log Out</button>
+      </div>
+    </div>
+  </header>
+  <main class="container">
+    <div class="page-head">
+      <div>
+        <p class="muted">Payments, transfers and requests</p>
+        <h1>Activity</h1>
+      </div>
+      <p class="balance-chip"><span class="muted">Available</span> <strong data-testid="activity-balance"></strong></p>
+    </div>
+
+    <div class="grid dash-grid">
+      <section class="card" aria-labelledby="history-heading">
+        <h2 id="history-heading">Transaction History</h2>
+        <div class="toolbar" data-testid="activity-toolbar">
+          <div class="field search">
+            <label class="field-label" for="search">Search</label>
+            <input id="search" type="search" autocomplete="off" placeholder="Name, title, category or note" data-testid="activity-search-input">
+          </div>
+          <div class="field">
+            <label class="field-label" for="type-filter">Type</label>
+            <select id="type-filter" data-testid="activity-type-filter">
+              <option value="all">All</option>
+              <option value="sent">Sent</option>
+              <option value="received">Received</option>
+              <option value="requests">Requests</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="sort">Sort</label>
+            <select id="sort" data-testid="activity-sort-select">
+              <option value="newest">Newest First</option>
+              <option value="amount-desc">Amount: High to Low</option>
+              <option value="amount-asc">Amount: Low to High</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-ghost" data-testid="activity-reset-button">Reset</button>
+        </div>
+        <p class="count-line" data-testid="activity-count" aria-live="polite"></p>
+        <p class="alert alert-success" role="status" data-testid="activity-message" hidden></p>
+        <p class="alert alert-error" role="alert" data-testid="activity-error" hidden></p>
+        <ul class="tx-list" data-testid="activity-list" aria-labelledby="history-heading"></ul>
+        <p class="empty" data-testid="activity-empty" hidden>No transactions match your filters.</p>
+      </section>
+
+      <section class="card" aria-labelledby="request-heading">
+        <h2 id="request-heading">Request Money</h2>
+        <p class="muted" style="margin:-6px 0 14px;font-size:14px">Ask a contact to pay you. The request stays <b>Pending</b> until they pay.</p>
+        <form class="form" data-testid="request-form" aria-labelledby="request-heading" novalidate>
+          <div class="field">
+            <label class="field-label" for="request-from">Request from</label>
+            <input id="request-from" maxlength="60" autocomplete="off" placeholder="Name or email" data-testid="request-from-input">
+          </div>
+          <div class="field">
+            <label class="field-label" for="request-amount">Amount</label>
+            <div class="money-input">
+              <span class="symbol" data-testid="request-symbol" aria-hidden="true"></span>
+              <input id="request-amount" inputmode="decimal" autocomplete="off" placeholder="0.00" data-testid="request-amount-input">
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="request-note">Reason <span class="muted">(optional)</span></label>
+            <input id="request-note" maxlength="80" autocomplete="off" placeholder="Concert tickets" data-testid="request-note-input">
+          </div>
+          <p class="alert alert-error" role="alert" data-testid="request-error" hidden></p>
+          <p class="alert alert-success" role="status" data-testid="request-success" hidden></p>
+          <button type="submit" class="btn btn-primary" data-testid="request-button">Request Money</button>
+        </form>
+      </section>
+    </div>
+  </main>
+  <template id="tx-template">
+    <li class="tx" data-testid="activity-item">
+      <span class="tx-icon" aria-hidden="true"></span>
+      <div class="tx-main">
+        <p class="tx-party" data-testid="activity-counterparty"></p>
+        <p class="tx-meta"><span data-testid="activity-type"></span> · <span data-testid="activity-title"></span> · <span data-testid="activity-category"></span></p>
+        <p class="tx-note" data-testid="activity-note"></p>
+      </div>
+      <div class="tx-side">
+        <span class="tx-amount" data-testid="activity-amount"></span>
+        <span class="badge" data-testid="activity-status"></span>
+        <time class="tx-date" data-testid="activity-date"></time>
+      </div>
+      <div class="tx-actions" data-testid="request-actions">
+        <button type="button" class="btn btn-primary btn-sm" data-testid="pay-request-button">Pay Request</button>
+        <button type="button" class="btn btn-danger btn-sm" data-testid="decline-request-button">Decline</button>
+      </div>
+    </li>
+  </template>
+  <script src="/app.js"></script>
+</body>
+</html>

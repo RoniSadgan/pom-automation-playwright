@@ -6,8 +6,8 @@
     "semantic_hash": ""
   },
   "config/sites/saucedemo.yaml": {
-    "mtime": 1797073347.2608654,
-    "seen": 1797074439.8101509,
+    "mtime": 1797153688.225378,
+    "seen": 1797153710.043235,
     "ast_hash": "cbddc80bcf3544fc5f1213ac6fc328c0",
     "semantic_hash": ""
   },
@@ -36,8 +36,8 @@
     "semantic_hash": ""
   },
   "framework/config.py": {
-    "mtime": 1797073347.2611892,
-    "seen": 1797074439.810158,
+    "mtime": 1797153688.2263741,
+    "seen": 1797153710.043243,
     "ast_hash": "2de2bb4b9487a65a297b32bc3023c80e",
     "semantic_hash": ""
   },
@@ -66,9 +66,9 @@
     "semantic_hash": ""
   },
   "pyproject.toml": {
-    "mtime": 1797073347.2637885,
-    "seen": 1797074439.810165,
-    "ast_hash": "65ca7db03625fd7edbfbdf3d1f24ab12",
+    "mtime": 1797153701.7955317,
+    "seen": 1797153710.043249,
+    "ast_hash": "47e41a1349b4e51c50d53e0ae43af49c",
     "semantic_hash": ""
   },
   "scanner/__init__.py": {
@@ -78,14 +78,14 @@
     "semantic_hash": ""
   },
   "scanner/cli.py": {
-    "mtime": 1797073347.2644722,
-    "seen": 1797074439.810167,
+    "mtime": 1797153688.2315469,
+    "seen": 1797153710.043251,
     "ast_hash": "b50d404532f83d435e258df1e70348fa",
     "semantic_hash": ""
   },
   "scanner/extract.py": {
-    "mtime": 1797073347.2655277,
-    "seen": 1797074439.810169,
+    "mtime": 1797153688.2332144,
+    "seen": 1797153710.043257,
     "ast_hash": "7d0db00c1b9ebda6958622da23f09422",
     "semantic_hash": ""
   },
@@ -109,7 +109,7 @@
   },
   "sites/saucedemo/__init__.py": {
     "mtime": 1797012847.044517,
-    "seen": 1797073138.868938,
+    "seen": 1797152486.079762,
     "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
     "semantic_hash": ""
   },
@@ -120,8 +120,8 @@
     "semantic_hash": ""
   },
   "sites/saucedemo/locators/inventory.yaml": {
-    "mtime": 1797073347.2717638,
-    "seen": 1797074439.81021,
+    "mtime": 1797153688.2410054,
+    "seen": 1797153710.0433211,
     "ast_hash": "b697d528b5c53fca9437a36584c720d5",
     "semantic_hash": ""
   },
@@ -133,13 +133,13 @@
   },
   "sites/saucedemo/pages/__init__.py": {
     "mtime": 1797012847.044562,
-    "seen": 1797073138.868948,
+    "seen": 1797152486.0797682,
     "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
     "semantic_hash": ""
   },
   "sites/saucedemo/pages/inventory_page.py": {
-    "mtime": 1797073352.1257231,
-    "seen": 1797074439.8102221,
+    "mtime": 1797153688.2427306,
+    "seen": 1797153710.043329,
     "ast_hash": "1dd73d8d919fabaede7c3a9b1ddf70a1",
     "semantic_hash": ""
   },
@@ -151,7 +151,7 @@
   },
   "sites/saucedemo/tests/__init__.py": {
     "mtime": 1797012847.044588,
-    "seen": 1797073138.868955,
+    "seen": 1797152486.0797708,
     "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
     "semantic_hash": ""
   },
@@ -276,21 +276,21 @@
     "semantic_hash": ""
   },
   "tests/unit/test_scanner.py": {
-    "mtime": 1797073347.275086,
-    "seen": 1797074439.810261,
+    "mtime": 1797153688.2456322,
+    "seen": 1797153710.043375,
     "ast_hash": "61b48ad4cb4886414b4d9fcf0d13620f",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1797073347.2598064,
-    "seen": 1797074439.810265,
-    "ast_hash": "5e64b19e3d5beea11620f51d228bf66c",
+    "mtime": 1797153701.7954016,
+    "seen": 1797153710.0433788,
+    "ast_hash": "ffd4cbf7cb15cb73ec234bf991fafb27",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797073347.26024,
-    "seen": 1797074439.810266,
-    "ast_hash": "fdf701cc20dade2845fe6119e096656d",
+    "mtime": 1797153707.7074082,
+    "seen": 1797153710.0433788,
+    "ast_hash": "2d549a134549ff9b1106e10a16d96ae5",
     "semantic_hash": ""
   },
   "generator/templates/page.py.j2": {
@@ -348,8 +348,8 @@
     "semantic_hash": ""
   },
   "tests/unit/test_config.py": {
-    "mtime": 1797073347.27481,
-    "seen": 1797074439.810257,
+    "mtime": 1797153688.2452962,
+    "seen": 1797153710.043371,
     "ast_hash": "9ff07bc86c0ffba396ff3af0236791bd",
     "semantic_hash": ""
   },
@@ -361,7 +361,7 @@
   },
   ".github/workflows/tests.yml": {
     "mtime": 1797004450.9341679,
-    "seen": 1797009162.250099,
+    "seen": 1797152486.0797062,
     "ast_hash": "074886a95469e5312e5d86c304886202",
     "semantic_hash": ""
   },
@@ -373,13 +373,13 @@
   },
   "scanner/report.py": {
     "mtime": 1797004450.9375296,
-    "seen": 1797009162.2501278,
+    "seen": 1797152486.079735,
     "ast_hash": "658d76ca348fc3621851dbb62f42f264",
     "semantic_hash": ""
   },
   "scanner/verify.py": {
     "mtime": 1797004450.9377644,
-    "seen": 1797009162.25013,
+    "seen": 1797152486.0797372,
     "ast_hash": "723430b5f738417fde472839f177737f",
     "semantic_hash": ""
   },
@@ -420,14 +420,14 @@
     "semantic_hash": ""
   },
   "scanner/components.py": {
-    "mtime": 1797073347.265176,
-    "seen": 1797074439.810167,
+    "mtime": 1797153688.2321858,
+    "seen": 1797153710.043252,
     "ast_hash": "7452127edaddfd92ca9c0045f58de0c8",
     "semantic_hash": ""
   },
   "tests/unit/test_components.py": {
-    "mtime": 1797073347.2745717,
-    "seen": 1797074439.8102558,
+    "mtime": 1797153688.244977,
+    "seen": 1797153710.04337,
     "ast_hash": "2cd4c17f565d2b4239487dede2a7b265",
     "semantic_hash": ""
   },
@@ -457,314 +457,512 @@
   },
   ".github/actions/setup-playwright/action.yml": {
     "mtime": 1797004450.9336848,
-    "seen": 1797009162.2500951,
+    "seen": 1797152486.079702,
     "ast_hash": "1b0eae7eb8f4f0deda70d72c0e430e1a",
     "semantic_hash": ""
   },
   ".github/workflows/drift.yml": {
-    "mtime": 1797073347.259315,
-    "seen": 1797074439.810147,
+    "mtime": 1797153688.223227,
+    "seen": 1797153710.0432289,
     "ast_hash": "cd35cde3eee17b3418f3c27f5d2b0c6b",
     "semantic_hash": ""
   },
   "scanner/drift_issue.py": {
     "mtime": 1797004450.9372597,
-    "seen": 1797009162.250123,
+    "seen": 1797152486.07973,
     "ast_hash": "084bd5953a95cf3a164b27cefeb4563f",
     "semantic_hash": ""
   },
   "tests/unit/test_drift.py": {
     "mtime": 1797004450.9380155,
-    "seen": 1797009162.2501929,
+    "seen": 1797152486.0798001,
     "ast_hash": "56525c3cb60e33781b732fd745c0cc8b",
     "semantic_hash": ""
   },
-  "tests/unit/test_cli.py": {
-    "mtime": 1797073347.2742426,
-    "seen": 1797074439.810255,
-    "ast_hash": "9ef191c3046b84bf21c1b173a2eba4d1",
+  "config/sites/fintech.yaml": {
+    "mtime": 1797153688.3977406,
+    "seen": 1797153710.043232,
+    "ast_hash": "8872a85f0a21a938a98d33cc7d2fc1af",
+    "semantic_hash": ""
+  },
+  "sites/fintech/__init__.py": {
+    "mtime": 1797153688.403297,
+    "seen": 1797153710.043265,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "sites/fintech/app/app.js": {
+    "mtime": 1797153688.4037583,
+    "seen": 1797153710.043266,
+    "ast_hash": "efefbc2dfab320e99c7e958d01b511be",
+    "semantic_hash": ""
+  },
+  "sites/fintech/auth.py": {
+    "mtime": 1797153688.4047348,
+    "seen": 1797153710.043267,
+    "ast_hash": "6e24b7d19aef0a2d9a788519d6058519",
+    "semantic_hash": ""
+  },
+  "sites/fintech/conftest.py": {
+    "mtime": 1797153688.404871,
+    "seen": 1797153710.0432682,
+    "ast_hash": "07fad5f8f51cae3b47d70acb26e17a16",
+    "semantic_hash": ""
+  },
+  "sites/fintech/locators/activity.yaml": {
+    "mtime": 1797153688.4050875,
+    "seen": 1797153710.0432692,
+    "ast_hash": "ff559c4e0396ae04168016c24340608b",
+    "semantic_hash": ""
+  },
+  "sites/fintech/locators/dashboard.yaml": {
+    "mtime": 1797153688.405255,
+    "seen": 1797153710.0432699,
+    "ast_hash": "4b0c78ec4cd78cfdffef3d7fd6869816",
+    "semantic_hash": ""
+  },
+  "sites/fintech/locators/login.yaml": {
+    "mtime": 1797153688.4053853,
+    "seen": 1797153710.0432708,
+    "ast_hash": "02e6cd5193f18734ef39103d4521a390",
+    "semantic_hash": ""
+  },
+  "sites/fintech/locators/wallet.yaml": {
+    "mtime": 1797153688.405555,
+    "seen": 1797153710.043272,
+    "ast_hash": "7863d60752aa000d5ee2994143961713",
+    "semantic_hash": ""
+  },
+  "sites/fintech/pages/__init__.py": {
+    "mtime": 1797153688.4055972,
+    "seen": 1797153710.043273,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "sites/fintech/pages/activity_page.py": {
+    "mtime": 1797153688.4058044,
+    "seen": 1797153710.043274,
+    "ast_hash": "c3cc51c750c1f485de9df21c6f4a3b40",
+    "semantic_hash": ""
+  },
+  "sites/fintech/pages/dashboard_page.py": {
+    "mtime": 1797153688.40596,
+    "seen": 1797153710.043275,
+    "ast_hash": "cd76988fafc4f65c89729415405a355e",
+    "semantic_hash": ""
+  },
+  "sites/fintech/pages/login_page.py": {
+    "mtime": 1797153688.4060738,
+    "seen": 1797153710.043276,
+    "ast_hash": "fa1b27e5694f4b13e65351254e7fb528",
+    "semantic_hash": ""
+  },
+  "sites/fintech/pages/wallet_page.py": {
+    "mtime": 1797153688.4062526,
+    "seen": 1797153710.043277,
+    "ast_hash": "1580e8ac814a7239f79a3eaa55bf88e7",
+    "semantic_hash": ""
+  },
+  "sites/fintech/server.py": {
+    "mtime": 1797153688.406363,
+    "seen": 1797153710.043278,
+    "ast_hash": "437671174fc9fd43b1d587cd1871b950",
+    "semantic_hash": ""
+  },
+  "sites/fintech/tests/__init__.py": {
+    "mtime": 1797153688.4064002,
+    "seen": 1797153710.0432792,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "sites/fintech/tests/test_activity.py": {
+    "mtime": 1797153688.406627,
+    "seen": 1797153710.04328,
+    "ast_hash": "502f394121f6eca22c39d241561a35ae",
+    "semantic_hash": ""
+  },
+  "sites/fintech/tests/test_activity_smoke.py": {
+    "mtime": 1797153688.4069037,
+    "seen": 1797153710.043282,
+    "ast_hash": "4f4497a411b1dae8aaee04d4795eee5d",
+    "semantic_hash": ""
+  },
+  "sites/fintech/tests/test_dashboard_smoke.py": {
+    "mtime": 1797153688.4071805,
+    "seen": 1797153710.043283,
+    "ast_hash": "e1794b34b92874e10b6352d5e6c608fb",
+    "semantic_hash": ""
+  },
+  "sites/fintech/tests/test_login.py": {
+    "mtime": 1797153688.40762,
+    "seen": 1797153710.043286,
+    "ast_hash": "5f36d23d61d8335cf1b602b0c2f19596",
+    "semantic_hash": ""
+  },
+  "sites/fintech/tests/test_login_smoke.py": {
+    "mtime": 1797153688.4077365,
+    "seen": 1797153710.043287,
+    "ast_hash": "a1158bec7b05e89316e7121bdda529ec",
+    "semantic_hash": ""
+  },
+  "sites/fintech/tests/test_transfers.py": {
+    "mtime": 1797153688.4079168,
+    "seen": 1797153710.043288,
+    "ast_hash": "9e4a9920d362607515bbbc9582a935ed",
+    "semantic_hash": ""
+  },
+  "sites/fintech/tests/test_wallet_and_persistence.py": {
+    "mtime": 1797153688.408095,
+    "seen": 1797153710.0432892,
+    "ast_hash": "00b8f35fd61eae6d63c5bb20df3c7db9",
+    "semantic_hash": ""
+  },
+  "sites/fintech/tests/test_wallet_smoke.py": {
+    "mtime": 1797153688.4081929,
+    "seen": 1797153710.0432892,
+    "ast_hash": "4b07a8f369bd61293e0fabc8a961cea8",
+    "semantic_hash": ""
+  },
+  "sites/fintech/app/activity.html": {
+    "mtime": 1797153688.4035943,
+    "seen": 1797153710.043382,
+    "ast_hash": "750e3924310ab339010592cdaccd6e58",
+    "semantic_hash": ""
+  },
+  "sites/fintech/app/dashboard.html": {
+    "mtime": 1797153688.4039693,
+    "seen": 1797153710.0433831,
+    "ast_hash": "8b9887181631897699a833c76ebe0d66",
+    "semantic_hash": ""
+  },
+  "sites/fintech/app/login.html": {
+    "mtime": 1797153688.4042275,
+    "seen": 1797153710.043384,
+    "ast_hash": "a435954e4cf8ccb32a88fe88ea5ff234",
+    "semantic_hash": ""
+  },
+  "sites/fintech/app/wallet.html": {
+    "mtime": 1797153688.4046109,
+    "seen": 1797153710.043385,
+    "ast_hash": "23d0405fb47b3268ed00814433d93c15",
+    "semantic_hash": ""
+  },
+  "sites/fintech/app/favicon.svg": {
+    "mtime": 1797153688.4040995,
+    "seen": 1797153710.043395,
+    "ast_hash": "78f5845c5842cf3a63da4201db31b081",
+    "semantic_hash": ""
+  },
+  "sites/fintech/tests/test_activity_advanced.py": {
+    "mtime": 1797153688.4067965,
+    "seen": 1797153710.0432808,
+    "ast_hash": "8dda3e65928403e728da21ad2000ef95",
+    "semantic_hash": ""
+  },
+  "sites/fintech/tests/test_cross_page_flows.py": {
+    "mtime": 1797153688.4070735,
+    "seen": 1797153710.043282,
+    "ast_hash": "189d599cfb813ed38c7225160613f5ac",
+    "semantic_hash": ""
+  },
+  "sites/fintech/tests/test_financial_edge_cases.py": {
+    "mtime": 1797153688.407338,
+    "seen": 1797153710.043284,
+    "ast_hash": "3af2e62bcc41b2092ffa3c29934c4ff9",
+    "semantic_hash": ""
+  },
+  "sites/fintech/tests/test_keyboard_and_responsive.py": {
+    "mtime": 1797153688.4075105,
+    "seen": 1797153710.043285,
+    "ast_hash": "6fad78f47258319950289c44719df4fe",
     "semantic_hash": ""
   },
   "config/sites/mocksocial.yaml": {
-    "mtime": 1797073347.2605577,
-    "seen": 1797074439.81015,
+    "mtime": 1797153688.22487,
+    "seen": 1797153710.043233,
     "ast_hash": "1134f1f85700cd059c7b83c55b8882ce",
     "semantic_hash": ""
   },
   "sites/mocksocial/__init__.py": {
-    "mtime": 1797073347.265584,
-    "seen": 1797074439.810178,
+    "mtime": 1797153688.2332714,
+    "seen": 1797153710.0432901,
     "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
     "semantic_hash": ""
   },
   "sites/mocksocial/app/app.js": {
-    "mtime": 1797074145.3921,
-    "seen": 1797074439.810179,
+    "mtime": 1797153688.2908864,
+    "seen": 1797153710.0432909,
     "ast_hash": "9d4abf5a680a7c9bfb471abae80c793a",
     "semantic_hash": ""
   },
   "sites/mocksocial/auth.py": {
-    "mtime": 1797073347.2676153,
-    "seen": 1797074439.810179,
+    "mtime": 1797153688.235654,
+    "seen": 1797153710.0432918,
     "ast_hash": "97e3090c47acb23e7c28f611369d4b9f",
     "semantic_hash": ""
   },
   "sites/mocksocial/conftest.py": {
-    "mtime": 1797073347.267787,
-    "seen": 1797074439.8101802,
+    "mtime": 1797153688.235814,
+    "seen": 1797153710.043293,
     "ast_hash": "d9b563f5e84247d1e2a601e5632e334d",
     "semantic_hash": ""
   },
   "sites/mocksocial/locators/feed.yaml": {
-    "mtime": 1797074150.23063,
-    "seen": 1797074439.8101811,
+    "mtime": 1797153688.2922642,
+    "seen": 1797153710.043294,
     "ast_hash": "09bbafe5e365b5159c216f785463d23b",
     "semantic_hash": ""
   },
   "sites/mocksocial/locators/login.yaml": {
-    "mtime": 1797073347.26822,
-    "seen": 1797074439.8101819,
+    "mtime": 1797153688.2364438,
+    "seen": 1797153710.043295,
     "ast_hash": "cc92cfa6adc91d627e55bcfe7678ba53",
     "semantic_hash": ""
   },
   "sites/mocksocial/locators/settings.yaml": {
-    "mtime": 1797073347.2683952,
-    "seen": 1797074439.8101828,
+    "mtime": 1797153688.236656,
+    "seen": 1797153710.043296,
     "ast_hash": "058f9726702daec26e8a369e5a227030",
     "semantic_hash": ""
   },
   "sites/mocksocial/pages/__init__.py": {
-    "mtime": 1797073347.2684398,
-    "seen": 1797074439.810184,
+    "mtime": 1797153688.2367203,
+    "seen": 1797153710.043297,
     "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
     "semantic_hash": ""
   },
   "sites/mocksocial/pages/feed_page.py": {
-    "mtime": 1797074150.2308345,
-    "seen": 1797074439.810185,
+    "mtime": 1797153688.2929351,
+    "seen": 1797153710.043297,
     "ast_hash": "7b5c0c15dcf763dc5bc5de20fb3d95f3",
     "semantic_hash": ""
   },
   "sites/mocksocial/pages/login_page.py": {
-    "mtime": 1797073347.2688894,
-    "seen": 1797074439.810186,
+    "mtime": 1797153688.2371798,
+    "seen": 1797153710.043298,
     "ast_hash": "bb4ee37fdd1ea58e0fecc9aa9ab754b3",
     "semantic_hash": ""
   },
   "sites/mocksocial/pages/settings_page.py": {
-    "mtime": 1797073466.5306315,
-    "seen": 1797074439.810187,
+    "mtime": 1797153688.293389,
+    "seen": 1797153710.043299,
     "ast_hash": "9e5bac3951668563ed83f03e3bd7b3f9",
     "semantic_hash": ""
   },
   "sites/mocksocial/server.py": {
-    "mtime": 1797073347.2692995,
-    "seen": 1797074439.810188,
+    "mtime": 1797153688.2377412,
+    "seen": 1797153710.0433002,
     "ast_hash": "d7830147ff9b4b3ec5270f10b867ed54",
     "semantic_hash": ""
   },
   "sites/mocksocial/tests/__init__.py": {
-    "mtime": 1797073347.2693431,
-    "seen": 1797074439.810188,
+    "mtime": 1797153688.2378178,
+    "seen": 1797153710.043301,
     "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
     "semantic_hash": ""
   },
+  "sites/mocksocial/tests/test_char_counters.py": {
+    "mtime": 1797153688.2938368,
+    "seen": 1797153710.0433018,
+    "ast_hash": "44e28c9ebd61e877c871d66b7fc0dcc3",
+    "semantic_hash": ""
+  },
   "sites/mocksocial/tests/test_comments.py": {
-    "mtime": 1797073347.26957,
-    "seen": 1797074439.8101912,
+    "mtime": 1797153688.2380598,
+    "seen": 1797153710.043303,
     "ast_hash": "b9aa40ee4be0341b2e898f7244d1a739",
     "semantic_hash": ""
   },
   "sites/mocksocial/tests/test_feed.py": {
-    "mtime": 1797073347.269737,
-    "seen": 1797074439.8101919,
+    "mtime": 1797153688.2383606,
+    "seen": 1797153710.043304,
     "ast_hash": "d2158f6629aa7a453be0488bf7920fa7",
     "semantic_hash": ""
   },
   "sites/mocksocial/tests/test_feed_smoke.py": {
-    "mtime": 1797073347.2699077,
-    "seen": 1797074439.8101928,
+    "mtime": 1797153688.2385142,
+    "seen": 1797153710.043304,
     "ast_hash": "d5eab11250da9e849032a50c24b2df31",
     "semantic_hash": ""
   },
-  "sites/mocksocial/tests/test_layout.py": {
-    "mtime": 1797073505.6822085,
-    "seen": 1797074439.810196,
-    "ast_hash": "d016a2b942ec8d3696113af1b33b093f",
-    "semantic_hash": ""
-  },
-  "sites/mocksocial/tests/test_login.py": {
-    "mtime": 1797073505.6296535,
-    "seen": 1797074439.8101969,
-    "ast_hash": "548cc5b5789c0c883c999baa59fd11ed",
-    "semantic_hash": ""
-  },
-  "sites/mocksocial/tests/test_login_smoke.py": {
-    "mtime": 1797073347.2703698,
-    "seen": 1797074439.810198,
-    "ast_hash": "8845eaed017dcb18847b87783af12565",
-    "semantic_hash": ""
-  },
-  "sites/mocksocial/tests/test_settings.py": {
-    "mtime": 1797073505.655667,
-    "seen": 1797074439.8102012,
-    "ast_hash": "36a41810abd3542750d8b1f4ed2e979a",
-    "semantic_hash": ""
-  },
-  "sites/mocksocial/tests/test_settings_smoke.py": {
-    "mtime": 1797073347.2706892,
-    "seen": 1797074439.8102021,
-    "ast_hash": "450141eeb934326dec9f492d7a082e6a",
-    "semantic_hash": ""
-  },
-  "sites/saucedemo/locators/cart.yaml": {
-    "mtime": 1797073347.2709243,
-    "seen": 1797074439.810206,
-    "ast_hash": "4e4542345304568d3dd6318aef9b5d3d",
-    "semantic_hash": ""
-  },
-  "sites/saucedemo/locators/checkout_complete.yaml": {
-    "mtime": 1797073347.2711241,
-    "seen": 1797074439.810207,
-    "ast_hash": "23fd04f4c63330d6c0a9524ce863a224",
-    "semantic_hash": ""
-  },
-  "sites/saucedemo/locators/checkout_info.yaml": {
-    "mtime": 1797073347.2713258,
-    "seen": 1797074439.810208,
-    "ast_hash": "294c327ef2e4891bd3077f0ea3a93d8b",
-    "semantic_hash": ""
-  },
-  "sites/saucedemo/locators/checkout_overview.yaml": {
-    "mtime": 1797073347.2715218,
-    "seen": 1797074439.810209,
-    "ast_hash": "de7f878dcdaec362834772251a2efe21",
-    "semantic_hash": ""
-  },
-  "sites/saucedemo/locators/product.yaml": {
-    "mtime": 1797073347.2719605,
-    "seen": 1797074439.8102121,
-    "ast_hash": "0ad402156d40d573f6f8c46b872680d9",
-    "semantic_hash": ""
-  },
-  "sites/saucedemo/pages/cart_page.py": {
-    "mtime": 1797073347.2722096,
-    "seen": 1797074439.8102138,
-    "ast_hash": "2d2997705cdd3faa76ba351ddc72ce71",
-    "semantic_hash": ""
-  },
-  "sites/saucedemo/pages/checkout_complete_page.py": {
-    "mtime": 1797073347.2724133,
-    "seen": 1797074439.810219,
-    "ast_hash": "07561d85f6307fcc8f6357abff1ec9d7",
-    "semantic_hash": ""
-  },
-  "sites/saucedemo/pages/checkout_info_page.py": {
-    "mtime": 1797073347.2726092,
-    "seen": 1797074439.81022,
-    "ast_hash": "326d4cd36afd63045ea797ac8684646e",
-    "semantic_hash": ""
-  },
-  "sites/saucedemo/pages/checkout_overview_page.py": {
-    "mtime": 1797073347.2730243,
-    "seen": 1797074439.810221,
-    "ast_hash": "eba179fed1a746208e6b713ddf4eee4f",
-    "semantic_hash": ""
-  },
-  "sites/saucedemo/pages/product_page.py": {
-    "mtime": 1797073352.1259367,
-    "seen": 1797074439.810224,
-    "ast_hash": "1ff7e718e44d509230e9a1b1ef4560da",
-    "semantic_hash": ""
-  },
-  "sites/saucedemo/tests/test_cart.py": {
-    "mtime": 1797073352.1261482,
-    "seen": 1797074439.810226,
-    "ast_hash": "2c496672eef81603b272f17622e2a207",
-    "semantic_hash": ""
-  },
-  "sites/saucedemo/tests/test_checkout.py": {
-    "mtime": 1797073352.1263425,
-    "seen": 1797074439.810226,
-    "ast_hash": "c6a6f2319aa53996d60e0e56bdeb70c3",
-    "semantic_hash": ""
-  },
-  "sites/saucedemo/tests/test_menu.py": {
-    "mtime": 1797073352.1265724,
-    "seen": 1797074439.8102322,
-    "ast_hash": "fc45b45643b14a230f09d7f38ccb937d",
-    "semantic_hash": ""
-  },
-  "sites/saucedemo/tests/test_product_details.py": {
-    "mtime": 1797073352.126786,
-    "seen": 1797074439.810233,
-    "ast_hash": "965cdaf1c5b24c0c81a5acb2fcb365b9",
-    "semantic_hash": ""
-  },
-  "sites/saucedemo/tests/test_sorting.py": {
-    "mtime": 1797073352.1269767,
-    "seen": 1797074439.810234,
-    "ast_hash": "589d52646a58f530ac62e0f22f273117",
-    "semantic_hash": ""
-  },
-  "sites/mocksocial/app/feed.html": {
-    "mtime": 1797074145.391893,
-    "seen": 1797074439.8102689,
-    "ast_hash": "660877bc48111e402a71dc24c071f104",
-    "semantic_hash": ""
-  },
-  "sites/mocksocial/app/login.html": {
-    "mtime": 1797073347.2670403,
-    "seen": 1797074439.8102689,
-    "ast_hash": "9d73b1c2392375a608590dc6f49c3a2d",
-    "semantic_hash": ""
-  },
-  "sites/mocksocial/app/settings.html": {
-    "mtime": 1797073347.2672296,
-    "seen": 1797074439.81027,
-    "ast_hash": "0f2135217dddb1ec9ca22757b6d4360a",
-    "semantic_hash": ""
-  },
-  "sites/mocksocial/app/favicon.svg": {
-    "mtime": 1797073347.2663817,
-    "seen": 1797074439.8102772,
-    "ast_hash": "89afb815e4d0f319b745f4e49c28958f",
-    "semantic_hash": ""
-  },
-  "sites/mocksocial/tests/test_char_counters.py": {
-    "mtime": 1797074205.565585,
-    "seen": 1797074439.81019,
-    "ast_hash": "44e28c9ebd61e877c871d66b7fc0dcc3",
-    "semantic_hash": ""
-  },
   "sites/mocksocial/tests/test_hashtags.py": {
-    "mtime": 1797073505.633388,
-    "seen": 1797074439.810194,
+    "mtime": 1797153688.29407,
+    "seen": 1797153710.043305,
     "ast_hash": "f106cfd87826c893dab939aa526358bb",
     "semantic_hash": ""
   },
   "sites/mocksocial/tests/test_keyboard.py": {
-    "mtime": 1797074205.5910683,
-    "seen": 1797074439.810195,
+    "mtime": 1797153688.2942553,
+    "seen": 1797153710.0433059,
     "ast_hash": "af4e660da92c34737ad3ecc33733301d",
     "semantic_hash": ""
   },
+  "sites/mocksocial/tests/test_layout.py": {
+    "mtime": 1797153688.294491,
+    "seen": 1797153710.043307,
+    "ast_hash": "d016a2b942ec8d3696113af1b33b093f",
+    "semantic_hash": ""
+  },
+  "sites/mocksocial/tests/test_login.py": {
+    "mtime": 1797153688.2947564,
+    "seen": 1797153710.043308,
+    "ast_hash": "548cc5b5789c0c883c999baa59fd11ed",
+    "semantic_hash": ""
+  },
+  "sites/mocksocial/tests/test_login_smoke.py": {
+    "mtime": 1797153688.2390127,
+    "seen": 1797153710.043309,
+    "ast_hash": "8845eaed017dcb18847b87783af12565",
+    "semantic_hash": ""
+  },
   "sites/mocksocial/tests/test_persistence.py": {
-    "mtime": 1797074249.710955,
-    "seen": 1797074439.810199,
+    "mtime": 1797153688.295026,
+    "seen": 1797153710.0433102,
     "ast_hash": "4c6029fea19ebf14d6ed8a2646dcf96b",
     "semantic_hash": ""
   },
   "sites/mocksocial/tests/test_responsive.py": {
-    "mtime": 1797074205.6302953,
-    "seen": 1797074439.810199,
+    "mtime": 1797153688.2952356,
+    "seen": 1797153710.0433102,
     "ast_hash": "023a485fdae22aa6fe8c8876541352bf",
     "semantic_hash": ""
   },
   "sites/mocksocial/tests/test_session.py": {
-    "mtime": 1797073505.6618526,
-    "seen": 1797074439.8102,
+    "mtime": 1797153688.2953818,
+    "seen": 1797153710.043311,
     "ast_hash": "91ad67ee962879f3e477e893695374f9",
+    "semantic_hash": ""
+  },
+  "sites/mocksocial/tests/test_settings.py": {
+    "mtime": 1797153688.2956223,
+    "seen": 1797153710.043312,
+    "ast_hash": "36a41810abd3542750d8b1f4ed2e979a",
+    "semantic_hash": ""
+  },
+  "sites/mocksocial/tests/test_settings_smoke.py": {
+    "mtime": 1797153688.2394974,
+    "seen": 1797153710.0433128,
+    "ast_hash": "450141eeb934326dec9f492d7a082e6a",
+    "semantic_hash": ""
+  },
+  "sites/saucedemo/locators/cart.yaml": {
+    "mtime": 1797153688.2398133,
+    "seen": 1797153710.043317,
+    "ast_hash": "4e4542345304568d3dd6318aef9b5d3d",
+    "semantic_hash": ""
+  },
+  "sites/saucedemo/locators/checkout_complete.yaml": {
+    "mtime": 1797153688.240107,
+    "seen": 1797153710.043318,
+    "ast_hash": "23fd04f4c63330d6c0a9524ce863a224",
+    "semantic_hash": ""
+  },
+  "sites/saucedemo/locators/checkout_info.yaml": {
+    "mtime": 1797153688.2403748,
+    "seen": 1797153710.043319,
+    "ast_hash": "294c327ef2e4891bd3077f0ea3a93d8b",
+    "semantic_hash": ""
+  },
+  "sites/saucedemo/locators/checkout_overview.yaml": {
+    "mtime": 1797153688.240623,
+    "seen": 1797153710.0433202,
+    "ast_hash": "de7f878dcdaec362834772251a2efe21",
+    "semantic_hash": ""
+  },
+  "sites/saucedemo/locators/product.yaml": {
+    "mtime": 1797153688.2412384,
+    "seen": 1797153710.0433228,
+    "ast_hash": "0ad402156d40d573f6f8c46b872680d9",
+    "semantic_hash": ""
+  },
+  "sites/saucedemo/pages/cart_page.py": {
+    "mtime": 1797153688.2416046,
+    "seen": 1797153710.043325,
+    "ast_hash": "2d2997705cdd3faa76ba351ddc72ce71",
+    "semantic_hash": ""
+  },
+  "sites/saucedemo/pages/checkout_complete_page.py": {
+    "mtime": 1797153688.2417881,
+    "seen": 1797153710.043326,
+    "ast_hash": "07561d85f6307fcc8f6357abff1ec9d7",
+    "semantic_hash": ""
+  },
+  "sites/saucedemo/pages/checkout_info_page.py": {
+    "mtime": 1797153688.2420495,
+    "seen": 1797153710.043327,
+    "ast_hash": "326d4cd36afd63045ea797ac8684646e",
+    "semantic_hash": ""
+  },
+  "sites/saucedemo/pages/checkout_overview_page.py": {
+    "mtime": 1797153688.242374,
+    "seen": 1797153710.043328,
+    "ast_hash": "eba179fed1a746208e6b713ddf4eee4f",
+    "semantic_hash": ""
+  },
+  "sites/saucedemo/pages/product_page.py": {
+    "mtime": 1797153688.2429729,
+    "seen": 1797153710.0433311,
+    "ast_hash": "1ff7e718e44d509230e9a1b1ef4560da",
+    "semantic_hash": ""
+  },
+  "sites/saucedemo/tests/test_cart.py": {
+    "mtime": 1797153688.2433286,
+    "seen": 1797153710.043333,
+    "ast_hash": "2c496672eef81603b272f17622e2a207",
+    "semantic_hash": ""
+  },
+  "sites/saucedemo/tests/test_checkout.py": {
+    "mtime": 1797153688.243655,
+    "seen": 1797153710.043333,
+    "ast_hash": "c6a6f2319aa53996d60e0e56bdeb70c3",
+    "semantic_hash": ""
+  },
+  "sites/saucedemo/tests/test_menu.py": {
+    "mtime": 1797153688.243993,
+    "seen": 1797153710.043339,
+    "ast_hash": "fc45b45643b14a230f09d7f38ccb937d",
+    "semantic_hash": ""
+  },
+  "sites/saucedemo/tests/test_product_details.py": {
+    "mtime": 1797153688.244232,
+    "seen": 1797153710.04334,
+    "ast_hash": "965cdaf1c5b24c0c81a5acb2fcb365b9",
+    "semantic_hash": ""
+  },
+  "sites/saucedemo/tests/test_sorting.py": {
+    "mtime": 1797153688.2444212,
+    "seen": 1797153710.04334,
+    "ast_hash": "589d52646a58f530ac62e0f22f273117",
+    "semantic_hash": ""
+  },
+  "tests/unit/test_cli.py": {
+    "mtime": 1797153688.2446024,
+    "seen": 1797153710.043369,
+    "ast_hash": "9ef191c3046b84bf21c1b173a2eba4d1",
+    "semantic_hash": ""
+  },
+  "sites/mocksocial/app/feed.html": {
+    "mtime": 1797153688.2912977,
+    "seen": 1797153710.0433862,
+    "ast_hash": "660877bc48111e402a71dc24c071f104",
+    "semantic_hash": ""
+  },
+  "sites/mocksocial/app/login.html": {
+    "mtime": 1797153688.2349062,
+    "seen": 1797153710.043387,
+    "ast_hash": "9d73b1c2392375a608590dc6f49c3a2d",
+    "semantic_hash": ""
+  },
+  "sites/mocksocial/app/settings.html": {
+    "mtime": 1797153688.2351892,
+    "seen": 1797153710.043388,
+    "ast_hash": "0f2135217dddb1ec9ca22757b6d4360a",
+    "semantic_hash": ""
+  },
+  "sites/mocksocial/app/favicon.svg": {
+    "mtime": 1797153688.2341373,
+    "seen": 1797153710.043396,
+    "ast_hash": "89afb815e4d0f319b745f4e49c28958f",
     "semantic_hash": ""
   }
 }

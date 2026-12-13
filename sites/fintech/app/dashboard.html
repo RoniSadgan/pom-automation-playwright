@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard · PayFlow</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body data-page="dashboard">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/dashboard" data-testid="brand-link" aria-label="PayFlow home"><img class="brand-mark" src="/favicon.svg" alt=""><span aria-hidden="true">Pay<b>Flow</b></span></a>
+      <nav class="nav" aria-label="Main">
+        <a href="/dashboard" data-testid="nav-dashboard" aria-current="page">Dashboard</a>
+        <a href="/activity" data-testid="nav-activity">Activity</a>
+        <a href="/wallet" data-testid="nav-wallet">Cards &amp; Settings</a>
+      </nav>
+      <div class="account">
+        <span class="user-badge" data-testid="user-badge">
+          <span class="avatar" data-testid="user-avatar" aria-hidden="true"></span>
+          <span class="user-name" data-testid="user-name"></span>
+          <span class="currency-pill" data-testid="currency-badge" title="Display currency"></span>
+        </span>
+        <button type="button" class="btn btn-ghost" data-testid="logout-button">Log Out</button>
+      </div>
+    </div>
+  </header>
+  <main class="container">
+    <div class="page-head">
+      <div>
+        <p class="muted" data-testid="greeting"></p>
+        <h1>Wallet overview</h1>
+      </div>
+    </div>
+
+    <div class="grid dash-grid">
+      <div class="stack">
+        <section class="card hero-card" data-testid="balance-card" aria-labelledby="balance-label">
+          <div class="hero-top">
+            <span class="hero-label" id="balance-label">PayFlow Balance</span>
+            <span class="badge" data-testid="hero-card-status"></span>
+          </div>
+          <p class="balance" data-testid="balance-amount"></p>
+          <p class="hero-sub">Available in <span data-testid="balance-currency"></span> · Visa debit •••• 4821</p>
+          <div class="hero-links">
+            <a href="/activity" data-testid="quick-link-activity">View activity →</a>
+            <a href="/wallet" data-testid="quick-link-wallet">Manage card →</a>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="send-heading">
+          <div class="card-head">
+            <h2 id="send-heading">Send Money</h2>
+            <span class="field-hint" data-testid="limit-hint"></span>
+          </div>
+          <form class="form" data-testid="send-money-form" aria-labelledby="send-heading" novalidate>
+            <div class="form-row">
+              <div class="field">
+                <label class="field-label" for="recipient">Recipient</label>
+                <input id="recipient" name="recipient" autocomplete="off" maxlength="60" placeholder="Name or email" data-testid="recipient-input">
+              </div>
+              <div class="field">
+                <label class="field-label" for="amount">Amount</label>
+                <div class="money-input">
+                  <span class="symbol" data-testid="amount-symbol" aria-hidden="true"></span>
+                  <input id="amount" name="amount" inputmode="decimal" autocomplete="off" placeholder="0.00" data-testid="amount-input">
+                </div>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="note">Note <span class="muted">(optional)</span></label>
+              <input id="note" name="note" maxlength="80" autocomplete="off" placeholder="What's it for?" data-testid="note-input">
+            </div>
+            <p class="alert alert-error" role="alert" data-testid="send-error" hidden></p>
+            <p class="alert alert-success" role="status" data-testid="send-success" hidden></p>
+            <button type="submit" class="btn btn-primary" data-testid="send-button">Send Money</button>
+          </form>
+        </section>
+
+        <section class="card" aria-labelledby="recent-heading">
+          <div class="card-head">
+            <h2 id="recent-heading">Recent Activity</h2>
+            <a href="/activity" class="btn btn-ghost btn-sm" data-testid="view-all-activity">View all</a>
+          </div>
+          <ul class="tx-list" data-testid="recent-activity" aria-labelledby="recent-heading"></ul>
+        </section>
+      </div>
+
+      <div class="stack">
+        <div class="grid metrics">
+          <section class="card metric metric-in" data-testid="total-received-card">
+            <span class="metric-label">Total Received</span>
+            <span class="metric-value" data-testid="total-received"></span>
+          </section>
+          <section class="card metric metric-out" data-testid="total-sent-card">
+            <span class="metric-label">Total Sent</span>
+            <span class="metric-value" data-testid="total-sent"></span>
+          </section>
+        </div>
+
+        <section class="card" aria-labelledby="contacts-heading">
+          <h2 id="contacts-heading">Quick Contacts</h2>
+          <ul class="chips" data-testid="contact-list" aria-labelledby="contacts-heading"></ul>
+        </section>
+
+        <section class="card" aria-labelledby="funds-heading">
+          <h2 id="funds-heading">Add Funds</h2>
+          <form class="form" data-testid="add-funds-form" aria-labelledby="funds-heading" novalidate>
+            <div class="field">
+              <label class="field-label" for="funds">Amount from linked bank (•••• 7310)</label>
+              <div class="money-input">
+                <span class="symbol" data-testid="funds-symbol" aria-hidden="true"></span>
+                <input id="funds" name="funds" inputmode="decimal" autocomplete="off" placeholder="0.00" data-testid="add-funds-input">
+              </div>
+            </div>
+            <p class="alert alert-error" role="alert" data-testid="add-funds-error" hidden></p>
+            <p class="alert alert-success" role="status" data-testid="add-funds-success" hidden></p>
+            <button type="submit" class="btn btn-dark" data-testid="add-funds-button">Add Funds</button>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <template id="contact-template">
+    <li data-testid="quick-contact"><button type="button" class="chip" data-testid="contact-chip"><span class="avatar" data-testid="contact-avatar" aria-hidden="true"></span><span data-testid="contact-name"></span></button></li>
+  </template>
+  <template id="tx-template">
+    <li class="tx" data-testid="activity-item">
+      <span class="tx-icon" aria-hidden="true"></span>
+      <div class="tx-main">
+        <p class="tx-party" data-testid="activity-counterparty"></p>
+        <p class="tx-meta"><span data-testid="activity-type"></span> · <span data-testid="activity-title"></span> · <span data-testid="activity-category"></span></p>
+        <p class="tx-note" data-testid="activity-note"></p>
+      </div>
+      <div class="tx-side">
+        <span class="tx-amount" data-testid="activity-amount"></span>
+        <span class="badge" data-testid="activity-status"></span>
+        <time class="tx-date" data-testid="activity-date"></time>
+      </div>
+    </li>
+  </template>
+  <script src="/app.js"></script>
+</body>
+</html>

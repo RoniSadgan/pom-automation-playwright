@@ -1,17 +1,17 @@
-# Graph Report - pom_automation_playwright  (2026-12-12)
+# Graph Report - pom_automation_playwright  (2026-12-13)
 
 ## Corpus Check
-- 117 files · ~45,410 words
+- 145 files · ~57,533 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 2 file(s) not represented in the graph (top: (none) 1, .css 1)
+- Unclassified: 3 file(s) not represented in the graph (top: .css 2, (none) 1)
 
 ## Summary
-- 2542 nodes · 5060 edges · 196 communities (172 shown, 24 thin omitted)
-- Extraction: 89% EXTRACTED · 11% INFERRED · 0% AMBIGUOUS · INFERRED: 554 edges (avg confidence: 0.9)
+- 3769 nodes · 7395 edges · 293 communities (262 shown, 31 thin omitted)
+- Extraction: 89% EXTRACTED · 11% INFERRED · 0% AMBIGUOUS · INFERRED: 789 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `cbf54d7f`
+- Built from commit: `ec851fab`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -19,94 +19,181 @@
 - test_components.py
 - test_states.py
 - FeedPage
-- test_drift.py
+- Gh
 - login_button
 - login_button
-- render.py
-- .cart_badge
+- load_locators
+- Locator
 - heading
-- playwright_sync_api
-- .attempt_login
+- .loc
 - site_config
 - users
 - pages
 - checkboxes.yaml
 - pom-automation-playwright
-- config.py
+- load_site
 - locators
-- framework/auth.py
+- ActivityPage
 - CheckboxesPage
 - with
 - SiteConfig
 - locators
-- components.py
+- states.py
 - verify.py
-- Locator
-- .post_card
+- locators
+- states.py
+- .loc
 - locators
 - cart_badge
-- locators
+- FeedPage
 - image
-- .create_post
-- CLAUDE.md
+- WalletPage
+- locators
 - locators
 - steps
-- ._state_for
+- scanner/cli.py
 - description
-- CheckoutCompletePage
+- locators
 - test_users.py
-- .loc
+- strategy
 - remove_button
 - locators
 - name
 - price
 - playwright_sync_api
+- .component_roots
 - mocksocial.yaml
 - locators
-- locators
-- scanner/cli.py
-- value
-- steps
-- test_verify.py
 - SettingsPage
-- CheckoutOverviewPage
+- locators
+- steps
+- contact_avatar
+- app.js
 - title
-- LocatorSpec
+- locators
+- locators
+- strategy
 - name
-- scanner/__init__.py
+- strategy
+- name
+- pytest
+- locators
+- strategy
+- value
+- value
+- name
+- fintech.yaml
+- target
+- locators
+- states
+- pages
+- activity_error
+- activity_message
+- pay_request_button
+- request_error
+- request_success
+- add_funds_error
+- add_funds_success
+- send_error
+- send_success
+- card_message
+- preferences_error
+- preferences_success
+- states
+- activity_empty
+- strategy
+- value
+- activity_note
+- activity_reset_button
+- activity_search_input
+- activity_sort_select
+- activity_status
+- activity_type_filter_select
+- brand_link
+- logout_button
+- nav_activity_link
+- nav_dashboard_link
+- request_amount_input
+- request_button
+- request_from_input
+- request_note_input
+- request_symbol
+- user_avatar
+- user_badge
+- user_name
+- activity_note
+- add_funds_button
+- add_funds_input
+- amount_input
+- balance_amount
+- balance_card
+- brand_link
+- contact_list
+- greeting
+- limit_hint
+- nav_activity_link
+- nav_dashboard_link
+- nav_wallet_link
+- note_input
+- quick_link_activity_link
+- quick_link_wallet_link
+- recent_activity
+- recipient_input
+- send_money_form
+- total_received_card
+- total_sent
+- user_avatar
+- user_badge
+- user_name
+- view_all_activity_link
+- card_status
+- currency_badge
+- currency_select
+- freeze_toggle_button
+- holder_name_input
+- limit_input
+- logout_button
+- nav_activity_link
+- nav_wallet_link
+- preferences_form
+- rate_note
+- reset_demo_button
+- save_preferences_button
+- user_avatar
+- user_badge
+- user_name
+- virtual_card
+- wallet_balance
+- DashboardPage
+- name
+- apply_fixes
 - CartPage
-- test_layout.py
-- InventoryPage
+- ProductPage
+- test_drift.py
 - locators
 - name
-- test_sorting.py
-- .component_roots
-- states.py
-- test_drift.py
-- ProductPage
-- Gh
+- argparse
+- drift_issue.py
+- InventoryPage
+- .add_to_cart
+- test_generator.py
 - CheckoutInfoPage
-- server.py
-- app.js
+- test_sorting.py
+- PageReport
+- mocksocial/app/app.js
 - strategy
-- nav_feed_link
-- mocksocial/conftest.py
 - .product
 - item_in_cart
 - locators
-- failing_gh
 - pages
-- post_char_count
-- tags
-- ._all_items
-- test_char_counters.py
+- similarity
+- Handler
 - comment_error
 - post_error
 - locators
 - locators
 - locators
-- comment_list
-- current_user
+- CLAUDE.md
 - settings_status
 - cart_badge
 - cart_item_names
@@ -127,27 +214,30 @@
 - reset_app_state_link
 - cart_badge
 - remove_button
-- test_menu.py
+- .cart_badge
 - saucedemo.yaml
 - click
 - inventory
-- comment_button
-- comment_input
+- comments
 - like_button
-- post_avatar
+- nav_feed_link
+- nav_settings_link
+- new_post_form
 - post_author_badge
-- post_body
-- post_handle
+- post_button
+- post_char_count
 - post_input
 - post_list
-- profile_bio
-- profile_like_count
 - profile_name_heading
-- profile_post_count
 - sign_out_button
+- tags
+- inventory_page
+- .wait_until_loaded
 - checkout_info
-- trending_card
-- post_time
+- comment_count
+- current_user
+- profile_avatar
+- trending_list
 - bio_input
 - brand_link
 - current_user_avatar
@@ -192,24 +282,25 @@
 - menu_button
 - name
 - price
+- .go_to_cart
 - cart
 - product
-- playwright_sync_api
+- test_feed_smoke.py
 - image
 - locators
 - ignore
 
 ## God Nodes (most connected - your core abstractions)
-1. `FeedPage` - 99 edges
-2. `InventoryPage` - 95 edges
-3. `SiteConfig` - 86 edges
-4. `LocatorSpec` - 76 edges
-5. `BasePage` - 43 edges
-6. `SettingsPage` - 41 edges
-7. `Finding` - 33 edges
-8. `CartPage` - 30 edges
-9. `CheckoutOverviewPage` - 29 edges
-10. `load_components()` - 28 edges
+1. `SiteConfig` - 112 edges
+2. `FeedPage` - 100 edges
+3. `DashboardPage` - 98 edges
+4. `InventoryPage` - 95 edges
+5. `ActivityPage` - 82 edges
+6. `LocatorSpec` - 73 edges
+7. `WalletPage` - 62 edges
+8. `BasePage` - 49 edges
+9. `SettingsPage` - 42 edges
+10. `strategy` - 41 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Design decisions` --references--> `InventoryPage`  [INFERRED]
@@ -218,31 +309,31 @@
   README.md → framework/base_page.py
 - `Conventions` --references--> `InventoryItem`  [INFERRED]
   CLAUDE.md → sites/saucedemo/pages/inventory_page.py
-- `Conventions` --references--> `BaseComponent`  [INFERRED]
-  CLAUDE.md → framework/base_component.py
 - `Conventions` --references--> `InventoryPage`  [INFERRED]
   CLAUDE.md → sites/saucedemo/pages/inventory_page.py
+- `Conventions` --references--> `BaseComponent`  [INFERRED]
+  CLAUDE.md → framework/base_component.py
 
 ## Import Cycles
 - None detected.
 
-## Communities (196 total, 24 thin omitted)
+## Communities (293 total, 31 thin omitted)
 
 ### Community 0 - "test_components.py"
-Cohesion: 0.05
-Nodes (55): load_components(), _read(), _belongs(), cluster_siblings(), _features(), similarity(), apply_fixes(), _flow() (+47 more)
+Cohesion: 0.07
+Nodes (47): _entry(), load_components(), LocatorSpec, parse_ignore(), scan_page(), _classes(), generated(), locator_file() (+39 more)
 
 ### Community 1 - "test_states.py"
 Cohesion: 0.07
-Nodes (43): State, run_scan(), write_locator_file(), run_steps(), StateError, _value(), fake_site(), _kinds() (+35 more)
+Nodes (43): State, write_locator_file(), content_based(), load_ignore(), test_pom_scan_markdown_flag_validation(), fake_site(), _kinds(), _load_site() (+35 more)
 
 ### Community 2 - "FeedPage"
-Cohesion: 0.16
-Nodes (11): FeedPage, test_a_tag_enters_trending_once_it_leads(), test_post_without_hashtags_has_no_tags(), test_seed_trending_is_ordered_by_count_then_name(), test_tags_are_parsed_from_the_post(), test_empty_feed_shows_no_posts_or_trending(), test_navigation_marks_the_current_page(), test_sign_out_from_settings_locks_every_page() (+3 more)
+Cohesion: 0.11
+Nodes (5): log_in(), LoginPage, SecurePage, test_login_page_loads(), test_secure_page_loads()
 
-### Community 3 - "test_drift.py"
-Cohesion: 0.18
-Nodes (13): _cell(), _code(), markdown_summary(), render_markdown(), _report(), test_json_marks_drift_per_finding_and_honours_strict(), test_json_marks_fixed_findings(), test_markdown_after_fix() (+5 more)
+### Community 3 - "Gh"
+Cohesion: 0.14
+Nodes (16): Action, Gh, GhError, Issue, sync(), failing_gh(), fake_gh(), calls() (+8 more)
 
 ### Community 4 - "login_button"
 Cohesion: 0.07
@@ -252,25 +343,17 @@ Nodes (32): attribute, dynamic, state, strategy, unique, value, name, strategy (
 Cohesion: 0.07
 Nodes (31): strategy, value, dynamic, state, strategy, unique, value, ignore (+23 more)
 
-### Community 6 - "render.py"
-Cohesion: 0.09
-Nodes (21): component_class_name(), main(), class_name(), _ensure_package(), generate_page(), generate_site(), GeneratedFile, pick_key_locators() (+13 more)
-
-### Community 7 - ".cart_badge"
-Cohesion: 0.24
-Nodes (4): test_adding_a_product_updates_cart_badge(), test_removing_a_product_updates_cart_badge(), test_reset_app_state_after_sorting_keeps_the_sort(), test_reset_app_state_empties_the_cart()
+### Community 6 - "load_locators"
+Cohesion: 0.13
+Nodes (13): load_locators(), _read(), component_class_name(), plural(), _ensure_package(), generate_page(), generate_site(), GeneratedFile (+5 more)
 
 ### Community 8 - "heading"
 Cohesion: 0.08
 Nodes (23): strategy, value, dynamic, state, strategy, unique, value, name (+15 more)
 
-### Community 9 - "playwright_sync_api"
-Cohesion: 0.10
-Nodes (5): BaseComponent, BasePage, _cached_components(), _cached_locators(), component_def()
-
-### Community 10 - ".attempt_login"
-Cohesion: 0.13
-Nodes (5): inventory_page(), login_page(), LoginPage, test_login_page_loads(), test_invalid_login_shows_error()
+### Community 9 - ".loc"
+Cohesion: 0.12
+Nodes (3): CheckoutCompletePage, _amount(), CheckoutOverviewPage
 
 ### Community 11 - "site_config"
 Cohesion: 0.07
@@ -288,20 +371,20 @@ Nodes (29): from, steps, click, fill, base_url, default_user, target, value (+21
 Cohesion: 0.20
 Nodes (9): strategy, unique, value, ignore, locators, checkboxes, page, scanned_at (+1 more)
 
-### Community 27 - "config.py"
-Cohesion: 0.10
-Nodes (15): Credentials, load_site(), _parse_pages(), _parse_state(), _parse_users(), resolve_value(), log_in(), log_in() (+7 more)
+### Community 27 - "load_site"
+Cohesion: 0.08
+Nodes (17): create_storage_state(), login_hook(), main(), state_path(), Credentials, load_site(), _parse_users(), feed_page() (+9 more)
 
 ### Community 28 - "locators"
 Cohesion: 0.05
 Nodes (43): name, strategy, unique, value, name, strategy, value, name (+35 more)
 
-### Community 29 - "framework/auth.py"
-Cohesion: 0.22
-Nodes (4): create_storage_state(), login_hook(), main(), state_path()
+### Community 29 - "ActivityPage"
+Cohesion: 0.06
+Nodes (22): ActivityItem, ActivityPage, test_cancelling_your_own_request(), test_empty_state_clears_when_a_filter_changes(), test_equal_amounts_sort_newest_first(), test_filters_stay_after_paying_a_request(), test_pay_one_request_and_decline_another(), test_search_ignores_case_and_surrounding_spaces() (+14 more)
 
 ### Community 30 - "CheckboxesPage"
-Cohesion: 0.16
+Cohesion: 0.18
 Nodes (6): checkboxes_page(), login_page(), CheckboxesPage, test_checkboxes_page_loads(), test_checkboxes_can_be_toggled(), test_initial_state()
 
 ### Community 31 - "with"
@@ -309,28 +392,32 @@ Cohesion: 0.06
 Nodes (34): concurrency, cancel-in-progress, group, jobs, live, unit, name, needs (+26 more)
 
 ### Community 32 - "SiteConfig"
-Cohesion: 0.12
-Nodes (16): SiteConfig, verify_targets(), test_demo_user_lands_on_feed(), test_email_is_trimmed_before_sign_in(), test_missing_credentials_are_required(), test_password_is_not_trimmed(), test_sign_out_returns_to_login(), test_signed_in_user_skips_the_login_page() (+8 more)
+Cohesion: 0.05
+Nodes (31): SiteConfig, test_activity_page_loads(), test_dashboard_page_loads(), test_fill_demo_account_then_enter(), test_log_in_with_the_keyboard(), test_demo_user_logs_in_to_the_dashboard(), test_fill_demo_account_fills_the_form(), test_log_out_ends_the_session() (+23 more)
 
 ### Community 33 - "locators"
 Cohesion: 0.12
 Nodes (16): attribute, strategy, unique, value, locators, cart_link, menu_button, sort_select (+8 more)
 
-### Community 34 - "components.py"
-Cohesion: 0.06
-Nodes (27): build_slots(), hits(), _component_name(), describe_instances(), find_components(), _find_groups(), _free(), hits_per_instance() (+19 more)
+### Community 34 - "states.py"
+Cohesion: 0.05
+Nodes (40): component_members(), build_slots(), hits(), _component_name(), describe_instances(), find_components(), _find_groups(), _free() (+32 more)
 
 ### Community 35 - "verify.py"
-Cohesion: 0.08
-Nodes (29): ComponentDef, LocatorEntry, parse_ignore(), _better_locator(), _check_in_state(), check_page_object(), _check_slot(), _check_slot_in_state() (+21 more)
+Cohesion: 0.07
+Nodes (35): _cached_components(), _cached_locators(), component_def(), ComponentDef, LocatorEntry, hits_per_instance(), instance_hits(), choose_locator() (+27 more)
 
-### Community 36 - "Locator"
-Cohesion: 0.16
-Nodes (3): InventoryItem, test_about_links_to_sauce_labs(), test_menu_opens_and_closes()
+### Community 36 - "locators"
+Cohesion: 0.05
+Nodes (50): attribute, strategy, unique, value, attribute, fallbacks, strategy, unique (+42 more)
 
-### Community 37 - ".post_card"
-Cohesion: 0.12
-Nodes (12): test_unsent_draft_and_its_count_are_dropped_on_reload(), test_add_comment(), test_comments_survive_reload(), test_empty_comment_is_rejected(), test_first_comment_on_a_new_post(), test_seed_comments_show_author_time_and_text(), test_likes_and_comment_tags_do_not_change_trending(), test_enter_on_an_empty_comment_shows_the_error_and_keeps_focus() (+4 more)
+### Community 37 - "states.py"
+Cohesion: 0.11
+Nodes (13): resolve_value(), ScanResult, _free(), load_targets(), locate(), run_steps(), scan_states(), StateError (+5 more)
+
+### Community 38 - ".loc"
+Cohesion: 0.06
+Nodes (7): BaseComponent, ActivityItem, Comment, PostCard, TrendingTag, test_comment_counter_keeps_a_rejected_draft_and_resets_after_sending(), test_mobile_is_one_column_and_usable()
 
 ### Community 39 - "locators"
 Cohesion: 0.12
@@ -340,21 +427,21 @@ Nodes (16): name, strategy, unique, value, inventory_item, ignore, locators, mat
 Cohesion: 0.29
 Nodes (7): attribute, dynamic, state, strategy, unique, value, cart_badge
 
-### Community 41 - "locators"
+### Community 41 - "FeedPage"
 Cohesion: 0.05
-Nodes (50): attribute, strategy, unique, value, attribute, fallbacks, strategy, unique (+42 more)
+Nodes (46): FeedPage, test_comment_at_the_200_limit(), test_every_comment_counter_starts_at_zero_and_counts_per_post(), test_post_at_the_280_limit(), test_post_counter_counts_whitespace_but_post_is_trimmed(), test_post_counter_follows_typing_and_deleting(), test_unsent_draft_and_its_count_are_dropped_on_reload(), test_add_comment() (+38 more)
 
 ### Community 42 - "image"
 Cohesion: 0.42
 Nodes (10): fallbacks, fallbacks, fallbacks, name, strategy, value, fallbacks, fallbacks (+2 more)
 
-### Community 43 - ".create_post"
-Cohesion: 0.13
-Nodes (14): test_post_counter_counts_whitespace_but_post_is_trimmed(), test_post_counter_follows_typing_and_deleting(), test_empty_post_is_rejected(), test_new_post_appears_first(), test_new_post_gets_badges_and_updates_sidebars(), test_posts_and_likes_survive_reload(), test_seed_posts_come_from_several_users(), test_enter_in_the_composer_adds_a_line_instead_of_posting() (+6 more)
+### Community 43 - "WalletPage"
+Cohesion: 0.09
+Nodes (14): WalletPage, test_display_currency_reaches_every_form_and_list(), test_holder_name_shows_in_every_header(), test_exact_limit_in_euros(), test_new_transfer_converts_consistently_across_pages(), test_paying_a_request_respects_the_limit(), test_sending_the_exact_balance_leaves_zero(), test_display_currency_converts_amounts_everywhere() (+6 more)
 
-### Community 44 - "CLAUDE.md"
-Cohesion: 0.29
-Nodes (5): Commands, Conventions, graphify, Hooks, Project overview
+### Community 44 - "locators"
+Cohesion: 0.06
+Nodes (34): attribute, strategy, unique, value, locators, matches, root, root_fallbacks (+26 more)
 
 ### Community 45 - "locators"
 Cohesion: 0.25
@@ -364,17 +451,25 @@ Nodes (7): components, ignore, attribute, strategy, value, page, url
 Cohesion: 0.05
 Nodes (47): name, outputs, permissions, runs-on, steps, concurrency, cancel-in-progress, group (+39 more)
 
+### Community 47 - "scanner/cli.py"
+Cohesion: 0.09
+Nodes (12): LoginError, main(), PageOpener, run_scan(), run_verify(), verify_targets(), ensure_on_page(), _normalise() (+4 more)
+
 ### Community 48 - "description"
 Cohesion: 0.40
 Nodes (5): attribute, strategy, unique, value, description
+
+### Community 49 - "locators"
+Cohesion: 0.05
+Nodes (50): attribute, strategy, unique, value, attribute, fallbacks, strategy, unique (+42 more)
 
 ### Community 50 - "test_users.py"
 Cohesion: 0.21
 Nodes (9): inventory_as(), test_add_and_remove_every_product(), test_catalogue_matches_standard_user(), test_each_product_has_its_own_image(), test_login_is_fast(), test_sort_by_name_z_to_a(), test_sort_by_price_low_to_high(), test_user_can_log_in() (+1 more)
 
-### Community 51 - ".loc"
-Cohesion: 0.09
-Nodes (4): Comment, PostCard, TrendingTag, test_like_toggles_and_updates_count()
+### Community 51 - "strategy"
+Cohesion: 0.06
+Nodes (38): attribute, fallbacks, strategy, unique, value, strategy, value, attribute (+30 more)
 
 ### Community 52 - "remove_button"
 Cohesion: 0.29
@@ -393,548 +488,904 @@ Cohesion: 0.40
 Nodes (5): price, attribute, strategy, unique, value
 
 ### Community 56 - "playwright_sync_api"
-Cohesion: 0.12
-Nodes (5): LoginPage, SecurePage, test_login_page_loads(), test_invalid_login_shows_error(), test_secure_page_loads()
+Cohesion: 0.08
+Nodes (4): BasePage, log_in(), LoginPage, test_login_page_loads()
 
-### Community 57 - "mocksocial.yaml"
+### Community 58 - "mocksocial.yaml"
 Cohesion: 0.06
 Nodes (36): click, fill, base_url, strategy, value, default_user, click, click (+28 more)
 
-### Community 58 - "locators"
-Cohesion: 0.07
-Nodes (29): attribute, strategy, unique, value, attribute, strategy, unique, value (+21 more)
-
 ### Community 59 - "locators"
-Cohesion: 0.07
-Nodes (29): attribute, strategy, unique, value, attribute, strategy, unique, value (+21 more)
+Cohesion: 0.06
+Nodes (34): attribute, strategy, unique, value, attribute, fallbacks, strategy, unique (+26 more)
 
-### Community 60 - "scanner/cli.py"
-Cohesion: 0.17
-Nodes (12): main(), PageOpener, run_verify(), _line(), property_stubs(), render_json(), render_text(), _stub() (+4 more)
+### Community 60 - "SettingsPage"
+Cohesion: 0.16
+Nodes (12): SettingsPage, test_longest_name_and_bio_are_capped_saved_and_shown(), background(), test_bio_shows_on_the_feed_profile_card(), test_blank_display_name_falls_back_to_the_default(), test_dark_theme_applies_on_save_and_on_other_pages(), test_display_name_is_used_for_new_posts(), test_preview_follows_the_display_name() (+4 more)
 
-### Community 61 - "value"
-Cohesion: 0.15
-Nodes (13): value, attribute, fallbacks, strategy, unique, value, like_label, new_post_form (+5 more)
+### Community 61 - "locators"
+Cohesion: 0.06
+Nodes (33): attribute, strategy, unique, value, attribute, strategy, unique, value (+25 more)
 
 ### Community 62 - "steps"
 Cohesion: 0.10
 Nodes (20): description, inputs, python-version, name, default, description, runs, steps (+12 more)
 
-### Community 63 - "test_verify.py"
-Cohesion: 0.18
-Nodes (13): load_locators(), drift(), locator_file(), test_broken_locator_with_working_fallback_is_fixable(), test_fix_updates_yaml_and_keeps_comments(), test_fix_without_changes_leaves_file_untouched(), test_more_stable_locator_is_reported_as_changed(), test_new_interactive_element_is_reported() (+5 more)
+### Community 63 - "contact_avatar"
+Cohesion: 0.07
+Nodes (29): root, components, quick_contact, attribute, fallbacks, strategy, unique, value (+21 more)
 
-### Community 64 - "SettingsPage"
-Cohesion: 0.14
-Nodes (14): SettingsPage, test_longest_name_and_bio_are_capped_saved_and_shown(), test_longest_unbroken_name_does_not_overflow(), test_settings_form_fits_small_and_large_screens(), background(), test_bio_shows_on_the_feed_profile_card(), test_blank_display_name_falls_back_to_the_default(), test_dark_theme_applies_on_save_and_on_other_pages() (+6 more)
+### Community 65 - "app.js"
+Cohesion: 0.25
+Nodes (19): clearMessages(), initActivity(), matchesSearch(), render(), initDashboard(), render(), initHeader(), initLogin() (+11 more)
 
 ### Community 66 - "title"
 Cohesion: 0.40
 Nodes (5): title, attribute, strategy, unique, value
 
-### Community 67 - "LocatorSpec"
-Cohesion: 0.09
-Nodes (17): LocatorSpec, scan_page(), clean_name(), content_based(), suggestions(), test_clean_name_strips_icon_glyphs(), test_every_unique_suggestion_resolves_to_one_element(), test_label_is_a_fallback_and_generated_ids_are_skipped() (+9 more)
+### Community 67 - "locators"
+Cohesion: 0.06
+Nodes (30): attribute, strategy, unique, value, attribute, strategy, unique, value (+22 more)
 
-### Community 68 - "name"
+### Community 68 - "locators"
 Cohesion: 0.10
-Nodes (21): components, trending_tag, attribute, fallbacks, strategy, unique, value, strategy (+13 more)
+Nodes (21): attribute, strategy, unique, value, attribute, strategy, unique, value (+13 more)
 
-### Community 69 - "scanner/__init__.py"
-Cohesion: 0.23
-Nodes (5): ensure_on_page(), _normalise(), RedirectedError, test_redirect_to_login_raises(), test_same_page_passes_ignoring_query_and_trailing_slash()
-
-### Community 71 - "test_layout.py"
-Cohesion: 0.26
-Nodes (5): has_horizontal_scroll(), test_desktop_shows_profile_and_trending(), test_long_unbroken_text_wraps_on_mobile(), test_mobile_is_one_column_and_usable(), test_feed_columns_at_breakpoints()
-
-### Community 72 - "InventoryPage"
-Cohesion: 0.22
-Nodes (13): InventoryPage, test_cart_lists_added_products_with_price_and_quantity(), test_cart_survives_a_page_reload(), test_continue_shopping_keeps_the_cart(), test_empty_cart_has_no_items_or_badge(), test_removing_from_the_cart_page(), test_removing_in_the_cart_restores_add_to_cart_on_inventory(), test_cancel_on_checkout_info_returns_to_the_cart() (+5 more)
-
-### Community 73 - "locators"
-Cohesion: 0.08
-Nodes (29): attribute, strategy, unique, value, attribute, strategy, unique, value (+21 more)
-
-### Community 74 - "name"
+### Community 70 - "strategy"
 Cohesion: 0.11
-Nodes (19): attribute, fallbacks, strategy, unique, value, name, brand_link, nav_settings_link (+11 more)
+Nodes (19): attribute, fallbacks, strategy, unique, value, attribute, fallbacks, strategy (+11 more)
 
-### Community 75 - "test_sorting.py"
-Cohesion: 0.13
-Nodes (6): test_checkout_with_an_empty_cart_completes_with_zero_totals(), test_returning_from_details_resets_the_sort_order(), test_adding_after_sorting_adds_the_product_shown(), test_sort_by_name_a_to_z_restores_the_default_order(), test_sort_by_price_high_to_low(), test_sorting_keeps_items_in_the_cart()
-
-### Community 77 - "states.py"
-Cohesion: 0.07
-Nodes (21): _entry(), component_members(), plural(), clear_marks(), collect_elements(), _role_and_name(), ComponentSuggestion, LocatorSuggestion (+13 more)
-
-### Community 78 - "test_drift.py"
+### Community 71 - "name"
 Cohesion: 0.11
-Nodes (17): decide(), GhError, issue_body(), load_reports(), main(), report_in(), Status, status_of() (+9 more)
+Nodes (19): attribute, fallbacks, strategy, unique, value, name, activity_list, nav_wallet_link (+11 more)
 
-### Community 80 - "Gh"
-Cohesion: 0.23
-Nodes (13): Action, Gh, Issue, sync(), calls(), set_issues(), test_gh_actions(), test_gh_create_makes_sure_the_label_exists_and_sends_the_body_on_stdin() (+5 more)
+### Community 72 - "strategy"
+Cohesion: 0.11
+Nodes (19): attribute, fallbacks, strategy, unique, value, strategy, activity_amount, total_received (+11 more)
 
-### Community 82 - "server.py"
+### Community 75 - "name"
+Cohesion: 0.11
+Nodes (19): attribute, fallbacks, strategy, unique, value, name, add_funds_form, logout_button (+11 more)
+
+### Community 76 - "pytest"
+Cohesion: 0.06
+Nodes (19): _parse_pages(), _parse_state(), log_in(), activity_page(), clean_page(), dashboard_page(), fintech_server(), login_page() (+11 more)
+
+### Community 77 - "locators"
+Cohesion: 0.12
+Nodes (15): attribute, strategy, unique, value, attribute, fallbacks, strategy, unique (+7 more)
+
+### Community 78 - "strategy"
+Cohesion: 0.20
+Nodes (15): strategy, value, click, click, click, fill, click, click (+7 more)
+
+### Community 79 - "value"
 Cohesion: 0.15
-Nodes (3): Handler, main(), start()
+Nodes (13): attribute, fallbacks, strategy, unique, value, attribute, fallbacks, strategy (+5 more)
 
-### Community 83 - "app.js"
+### Community 80 - "value"
+Cohesion: 0.15
+Nodes (13): attribute, fallbacks, strategy, unique, value, value, attribute, fallbacks (+5 more)
+
+### Community 81 - "name"
+Cohesion: 0.15
+Nodes (13): attribute, fallbacks, strategy, unique, value, name, brand_link, nav_dashboard_link (+5 more)
+
+### Community 82 - "fintech.yaml"
+Cohesion: 0.17
+Nodes (11): base_url, default_user, local, default, env, password, username, default (+3 more)
+
+### Community 83 - "target"
+Cohesion: 0.23
+Nodes (12): fill, target, value, click, fill, fill, fill, click (+4 more)
+
+### Community 84 - "locators"
+Cohesion: 0.18
+Nodes (10): attribute, fallbacks, strategy, unique, value, locators, card_number, page (+2 more)
+
+### Community 85 - "states"
+Cohesion: 0.20
+Nodes (10): auth, path, states, activity, from, steps, click, pay_blocked (+2 more)
+
+### Community 86 - "pages"
+Cohesion: 0.22
+Nodes (9): click, path, states, pages, login, wallet, bad_login, auth (+1 more)
+
+### Community 87 - "activity_error"
+Cohesion: 0.25
+Nodes (8): attribute, dynamic, fallbacks, state, strategy, unique, value, activity_error
+
+### Community 88 - "activity_message"
+Cohesion: 0.25
+Nodes (8): attribute, dynamic, fallbacks, state, strategy, unique, value, activity_message
+
+### Community 89 - "pay_request_button"
+Cohesion: 0.25
+Nodes (8): pay_request_button, attribute, fallbacks, optional, present_in, strategy, unique, value
+
+### Community 90 - "request_error"
+Cohesion: 0.25
+Nodes (8): request_error, attribute, dynamic, fallbacks, state, strategy, unique, value
+
+### Community 91 - "request_success"
+Cohesion: 0.25
+Nodes (8): request_success, attribute, dynamic, fallbacks, state, strategy, unique, value
+
+### Community 92 - "add_funds_error"
+Cohesion: 0.25
+Nodes (8): attribute, dynamic, fallbacks, state, strategy, unique, value, add_funds_error
+
+### Community 93 - "add_funds_success"
+Cohesion: 0.25
+Nodes (8): attribute, dynamic, fallbacks, state, strategy, unique, value, add_funds_success
+
+### Community 94 - "send_error"
+Cohesion: 0.25
+Nodes (8): send_error, attribute, dynamic, fallbacks, state, strategy, unique, value
+
+### Community 95 - "send_success"
+Cohesion: 0.25
+Nodes (8): send_success, attribute, dynamic, fallbacks, state, strategy, unique, value
+
+### Community 96 - "card_message"
+Cohesion: 0.25
+Nodes (8): attribute, dynamic, fallbacks, state, strategy, unique, value, card_message
+
+### Community 97 - "preferences_error"
+Cohesion: 0.25
+Nodes (8): preferences_error, attribute, dynamic, fallbacks, state, strategy, unique, value
+
+### Community 98 - "preferences_success"
+Cohesion: 0.25
+Nodes (8): preferences_success, attribute, dynamic, fallbacks, state, strategy, unique, value
+
+### Community 99 - "states"
+Cohesion: 0.29
+Nodes (7): auth, path, states, dashboard, click, funds_rejected, send_rejected
+
+### Community 100 - "activity_empty"
+Cohesion: 0.29
+Nodes (7): attribute, dynamic, state, strategy, unique, value, activity_empty
+
+### Community 101 - "strategy"
+Cohesion: 0.29
+Nodes (7): attribute, fallbacks, strategy, unique, value, strategy, card_expiry
+
+### Community 102 - "value"
+Cohesion: 0.29
+Nodes (7): attribute, fallbacks, strategy, unique, value, value, card_holder
+
+### Community 103 - "activity_note"
+Cohesion: 0.33
+Nodes (6): attribute, fallbacks, strategy, unique, value, activity_note
+
+### Community 104 - "activity_reset_button"
+Cohesion: 0.33
+Nodes (6): attribute, fallbacks, strategy, unique, value, activity_reset_button
+
+### Community 105 - "activity_search_input"
+Cohesion: 0.33
+Nodes (6): attribute, fallbacks, strategy, unique, value, activity_search_input
+
+### Community 106 - "activity_sort_select"
+Cohesion: 0.33
+Nodes (6): attribute, fallbacks, strategy, unique, value, activity_sort_select
+
+### Community 107 - "activity_status"
+Cohesion: 0.33
+Nodes (6): attribute, fallbacks, strategy, unique, value, activity_status
+
+### Community 108 - "activity_type_filter_select"
+Cohesion: 0.33
+Nodes (6): attribute, fallbacks, strategy, unique, value, activity_type_filter_select
+
+### Community 109 - "brand_link"
+Cohesion: 0.33
+Nodes (6): attribute, fallbacks, strategy, unique, value, brand_link
+
+### Community 110 - "logout_button"
+Cohesion: 0.33
+Nodes (6): logout_button, attribute, fallbacks, strategy, unique, value
+
+### Community 111 - "nav_activity_link"
+Cohesion: 0.33
+Nodes (6): nav_activity_link, attribute, fallbacks, strategy, unique, value
+
+### Community 112 - "nav_dashboard_link"
+Cohesion: 0.33
+Nodes (6): nav_dashboard_link, attribute, fallbacks, strategy, unique, value
+
+### Community 113 - "request_amount_input"
+Cohesion: 0.33
+Nodes (6): request_amount_input, attribute, fallbacks, strategy, unique, value
+
+### Community 114 - "request_button"
+Cohesion: 0.33
+Nodes (6): request_button, attribute, fallbacks, strategy, unique, value
+
+### Community 115 - "request_from_input"
+Cohesion: 0.33
+Nodes (6): request_from_input, attribute, fallbacks, strategy, unique, value
+
+### Community 116 - "request_note_input"
+Cohesion: 0.33
+Nodes (6): request_note_input, attribute, fallbacks, strategy, unique, value
+
+### Community 117 - "request_symbol"
+Cohesion: 0.33
+Nodes (6): request_symbol, attribute, fallbacks, strategy, unique, value
+
+### Community 118 - "user_avatar"
+Cohesion: 0.33
+Nodes (6): user_avatar, attribute, fallbacks, strategy, unique, value
+
+### Community 119 - "user_badge"
+Cohesion: 0.33
+Nodes (6): user_badge, attribute, fallbacks, strategy, unique, value
+
+### Community 120 - "user_name"
+Cohesion: 0.33
+Nodes (6): user_name, attribute, fallbacks, strategy, unique, value
+
+### Community 121 - "activity_note"
+Cohesion: 0.33
+Nodes (6): attribute, fallbacks, strategy, unique, value, activity_note
+
+### Community 122 - "add_funds_button"
+Cohesion: 0.33
+Nodes (6): attribute, fallbacks, strategy, unique, value, add_funds_button
+
+### Community 123 - "add_funds_input"
+Cohesion: 0.33
+Nodes (6): attribute, fallbacks, strategy, unique, value, add_funds_input
+
+### Community 124 - "amount_input"
+Cohesion: 0.33
+Nodes (6): attribute, fallbacks, strategy, unique, value, amount_input
+
+### Community 125 - "balance_amount"
+Cohesion: 0.33
+Nodes (6): attribute, fallbacks, strategy, unique, value, balance_amount
+
+### Community 126 - "balance_card"
+Cohesion: 0.33
+Nodes (6): attribute, fallbacks, strategy, unique, value, balance_card
+
+### Community 127 - "brand_link"
+Cohesion: 0.33
+Nodes (6): attribute, fallbacks, strategy, unique, value, brand_link
+
+### Community 128 - "contact_list"
+Cohesion: 0.33
+Nodes (6): attribute, fallbacks, strategy, unique, value, contact_list
+
+### Community 129 - "greeting"
+Cohesion: 0.33
+Nodes (6): attribute, fallbacks, strategy, unique, value, greeting
+
+### Community 130 - "limit_hint"
+Cohesion: 0.33
+Nodes (6): attribute, fallbacks, strategy, unique, value, limit_hint
+
+### Community 131 - "nav_activity_link"
+Cohesion: 0.33
+Nodes (6): nav_activity_link, attribute, fallbacks, strategy, unique, value
+
+### Community 132 - "nav_dashboard_link"
+Cohesion: 0.33
+Nodes (6): nav_dashboard_link, attribute, fallbacks, strategy, unique, value
+
+### Community 133 - "nav_wallet_link"
+Cohesion: 0.33
+Nodes (6): nav_wallet_link, attribute, fallbacks, strategy, unique, value
+
+### Community 134 - "note_input"
+Cohesion: 0.33
+Nodes (6): note_input, attribute, fallbacks, strategy, unique, value
+
+### Community 135 - "quick_link_activity_link"
+Cohesion: 0.33
+Nodes (6): quick_link_activity_link, attribute, fallbacks, strategy, unique, value
+
+### Community 136 - "quick_link_wallet_link"
+Cohesion: 0.33
+Nodes (6): quick_link_wallet_link, attribute, fallbacks, strategy, unique, value
+
+### Community 137 - "recent_activity"
+Cohesion: 0.33
+Nodes (6): recent_activity, attribute, fallbacks, strategy, unique, value
+
+### Community 138 - "recipient_input"
+Cohesion: 0.33
+Nodes (6): recipient_input, attribute, fallbacks, strategy, unique, value
+
+### Community 139 - "send_money_form"
+Cohesion: 0.33
+Nodes (6): send_money_form, attribute, fallbacks, strategy, unique, value
+
+### Community 140 - "total_received_card"
+Cohesion: 0.33
+Nodes (6): total_received_card, attribute, fallbacks, strategy, unique, value
+
+### Community 141 - "total_sent"
+Cohesion: 0.33
+Nodes (6): total_sent, attribute, fallbacks, strategy, unique, value
+
+### Community 142 - "user_avatar"
+Cohesion: 0.33
+Nodes (6): user_avatar, attribute, fallbacks, strategy, unique, value
+
+### Community 143 - "user_badge"
+Cohesion: 0.33
+Nodes (6): user_badge, attribute, fallbacks, strategy, unique, value
+
+### Community 144 - "user_name"
+Cohesion: 0.33
+Nodes (6): user_name, attribute, fallbacks, strategy, unique, value
+
+### Community 145 - "view_all_activity_link"
+Cohesion: 0.33
+Nodes (6): view_all_activity_link, attribute, fallbacks, strategy, unique, value
+
+### Community 146 - "card_status"
+Cohesion: 0.33
+Nodes (6): attribute, fallbacks, strategy, unique, value, card_status
+
+### Community 147 - "currency_badge"
+Cohesion: 0.33
+Nodes (6): attribute, fallbacks, strategy, unique, value, currency_badge
+
+### Community 148 - "currency_select"
+Cohesion: 0.33
+Nodes (6): attribute, fallbacks, strategy, unique, value, currency_select
+
+### Community 149 - "freeze_toggle_button"
+Cohesion: 0.33
+Nodes (6): attribute, fallbacks, strategy, unique, value, freeze_toggle_button
+
+### Community 150 - "holder_name_input"
+Cohesion: 0.33
+Nodes (6): attribute, fallbacks, strategy, unique, value, holder_name_input
+
+### Community 151 - "limit_input"
+Cohesion: 0.33
+Nodes (6): attribute, fallbacks, strategy, unique, value, limit_input
+
+### Community 152 - "logout_button"
+Cohesion: 0.33
+Nodes (6): logout_button, attribute, fallbacks, strategy, unique, value
+
+### Community 153 - "nav_activity_link"
+Cohesion: 0.33
+Nodes (6): nav_activity_link, attribute, fallbacks, strategy, unique, value
+
+### Community 154 - "nav_wallet_link"
+Cohesion: 0.33
+Nodes (6): nav_wallet_link, attribute, fallbacks, strategy, unique, value
+
+### Community 155 - "preferences_form"
+Cohesion: 0.33
+Nodes (6): preferences_form, attribute, fallbacks, strategy, unique, value
+
+### Community 156 - "rate_note"
+Cohesion: 0.33
+Nodes (6): rate_note, attribute, fallbacks, strategy, unique, value
+
+### Community 157 - "reset_demo_button"
+Cohesion: 0.33
+Nodes (6): reset_demo_button, attribute, fallbacks, strategy, unique, value
+
+### Community 158 - "save_preferences_button"
+Cohesion: 0.33
+Nodes (6): save_preferences_button, attribute, fallbacks, strategy, unique, value
+
+### Community 159 - "user_avatar"
+Cohesion: 0.33
+Nodes (6): user_avatar, attribute, fallbacks, strategy, unique, value
+
+### Community 160 - "user_badge"
+Cohesion: 0.33
+Nodes (6): user_badge, attribute, fallbacks, strategy, unique, value
+
+### Community 161 - "user_name"
+Cohesion: 0.33
+Nodes (6): user_name, attribute, fallbacks, strategy, unique, value
+
+### Community 162 - "virtual_card"
+Cohesion: 0.33
+Nodes (6): virtual_card, attribute, fallbacks, strategy, unique, value
+
+### Community 163 - "wallet_balance"
+Cohesion: 0.33
+Nodes (6): wallet_balance, attribute, fallbacks, strategy, unique, value
+
+### Community 164 - "DashboardPage"
+Cohesion: 0.07
+Nodes (21): DashboardPage, test_links_between_pages_and_active_nav(), test_repeat_transfers_with_quick_contacts(), test_reset_demo_data_restores_every_page(), test_top_up_send_freeze_and_pay_journey(), test_wallet_survives_logging_out_and_back_in(), test_add_funds_is_capped_per_top_up(), test_amount_formats_that_are_accepted() (+13 more)
+
+### Community 165 - "name"
+Cohesion: 0.12
+Nodes (22): matches, root, components, comment, trending_tag, name, attribute, fallbacks (+14 more)
+
+### Community 168 - "apply_fixes"
+Cohesion: 0.10
+Nodes (20): apply_fixes(), _flow(), _new_entry(), _set_matches(), _set_optional(), _set_spec(), _target(), _yaml() (+12 more)
+
+### Community 171 - "test_drift.py"
+Cohesion: 0.22
+Nodes (14): markdown_summary(), render_markdown(), _report(), report_files(), test_json_marks_drift_per_finding_and_honours_strict(), test_json_marks_fixed_findings(), test_markdown_after_fix(), test_markdown_escapes_pipes_and_line_breaks() (+6 more)
+
+### Community 172 - "locators"
+Cohesion: 0.10
+Nodes (21): attribute, strategy, unique, value, attribute, strategy, unique, value (+13 more)
+
+### Community 173 - "name"
+Cohesion: 0.11
+Nodes (19): attribute, fallbacks, strategy, unique, value, attribute, fallbacks, strategy (+11 more)
+
+### Community 174 - "argparse"
+Cohesion: 0.16
+Nodes (5): main(), main(), start(), main(), start()
+
+### Community 175 - "drift_issue.py"
+Cohesion: 0.13
+Nodes (14): decide(), issue_body(), load_reports(), main(), report_in(), Status, status_of(), test_decide() (+6 more)
+
+### Community 176 - "InventoryPage"
+Cohesion: 0.23
+Nodes (6): InventoryPage, test_about_links_to_sauce_labs(), test_logout_returns_to_login_and_locks_the_shop(), test_menu_opens_and_closes(), test_reset_app_state_after_sorting_keeps_the_sort(), test_reset_app_state_empties_the_cart()
+
+### Community 177 - ".add_to_cart"
+Cohesion: 0.16
+Nodes (11): test_cart_lists_added_products_with_price_and_quantity(), test_cart_survives_a_page_reload(), test_continue_shopping_keeps_the_cart(), test_removing_from_the_cart_page(), test_removing_in_the_cart_restores_add_to_cart_on_inventory(), test_cancel_on_checkout_info_returns_to_the_cart(), test_cancel_on_overview_keeps_the_cart(), test_checkout_error_can_be_dismissed() (+3 more)
+
+### Community 178 - "test_generator.py"
+Cohesion: 0.18
+Nodes (11): class_name(), generate(), sites_dir(), test_class_name(), test_existing_files_are_not_overwritten_without_force(), test_generates_valid_python(), test_page_object_has_a_property_per_locator_and_flags_non_unique(), test_protected_page_smoke_test_uses_logged_in_page() (+3 more)
+
+### Community 180 - "test_sorting.py"
+Cohesion: 0.16
+Nodes (5): test_returning_from_details_resets_the_sort_order(), test_adding_after_sorting_adds_the_product_shown(), test_sort_by_name_a_to_z_restores_the_default_order(), test_sort_by_price_high_to_low(), test_sorting_keeps_items_in_the_cart()
+
+### Community 181 - "PageReport"
+Cohesion: 0.17
+Nodes (10): _cell(), _code(), _line(), property_stubs(), render_json(), render_text(), _stub(), PageReport (+2 more)
+
+### Community 182 - "mocksocial/app/app.js"
 Cohesion: 0.38
 Nodes (13): initFeed(), render(), renderComment(), renderPost(), renderSidebars(), initHeader(), initials(), initLogin() (+5 more)
 
-### Community 84 - "strategy"
+### Community 183 - "strategy"
 Cohesion: 0.34
 Nodes (14): fallbacks, fallbacks, fallbacks, fallbacks, name, strategy, value, fallbacks (+6 more)
 
-### Community 85 - "nav_feed_link"
-Cohesion: 0.33
-Nodes (6): nav_feed_link, attribute, fallbacks, strategy, unique, value
-
-### Community 86 - "mocksocial/conftest.py"
-Cohesion: 0.22
-Nodes (4): feed_page(), login_page(), mocksocial_server(), settings_page()
-
-### Community 87 - ".product"
+### Community 184 - ".product"
 Cohesion: 0.20
 Nodes (4): test_add_to_cart_from_details(), test_cart_link_on_details_opens_the_cart(), test_details_match_the_inventory_card(), test_remove_from_details_for_a_product_added_on_inventory()
 
-### Community 88 - "item_in_cart"
+### Community 185 - "item_in_cart"
 Cohesion: 0.20
 Nodes (10): auth, path, states, from, steps, checkout_overview, item_in_cart, click (+2 more)
 
-### Community 89 - "locators"
+### Community 186 - "locators"
 Cohesion: 0.20
 Nodes (9): attribute, strategy, unique, value, locators, current_user, page, scanned_at (+1 more)
 
-### Community 90 - "failing_gh"
-Cohesion: 0.28
-Nodes (4): failing_gh(), fake_gh(), report_files(), test_gh_errors_carry_what_gh_printed()
-
-### Community 91 - "pages"
+### Community 187 - "pages"
 Cohesion: 0.22
 Nodes (9): auth, path, click, path, states, pages, checkout_complete, login (+1 more)
 
-### Community 92 - "post_char_count"
-Cohesion: 0.33
-Nodes (6): post_char_count, attribute, fallbacks, strategy, unique, value
+### Community 188 - "similarity"
+Cohesion: 0.28
+Nodes (7): _belongs(), cluster_siblings(), _features(), similarity(), _sibling(), test_cluster_siblings(), test_similarity_is_jaccard_of_paths_and_root_classes()
 
-### Community 93 - "tags"
-Cohesion: 0.33
-Nodes (6): tags, attribute, optional, strategy, unique, value
-
-### Community 95 - "test_char_counters.py"
-Cohesion: 0.40
-Nodes (3): test_comment_at_the_200_limit(), test_comment_counter_keeps_a_rejected_draft_and_resets_after_sending(), test_post_at_the_280_limit()
-
-### Community 96 - "comment_error"
+### Community 190 - "comment_error"
 Cohesion: 0.25
 Nodes (8): attribute, dynamic, fallbacks, state, strategy, unique, value, comment_error
 
-### Community 97 - "post_error"
+### Community 191 - "post_error"
 Cohesion: 0.25
 Nodes (8): post_error, attribute, dynamic, fallbacks, state, strategy, unique, value
 
-### Community 98 - "locators"
+### Community 192 - "locators"
 Cohesion: 0.25
 Nodes (7): ignore, attribute, strategy, value, locators, page, url
 
-### Community 99 - "locators"
+### Community 193 - "locators"
 Cohesion: 0.25
 Nodes (7): ignore, attribute, strategy, value, locators, page, url
 
-### Community 100 - "locators"
+### Community 194 - "locators"
 Cohesion: 0.25
 Nodes (7): ignore, attribute, strategy, value, locators, page, url
 
-### Community 101 - "comment_list"
-Cohesion: 0.40
-Nodes (5): attribute, strategy, unique, value, comment_list
+### Community 195 - "CLAUDE.md"
+Cohesion: 0.29
+Nodes (5): Commands, Conventions, graphify, Hooks, Project overview
 
-### Community 102 - "current_user"
-Cohesion: 0.40
-Nodes (5): attribute, strategy, unique, value, current_user
-
-### Community 103 - "settings_status"
+### Community 196 - "settings_status"
 Cohesion: 0.29
 Nodes (7): settings_status, attribute, dynamic, state, strategy, unique, value
 
-### Community 104 - "cart_badge"
+### Community 197 - "cart_badge"
 Cohesion: 0.29
 Nodes (7): attribute, dynamic, state, strategy, unique, value, cart_badge
 
-### Community 105 - "cart_item_names"
+### Community 198 - "cart_item_names"
 Cohesion: 0.29
 Nodes (7): attribute, dynamic, state, strategy, unique, value, cart_item_names
 
-### Community 106 - "cart_item_prices"
+### Community 199 - "cart_item_prices"
 Cohesion: 0.29
 Nodes (7): attribute, dynamic, state, strategy, unique, value, cart_item_prices
 
-### Community 107 - "cart_item_quantities"
+### Community 200 - "cart_item_quantities"
 Cohesion: 0.29
 Nodes (7): attribute, dynamic, state, strategy, unique, value, cart_item_quantities
 
-### Community 108 - "cart_items"
+### Community 201 - "cart_items"
 Cohesion: 0.29
 Nodes (7): attribute, dynamic, state, strategy, unique, value, cart_items
 
-### Community 109 - "remove_buttons"
+### Community 202 - "remove_buttons"
 Cohesion: 0.29
 Nodes (7): remove_buttons, dynamic, name, state, strategy, unique, value
 
-### Community 110 - "error_close_button"
+### Community 203 - "error_close_button"
 Cohesion: 0.29
 Nodes (7): attribute, dynamic, state, strategy, unique, value, error_close_button
 
-### Community 111 - "error_message"
+### Community 204 - "error_message"
 Cohesion: 0.29
 Nodes (7): attribute, dynamic, state, strategy, unique, value, error_message
 
-### Community 112 - "cart_item_names"
+### Community 205 - "cart_item_names"
 Cohesion: 0.29
 Nodes (7): attribute, dynamic, state, strategy, unique, value, cart_item_names
 
-### Community 113 - "cart_item_prices"
+### Community 206 - "cart_item_prices"
 Cohesion: 0.29
 Nodes (7): attribute, dynamic, state, strategy, unique, value, cart_item_prices
 
-### Community 114 - "cart_item_quantities"
+### Community 207 - "cart_item_quantities"
 Cohesion: 0.29
 Nodes (7): attribute, dynamic, state, strategy, unique, value, cart_item_quantities
 
-### Community 115 - "cart_items"
+### Community 208 - "cart_items"
 Cohesion: 0.29
 Nodes (7): attribute, dynamic, state, strategy, unique, value, cart_items
 
-### Community 116 - "about_link"
+### Community 209 - "about_link"
 Cohesion: 0.29
 Nodes (7): attribute, dynamic, state, strategy, unique, value, about_link
 
-### Community 117 - "all_items_link"
+### Community 210 - "all_items_link"
 Cohesion: 0.29
 Nodes (7): attribute, dynamic, state, strategy, unique, value, all_items_link
 
-### Community 118 - "close_menu_button"
+### Community 211 - "close_menu_button"
 Cohesion: 0.29
 Nodes (7): dynamic, name, state, strategy, unique, value, close_menu_button
 
-### Community 119 - "logout_link"
+### Community 212 - "logout_link"
 Cohesion: 0.29
 Nodes (7): logout_link, attribute, dynamic, state, strategy, unique, value
 
-### Community 120 - "reset_app_state_link"
+### Community 213 - "reset_app_state_link"
 Cohesion: 0.29
 Nodes (7): reset_app_state_link, attribute, dynamic, state, strategy, unique, value
 
-### Community 121 - "cart_badge"
+### Community 214 - "cart_badge"
 Cohesion: 0.29
 Nodes (7): attribute, dynamic, state, strategy, unique, value, cart_badge
 
-### Community 122 - "remove_button"
+### Community 215 - "remove_button"
 Cohesion: 0.29
 Nodes (7): remove_button, attribute, dynamic, state, strategy, unique, value
 
-### Community 124 - "saucedemo.yaml"
+### Community 216 - ".cart_badge"
+Cohesion: 0.33
+Nodes (3): test_adding_a_product_updates_cart_badge(), test_inventory_lists_products(), test_removing_a_product_updates_cart_badge()
+
+### Community 217 - "saucedemo.yaml"
 Cohesion: 0.33
 Nodes (5): base_url, default_user, password, default, env
 
-### Community 125 - "click"
+### Community 218 - "click"
 Cohesion: 0.40
 Nodes (6): component, strategy, target, value, click, click
 
-### Community 126 - "inventory"
+### Community 219 - "inventory"
 Cohesion: 0.33
 Nodes (6): auth, path, states, click, inventory, menu_open
 
-### Community 127 - "comment_button"
+### Community 220 - "comments"
 Cohesion: 0.33
-Nodes (6): attribute, fallbacks, strategy, unique, value, comment_button
+Nodes (6): attribute, optional, strategy, unique, value, comments
 
-### Community 128 - "comment_input"
-Cohesion: 0.33
-Nodes (6): attribute, fallbacks, strategy, unique, value, comment_input
-
-### Community 129 - "like_button"
+### Community 221 - "like_button"
 Cohesion: 0.33
 Nodes (6): attribute, fallbacks, strategy, unique, value, like_button
 
-### Community 130 - "post_avatar"
-Cohesion: 0.40
-Nodes (5): post_avatar, attribute, strategy, unique, value
+### Community 222 - "nav_feed_link"
+Cohesion: 0.33
+Nodes (6): nav_feed_link, attribute, fallbacks, strategy, unique, value
 
-### Community 131 - "post_author_badge"
+### Community 223 - "nav_settings_link"
+Cohesion: 0.33
+Nodes (6): nav_settings_link, attribute, fallbacks, strategy, unique, value
+
+### Community 224 - "new_post_form"
+Cohesion: 0.33
+Nodes (6): new_post_form, attribute, fallbacks, strategy, unique, value
+
+### Community 225 - "post_author_badge"
 Cohesion: 0.33
 Nodes (6): post_author_badge, attribute, fallbacks, strategy, unique, value
 
-### Community 132 - "post_body"
+### Community 226 - "post_button"
 Cohesion: 0.33
-Nodes (6): post_body, attribute, fallbacks, strategy, unique, value
+Nodes (6): post_button, attribute, fallbacks, strategy, unique, value
 
-### Community 133 - "post_handle"
+### Community 227 - "post_char_count"
 Cohesion: 0.33
-Nodes (6): post_handle, attribute, fallbacks, strategy, unique, value
+Nodes (6): post_char_count, attribute, fallbacks, strategy, unique, value
 
-### Community 134 - "post_input"
+### Community 228 - "post_input"
 Cohesion: 0.33
 Nodes (6): post_input, attribute, fallbacks, strategy, unique, value
 
-### Community 135 - "post_list"
+### Community 229 - "post_list"
 Cohesion: 0.33
 Nodes (6): post_list, attribute, fallbacks, strategy, unique, value
 
-### Community 136 - "profile_bio"
-Cohesion: 0.33
-Nodes (6): profile_bio, attribute, fallbacks, strategy, unique, value
-
-### Community 137 - "profile_like_count"
-Cohesion: 0.33
-Nodes (6): profile_like_count, attribute, fallbacks, strategy, unique, value
-
-### Community 138 - "profile_name_heading"
+### Community 230 - "profile_name_heading"
 Cohesion: 0.33
 Nodes (6): profile_name_heading, attribute, fallbacks, strategy, unique, value
 
-### Community 139 - "profile_post_count"
-Cohesion: 0.33
-Nodes (6): profile_post_count, attribute, fallbacks, strategy, unique, value
-
-### Community 140 - "sign_out_button"
+### Community 231 - "sign_out_button"
 Cohesion: 0.33
 Nodes (6): sign_out_button, attribute, fallbacks, strategy, unique, value
 
-### Community 141 - "checkout_info"
+### Community 232 - "tags"
+Cohesion: 0.33
+Nodes (6): tags, attribute, optional, strategy, unique, value
+
+### Community 235 - "checkout_info"
 Cohesion: 0.40
 Nodes (5): auth, path, states, checkout_info, missing_info
 
-### Community 142 - "trending_card"
+### Community 236 - "comment_count"
 Cohesion: 0.40
-Nodes (5): trending_card, attribute, strategy, unique, value
+Nodes (5): attribute, strategy, unique, value, comment_count
 
-### Community 145 - "post_time"
+### Community 237 - "current_user"
 Cohesion: 0.40
-Nodes (5): post_time, attribute, strategy, unique, value
+Nodes (5): attribute, strategy, unique, value, current_user
 
-### Community 147 - "bio_input"
+### Community 238 - "profile_avatar"
+Cohesion: 0.40
+Nodes (5): profile_avatar, attribute, strategy, unique, value
+
+### Community 239 - "trending_list"
+Cohesion: 0.40
+Nodes (5): trending_list, attribute, strategy, unique, value
+
+### Community 240 - "bio_input"
 Cohesion: 0.40
 Nodes (5): attribute, strategy, unique, value, bio_input
 
-### Community 148 - "brand_link"
+### Community 241 - "brand_link"
 Cohesion: 0.40
 Nodes (5): attribute, strategy, unique, value, brand_link
 
-### Community 149 - "current_user_avatar"
+### Community 242 - "current_user_avatar"
 Cohesion: 0.40
 Nodes (5): attribute, strategy, unique, value, current_user_avatar
 
-### Community 150 - "display_name_input"
+### Community 243 - "display_name_input"
 Cohesion: 0.40
 Nodes (5): attribute, strategy, unique, value, display_name_input
 
-### Community 151 - "email_notifications_checkbox"
+### Community 244 - "email_notifications_checkbox"
 Cohesion: 0.40
 Nodes (5): attribute, strategy, unique, value, email_notifications_checkbox
 
-### Community 152 - "nav_feed_link"
+### Community 245 - "nav_feed_link"
 Cohesion: 0.40
 Nodes (5): nav_feed_link, attribute, strategy, unique, value
 
-### Community 153 - "nav_settings_link"
+### Community 246 - "nav_settings_link"
 Cohesion: 0.40
 Nodes (5): nav_settings_link, attribute, strategy, unique, value
 
-### Community 154 - "save_settings_button"
+### Community 247 - "save_settings_button"
 Cohesion: 0.40
 Nodes (5): save_settings_button, attribute, strategy, unique, value
 
-### Community 155 - "settings_avatar"
+### Community 248 - "settings_avatar"
 Cohesion: 0.40
 Nodes (5): settings_avatar, attribute, strategy, unique, value
 
-### Community 156 - "settings_form"
+### Community 249 - "settings_form"
 Cohesion: 0.40
 Nodes (5): settings_form, attribute, strategy, unique, value
 
-### Community 157 - "settings_preview_name"
+### Community 250 - "settings_preview_name"
 Cohesion: 0.40
 Nodes (5): settings_preview_name, attribute, strategy, unique, value
 
-### Community 158 - "sign_out_button"
+### Community 251 - "sign_out_button"
 Cohesion: 0.40
 Nodes (5): sign_out_button, attribute, strategy, unique, value
 
-### Community 159 - "theme_select"
+### Community 252 - "theme_select"
 Cohesion: 0.40
 Nodes (5): theme_select, attribute, strategy, unique, value
 
-### Community 161 - "cart_link"
+### Community 253 - "cart_link"
 Cohesion: 0.40
 Nodes (5): attribute, strategy, unique, value, cart_link
 
-### Community 162 - "checkout_button"
+### Community 254 - "checkout_button"
 Cohesion: 0.40
 Nodes (5): attribute, strategy, unique, value, checkout_button
 
-### Community 163 - "continue_shopping_button"
+### Community 255 - "continue_shopping_button"
 Cohesion: 0.40
 Nodes (5): attribute, strategy, unique, value, continue_shopping_button
 
-### Community 164 - "menu_button"
+### Community 256 - "menu_button"
 Cohesion: 0.40
 Nodes (5): menu_button, name, strategy, unique, value
 
-### Community 165 - "title"
+### Community 257 - "title"
 Cohesion: 0.40
 Nodes (5): title, attribute, strategy, unique, value
 
-### Community 166 - "cancel_button"
+### Community 258 - "cancel_button"
 Cohesion: 0.40
 Nodes (5): attribute, strategy, unique, value, cancel_button
 
-### Community 167 - "cart_link"
+### Community 259 - "cart_link"
 Cohesion: 0.40
 Nodes (5): attribute, strategy, unique, value, cart_link
 
-### Community 168 - "continue_button"
+### Community 260 - "continue_button"
 Cohesion: 0.40
 Nodes (5): attribute, strategy, unique, value, continue_button
 
-### Community 169 - "strategy"
+### Community 261 - "strategy"
 Cohesion: 0.60
 Nodes (5): strategy, value, fallbacks, fallbacks, fallbacks
 
-### Community 170 - "first_name_input"
+### Community 262 - "first_name_input"
 Cohesion: 0.40
 Nodes (5): attribute, strategy, unique, value, first_name_input
 
-### Community 171 - "last_name_input"
+### Community 263 - "last_name_input"
 Cohesion: 0.40
 Nodes (5): attribute, strategy, unique, value, last_name_input
 
-### Community 172 - "menu_button"
+### Community 264 - "menu_button"
 Cohesion: 0.40
 Nodes (5): menu_button, name, strategy, unique, value
 
-### Community 173 - "postal_code_input"
+### Community 265 - "postal_code_input"
 Cohesion: 0.40
 Nodes (5): postal_code_input, attribute, strategy, unique, value
 
-### Community 174 - "title"
+### Community 266 - "title"
 Cohesion: 0.40
 Nodes (5): title, attribute, strategy, unique, value
 
-### Community 175 - "cancel_button"
+### Community 267 - "cancel_button"
 Cohesion: 0.40
 Nodes (5): attribute, strategy, unique, value, cancel_button
 
-### Community 176 - "cart_link"
+### Community 268 - "cart_link"
 Cohesion: 0.40
 Nodes (5): attribute, strategy, unique, value, cart_link
 
-### Community 177 - "finish_button"
+### Community 269 - "finish_button"
 Cohesion: 0.40
 Nodes (5): attribute, strategy, unique, value, finish_button
 
-### Community 178 - "menu_button"
+### Community 270 - "menu_button"
 Cohesion: 0.40
 Nodes (5): menu_button, name, strategy, unique, value
 
-### Community 179 - "payment_info"
+### Community 271 - "payment_info"
 Cohesion: 0.40
 Nodes (5): payment_info, attribute, strategy, unique, value
 
-### Community 180 - "shipping_info"
+### Community 272 - "shipping_info"
 Cohesion: 0.40
 Nodes (5): shipping_info, attribute, strategy, unique, value
 
-### Community 181 - "subtotal_label"
+### Community 273 - "subtotal_label"
 Cohesion: 0.40
 Nodes (5): subtotal_label, attribute, strategy, unique, value
 
-### Community 182 - "tax_label"
+### Community 274 - "tax_label"
 Cohesion: 0.40
 Nodes (5): tax_label, attribute, strategy, unique, value
 
-### Community 183 - "title"
+### Community 275 - "title"
 Cohesion: 0.40
 Nodes (5): title, attribute, strategy, unique, value
 
-### Community 184 - "total_label"
+### Community 276 - "total_label"
 Cohesion: 0.40
 Nodes (5): total_label, attribute, strategy, unique, value
 
-### Community 185 - "add_to_cart_button"
+### Community 277 - "add_to_cart_button"
 Cohesion: 0.40
 Nodes (5): attribute, strategy, unique, value, add_to_cart_button
 
-### Community 186 - "back_to_products_button"
+### Community 278 - "back_to_products_button"
 Cohesion: 0.40
 Nodes (5): attribute, strategy, unique, value, back_to_products_button
 
-### Community 187 - "cart_link"
+### Community 279 - "cart_link"
 Cohesion: 0.40
 Nodes (5): attribute, strategy, unique, value, cart_link
 
-### Community 188 - "description"
+### Community 280 - "description"
 Cohesion: 0.40
 Nodes (5): attribute, strategy, unique, value, description
 
-### Community 189 - "menu_button"
+### Community 281 - "menu_button"
 Cohesion: 0.40
 Nodes (5): menu_button, name, strategy, unique, value
 
-### Community 190 - "name"
+### Community 282 - "name"
 Cohesion: 0.40
 Nodes (5): name, attribute, strategy, unique, value
 
-### Community 191 - "price"
+### Community 283 - "price"
 Cohesion: 0.40
 Nodes (5): price, attribute, strategy, unique, value
 
-### Community 192 - "cart"
+### Community 285 - "cart"
 Cohesion: 0.50
 Nodes (4): auth, path, states, cart
 
-### Community 193 - "product"
+### Community 286 - "product"
 Cohesion: 0.50
 Nodes (4): product, auth, path, states
 
-### Community 194 - "playwright_sync_api"
-Cohesion: 0.10
-Nodes (6): log_in(), LoginPage, test_feed_page_loads(), test_login_page_loads(), test_settings_page_loads(), test_inventory_page_loads()
-
-### Community 196 - "image"
+### Community 288 - "image"
 Cohesion: 0.50
 Nodes (4): strategy, unique, value, image
 
-### Community 197 - "locators"
+### Community 289 - "locators"
 Cohesion: 0.50
 Nodes (3): locators, page, url
 
-### Community 198 - "ignore"
+### Community 290 - "ignore"
 Cohesion: 0.50
 Nodes (4): ignore, attribute, strategy, value
 
 ## Knowledge Gaps
 - **1 isolated node(s):** `pom-automation-playwright`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1219 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **24 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1831 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **31 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `BasePage` connect `playwright_sync_api` to `SiteConfig`, `SettingsPage`, `playwright_sync_api`, `FeedPage`, `CheckoutOverviewPage`, `test_components.py`, `CartPage`, `InventoryPage`, `.attempt_login`, `site_config`, `.component_roots`, `ProductPage`, `CheckoutInfoPage`, `CheckoutCompletePage`, `playwright_sync_api`, `CheckboxesPage`?**
-  _High betweenness centrality (0.040) - this node is a cross-community bridge._
-- **Are the 44 inferred relationships involving `FeedPage` (e.g. with `feed_page()` and `SettingsPage`) actually correct?**
-  _`FeedPage` has 44 INFERRED edges - model-reasoned connections that need verification._
+- **Why does `SiteConfig` connect `SiteConfig` to `test_components.py`, `states.py`, `verify.py`, `DashboardPage`, `states.py`, `FeedPage`, `FeedPage`, `inventory_page`, `site_config`, `pytest`, `scanner/cli.py`, `test_users.py`, `playwright_sync_api`, `load_site`, `CheckboxesPage`, `test_feed_smoke.py`?**
+  _High betweenness centrality (0.024) - this node is a cross-community bridge._
+- **Are the 46 inferred relationships involving `SiteConfig` (e.g. with `login_as()` and `site_config()`) actually correct?**
+  _`SiteConfig` has 46 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `pom-automation-playwright` to the rest of the system?**
   _1 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `test_components.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.05238095238095238 - nodes in this community are weakly interconnected._
-- **Why does `SiteConfig` connect `SiteConfig` to `test_components.py`, `test_states.py`, `playwright_sync_api`, `verify.py`, `FeedPage`, `test_layout.py`, `playwright_sync_api`, `.attempt_login`, `site_config`, `states.py`, `._state_for`, `test_users.py`, `mocksocial/conftest.py`, `playwright_sync_api`, `config.py`, `scanner/cli.py`, `framework/auth.py`, `CheckboxesPage`?**
-  _High betweenness centrality (0.037) - this node is a cross-community bridge._
-- **Are the 41 inferred relationships involving `InventoryPage` (e.g. with `Conventions` and `Design decisions`) actually correct?**
-  _`InventoryPage` has 41 INFERRED edges - model-reasoned connections that need verification._
+  _Cohesion score 0.07161125319693094 - nodes in this community are weakly interconnected._
+- **Why does `BasePage` connect `playwright_sync_api` to `SiteConfig`, `test_components.py`, `FeedPage`, `DashboardPage`, `.loc`, `.loc`, `ProductPage`, `site_config`, `pytest`, `WalletPage`, `FeedPage`, `CartPage`, `InventoryPage`, `CheckoutInfoPage`, `.component_roots`, `SettingsPage`, `ActivityPage`, `CheckboxesPage`?**
+  _High betweenness centrality (0.023) - this node is a cross-community bridge._
+- **Are the 45 inferred relationships involving `FeedPage` (e.g. with `feed_page()` and `LoginPage`) actually correct?**
+  _`FeedPage` has 45 INFERRED edges - model-reasoned connections that need verification._
 - **Should `test_states.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.07192460317460317 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.0670762928827445 - nodes in this community are weakly interconnected._
