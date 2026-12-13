@@ -503,7 +503,7 @@ conftest.py                   site_config (from the test's folder), login_as, lo
 ## Setup
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
+python3 -m venv .venv && source .venv/bin/activate
 pip install -e .
 playwright install chromium
 ```
