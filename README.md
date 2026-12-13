@@ -5,12 +5,21 @@
 A Page Object Model test framework for Python that **discovers locators automatically** and **scaffolds
 page objects and tests** for any website, instead of hand-coding everything for one site.
 
-It's demonstrated on two practice sites with different markup styles:
+It's demonstrated on two practice sites with different markup styles, plus a local mock app:
 
 | Site | Markup style | What the scanner picked |
 |---|---|---|
 | [saucedemo.com](https://www.saucedemo.com) | `data-test` attributes everywhere | test ids |
 | [the-internet.herokuapp.com](https://the-internet.herokuapp.com) | no test ids, plain HTML | role + accessible name, labels |
+| PayFlow (local, `sites/fintech/app/`) | `data-testid` plus semantic roles and labels | test ids, activity-item component |
+
+PayFlow is a small PayPal-style wallet served from this repo: log in, send money and add funds (with overdraft,
+spending-limit and frozen-card checks), search/filter/sort activity, request money and pay or decline requests,
+freeze the virtual card and switch the display currency (USD/EUR/ILS). Everything is kept in the browser's
+localStorage, so every fresh browser starts from the same seed wallet. Demo account: `demo@payflow.test` / `PayFlow123!`.
+pytest starts the server itself on a free port. Start it yourself to open it in a browser or to run `pom-scan`
+(`.venv/bin/python -m sites.fintech.server`, http://127.0.0.1:8766). Its tests are marked `local` (not `live`),
+so `pytest -m "not live"` runs them offline.
 
 ## How it works
 
@@ -229,7 +238,7 @@ entry and never edits page objects: it prints `@property` stubs for new entries 
 ### Drift monitoring (scheduled)
 
 `.github/workflows/drift.yml` runs `pom-scan --verify` (with state replay) for every site in `config/sites/`
-once a day, so drift shows up even in a week nobody pushes:
+(except `local: true` ones) once a day, so drift shows up even in a week nobody pushes:
 
 ```
 ⏰ daily 06:17 UTC, or "Run workflow" (with an optional `fix` box)
