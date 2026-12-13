@@ -6,8 +6,8 @@
     "semantic_hash": ""
   },
   "config/sites/saucedemo.yaml": {
-    "mtime": 1796933550.9205933,
-    "seen": 1796934628.339284,
+    "mtime": 1797074905.2338612,
+    "seen": 1797152486.0797088,
     "ast_hash": "db7713db9e58fabfccc2369b21e02aa3",
     "semantic_hash": ""
   },
@@ -36,8 +36,8 @@
     "semantic_hash": ""
   },
   "framework/config.py": {
-    "mtime": 1796933550.9210062,
-    "seen": 1796934628.3392918,
+    "mtime": 1797074905.2341456,
+    "seen": 1797152486.0797188,
     "ast_hash": "c8b51cd849ea4063b6641cfa6e86d199",
     "semantic_hash": ""
   },
@@ -66,9 +66,9 @@
     "semantic_hash": ""
   },
   "pyproject.toml": {
-    "mtime": 1796853576.360314,
-    "seen": 1796854682.8502169,
-    "ast_hash": "1496bb0e33bcc571716f038a7afc0ce1",
+    "mtime": 1797075701.4047122,
+    "seen": 1797152486.079726,
+    "ast_hash": "98ce5d748827e3af18d15ec019f43958",
     "semantic_hash": ""
   },
   "scanner/__init__.py": {
@@ -78,14 +78,14 @@
     "semantic_hash": ""
   },
   "scanner/cli.py": {
-    "mtime": 1796986235.7165163,
-    "seen": 1796986473.669033,
+    "mtime": 1797074905.2369745,
+    "seen": 1797152486.0797281,
     "ast_hash": "4c30facb5bcd70fb46ef75a6820611ad",
     "semantic_hash": ""
   },
   "scanner/extract.py": {
-    "mtime": 1796933550.923769,
-    "seen": 1796934628.3393018,
+    "mtime": 1797074905.2376637,
+    "seen": 1797152486.079731,
     "ast_hash": "58c10b123fce974180a4ada496bdde57",
     "semantic_hash": ""
   },
@@ -108,8 +108,8 @@
     "semantic_hash": ""
   },
   "sites/saucedemo/__init__.py": {
-    "mtime": 1796834783.658126,
-    "seen": 1796835388.174804,
+    "mtime": 1797012847.044517,
+    "seen": 1797152486.079762,
     "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
     "semantic_hash": ""
   },
@@ -120,8 +120,8 @@
     "semantic_hash": ""
   },
   "sites/saucedemo/locators/inventory.yaml": {
-    "mtime": 1796985486.8982677,
-    "seen": 1796986473.669047,
+    "mtime": 1797074905.2378938,
+    "seen": 1797152486.079766,
     "ast_hash": "649eedd8e99f7cc721e6e81e2b05a287",
     "semantic_hash": ""
   },
@@ -132,14 +132,14 @@
     "semantic_hash": ""
   },
   "sites/saucedemo/pages/__init__.py": {
-    "mtime": 1796834783.658152,
-    "seen": 1796835388.174809,
+    "mtime": 1797012847.044562,
+    "seen": 1797152486.0797682,
     "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
     "semantic_hash": ""
   },
   "sites/saucedemo/pages/inventory_page.py": {
-    "mtime": 1796856293.8601792,
-    "seen": 1796925402.931486,
+    "mtime": 1797074905.2383015,
+    "seen": 1797152486.0797691,
     "ast_hash": "5e5651ff9260c59f10315203b0d9d53c",
     "semantic_hash": ""
   },
@@ -150,8 +150,8 @@
     "semantic_hash": ""
   },
   "sites/saucedemo/tests/__init__.py": {
-    "mtime": 1796834783.658173,
-    "seen": 1796835388.1748118,
+    "mtime": 1797012847.044588,
+    "seen": 1797152486.0797708,
     "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
     "semantic_hash": ""
   },
@@ -276,21 +276,21 @@
     "semantic_hash": ""
   },
   "tests/unit/test_scanner.py": {
-    "mtime": 1796856293.8606262,
-    "seen": 1796925402.9315178,
+    "mtime": 1797074905.2390826,
+    "seen": 1797152486.079803,
     "ast_hash": "31bb2074cce02a8a63f5b83349761513",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1796986472.485724,
-    "seen": 1796986473.669086,
-    "ast_hash": "3661cb88bf6af8194a1c8c514044b2b0",
+    "mtime": 1797152312.7887793,
+    "seen": 1797152486.0798059,
+    "ast_hash": "17a3e4c45dd80911389362eb3ca241c2",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796986472.4855466,
-    "seen": 1796986473.669087,
-    "ast_hash": "fa1666fadb999b12d27306fc20d2dc0f",
+    "mtime": 1797152320.443896,
+    "seen": 1797152486.079807,
+    "ast_hash": "a3135ffc9e09f6024e4310ecec079002",
     "semantic_hash": ""
   },
   "generator/templates/page.py.j2": {
@@ -348,8 +348,8 @@
     "semantic_hash": ""
   },
   "tests/unit/test_config.py": {
-    "mtime": 1796834510.1194234,
-    "seen": 1796835388.174835,
+    "mtime": 1797074905.238813,
+    "seen": 1797152486.079799,
     "ast_hash": "07fb4e6066cdfc7953fec4e991211a6f",
     "semantic_hash": ""
   },
@@ -360,8 +360,8 @@
     "semantic_hash": ""
   },
   ".github/workflows/tests.yml": {
-    "mtime": 1796986387.299084,
-    "seen": 1796986473.669014,
+    "mtime": 1797004450.9341679,
+    "seen": 1797152486.0797062,
     "ast_hash": "074886a95469e5312e5d86c304886202",
     "semantic_hash": ""
   },
@@ -372,14 +372,14 @@
     "semantic_hash": ""
   },
   "scanner/report.py": {
-    "mtime": 1796986235.7166502,
-    "seen": 1796986473.6690402,
+    "mtime": 1797004450.9375296,
+    "seen": 1797152486.079735,
     "ast_hash": "658d76ca348fc3621851dbb62f42f264",
     "semantic_hash": ""
   },
   "scanner/verify.py": {
-    "mtime": 1796986235.7163305,
-    "seen": 1796986473.6690419,
+    "mtime": 1797004450.9377644,
+    "seen": 1797152486.0797372,
     "ast_hash": "723430b5f738417fde472839f177737f",
     "semantic_hash": ""
   },
@@ -420,14 +420,14 @@
     "semantic_hash": ""
   },
   "scanner/components.py": {
-    "mtime": 1796982785.4865694,
-    "seen": 1796983703.0963159,
+    "mtime": 1797074905.2373657,
+    "seen": 1797152486.0797288,
     "ast_hash": "e84bc0caf059fc52e339630650f62416",
     "semantic_hash": ""
   },
   "tests/unit/test_components.py": {
-    "mtime": 1796928178.226279,
-    "seen": 1796932659.578691,
+    "mtime": 1797074905.238583,
+    "seen": 1797152486.079798,
     "ast_hash": "8cf3c66e88a227c26992672ea99335f8",
     "semantic_hash": ""
   },
@@ -456,27 +456,225 @@
     "semantic_hash": ""
   },
   ".github/actions/setup-playwright/action.yml": {
-    "mtime": 1796986387.2760298,
-    "seen": 1796986473.66901,
+    "mtime": 1797004450.9336848,
+    "seen": 1797152486.079702,
     "ast_hash": "1b0eae7eb8f4f0deda70d72c0e430e1a",
     "semantic_hash": ""
   },
   ".github/workflows/drift.yml": {
-    "mtime": 1796986405.7162278,
-    "seen": 1796986473.669012,
-    "ast_hash": "2cb20f86c0102da6275d16fbe85bd807",
+    "mtime": 1797075701.4049196,
+    "seen": 1797152486.079704,
+    "ast_hash": "cd35cde3eee17b3418f3c27f5d2b0c6b",
     "semantic_hash": ""
   },
   "scanner/drift_issue.py": {
-    "mtime": 1796986721.4061837,
-    "seen": 1796986763.8114932,
+    "mtime": 1797004450.9372597,
+    "seen": 1797152486.07973,
     "ast_hash": "084bd5953a95cf3a164b27cefeb4563f",
     "semantic_hash": ""
   },
   "tests/unit/test_drift.py": {
-    "mtime": 1796986721.4063928,
-    "seen": 1796986763.811541,
+    "mtime": 1797004450.9380155,
+    "seen": 1797152486.0798001,
     "ast_hash": "56525c3cb60e33781b732fd745c0cc8b",
+    "semantic_hash": ""
+  },
+  "config/sites/fintech.yaml": {
+    "mtime": 1797075795.891332,
+    "seen": 1797152486.0797079,
+    "ast_hash": "8872a85f0a21a938a98d33cc7d2fc1af",
+    "semantic_hash": ""
+  },
+  "sites/fintech/__init__.py": {
+    "mtime": 1797152099.722852,
+    "seen": 1797152486.0797389,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "sites/fintech/app/app.js": {
+    "mtime": 1797152987.6687133,
+    "seen": 1797153230.2527318,
+    "ast_hash": "efefbc2dfab320e99c7e958d01b511be",
+    "semantic_hash": ""
+  },
+  "sites/fintech/auth.py": {
+    "mtime": 1797075738.424222,
+    "seen": 1797152486.079742,
+    "ast_hash": "6e24b7d19aef0a2d9a788519d6058519",
+    "semantic_hash": ""
+  },
+  "sites/fintech/conftest.py": {
+    "mtime": 1797075892.1570451,
+    "seen": 1797152486.079743,
+    "ast_hash": "07fad5f8f51cae3b47d70acb26e17a16",
+    "semantic_hash": ""
+  },
+  "sites/fintech/locators/activity.yaml": {
+    "mtime": 1797075809.8986309,
+    "seen": 1797152486.079744,
+    "ast_hash": "ff559c4e0396ae04168016c24340608b",
+    "semantic_hash": ""
+  },
+  "sites/fintech/locators/dashboard.yaml": {
+    "mtime": 1797075802.2297263,
+    "seen": 1797152486.079746,
+    "ast_hash": "4b0c78ec4cd78cfdffef3d7fd6869816",
+    "semantic_hash": ""
+  },
+  "sites/fintech/locators/login.yaml": {
+    "mtime": 1797075724.0579424,
+    "seen": 1797152486.079747,
+    "ast_hash": "02e6cd5193f18734ef39103d4521a390",
+    "semantic_hash": ""
+  },
+  "sites/fintech/locators/wallet.yaml": {
+    "mtime": 1797075764.484474,
+    "seen": 1797152486.0797482,
+    "ast_hash": "7863d60752aa000d5ee2994143961713",
+    "semantic_hash": ""
+  },
+  "sites/fintech/pages/__init__.py": {
+    "mtime": 1797152099.722877,
+    "seen": 1797152486.079749,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "sites/fintech/pages/activity_page.py": {
+    "mtime": 1797075876.9147768,
+    "seen": 1797152486.0797498,
+    "ast_hash": "c3cc51c750c1f485de9df21c6f4a3b40",
+    "semantic_hash": ""
+  },
+  "sites/fintech/pages/dashboard_page.py": {
+    "mtime": 1797075876.9154847,
+    "seen": 1797152486.0797498,
+    "ast_hash": "cd76988fafc4f65c89729415405a355e",
+    "semantic_hash": ""
+  },
+  "sites/fintech/pages/login_page.py": {
+    "mtime": 1797075876.91586,
+    "seen": 1797152486.079751,
+    "ast_hash": "fa1b27e5694f4b13e65351254e7fb528",
+    "semantic_hash": ""
+  },
+  "sites/fintech/pages/wallet_page.py": {
+    "mtime": 1797075876.916274,
+    "seen": 1797152486.079752,
+    "ast_hash": "1580e8ac814a7239f79a3eaa55bf88e7",
+    "semantic_hash": ""
+  },
+  "sites/fintech/server.py": {
+    "mtime": 1797075695.9600298,
+    "seen": 1797152486.079753,
+    "ast_hash": "437671174fc9fd43b1d587cd1871b950",
+    "semantic_hash": ""
+  },
+  "sites/fintech/tests/__init__.py": {
+    "mtime": 1797152099.722898,
+    "seen": 1797152486.0797539,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "sites/fintech/tests/test_activity.py": {
+    "mtime": 1797075999.1695793,
+    "seen": 1797152486.079755,
+    "ast_hash": "502f394121f6eca22c39d241561a35ae",
+    "semantic_hash": ""
+  },
+  "sites/fintech/tests/test_activity_smoke.py": {
+    "mtime": 1797075892.319887,
+    "seen": 1797152486.079756,
+    "ast_hash": "4f4497a411b1dae8aaee04d4795eee5d",
+    "semantic_hash": ""
+  },
+  "sites/fintech/tests/test_dashboard_smoke.py": {
+    "mtime": 1797075892.3202043,
+    "seen": 1797152486.079757,
+    "ast_hash": "e1794b34b92874e10b6352d5e6c608fb",
+    "semantic_hash": ""
+  },
+  "sites/fintech/tests/test_login.py": {
+    "mtime": 1797075977.0433998,
+    "seen": 1797152486.0797582,
+    "ast_hash": "5f36d23d61d8335cf1b602b0c2f19596",
+    "semantic_hash": ""
+  },
+  "sites/fintech/tests/test_login_smoke.py": {
+    "mtime": 1797075892.3204226,
+    "seen": 1797152486.0797582,
+    "ast_hash": "a1158bec7b05e89316e7121bdda529ec",
+    "semantic_hash": ""
+  },
+  "sites/fintech/tests/test_transfers.py": {
+    "mtime": 1797075977.0650363,
+    "seen": 1797152486.0797591,
+    "ast_hash": "9e4a9920d362607515bbbc9582a935ed",
+    "semantic_hash": ""
+  },
+  "sites/fintech/tests/test_wallet_and_persistence.py": {
+    "mtime": 1797076023.148355,
+    "seen": 1797152486.0797598,
+    "ast_hash": "00b8f35fd61eae6d63c5bb20df3c7db9",
+    "semantic_hash": ""
+  },
+  "sites/fintech/tests/test_wallet_smoke.py": {
+    "mtime": 1797075892.320643,
+    "seen": 1797152486.0797608,
+    "ast_hash": "4b07a8f369bd61293e0fabc8a961cea8",
+    "semantic_hash": ""
+  },
+  "sites/fintech/app/activity.html": {
+    "mtime": 1797075616.8373616,
+    "seen": 1797152486.0798101,
+    "ast_hash": "750e3924310ab339010592cdaccd6e58",
+    "semantic_hash": ""
+  },
+  "sites/fintech/app/dashboard.html": {
+    "mtime": 1797075795.8493736,
+    "seen": 1797152486.079811,
+    "ast_hash": "8b9887181631897699a833c76ebe0d66",
+    "semantic_hash": ""
+  },
+  "sites/fintech/app/login.html": {
+    "mtime": 1797152291.4966023,
+    "seen": 1797152486.079812,
+    "ast_hash": "a435954e4cf8ccb32a88fe88ea5ff234",
+    "semantic_hash": ""
+  },
+  "sites/fintech/app/wallet.html": {
+    "mtime": 1797075616.8375056,
+    "seen": 1797152486.079813,
+    "ast_hash": "23d0405fb47b3268ed00814433d93c15",
+    "semantic_hash": ""
+  },
+  "sites/fintech/app/favicon.svg": {
+    "mtime": 1797075557.52148,
+    "seen": 1797152486.079819,
+    "ast_hash": "78f5845c5842cf3a63da4201db31b081",
+    "semantic_hash": ""
+  },
+  "sites/fintech/tests/test_activity_advanced.py": {
+    "mtime": 1797152925.8854134,
+    "seen": 1797153230.252749,
+    "ast_hash": "8dda3e65928403e728da21ad2000ef95",
+    "semantic_hash": ""
+  },
+  "sites/fintech/tests/test_cross_page_flows.py": {
+    "mtime": 1797152925.863713,
+    "seen": 1797153230.252751,
+    "ast_hash": "189d599cfb813ed38c7225160613f5ac",
+    "semantic_hash": ""
+  },
+  "sites/fintech/tests/test_financial_edge_cases.py": {
+    "mtime": 1797152925.8318048,
+    "seen": 1797153230.2527528,
+    "ast_hash": "3af2e62bcc41b2092ffa3c29934c4ff9",
+    "semantic_hash": ""
+  },
+  "sites/fintech/tests/test_keyboard_and_responsive.py": {
+    "mtime": 1797152925.9178216,
+    "seen": 1797153230.252754,
+    "ast_hash": "6fad78f47258319950289c44719df4fe",
     "semantic_hash": ""
   }
 }

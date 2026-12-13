@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in · PayFlow</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body data-page="login">
+  <div class="auth">
+    <section class="auth-hero" aria-label="About PayFlow">
+      <span class="brand"><img class="brand-mark" src="/favicon.svg" alt=""><span>Pay<b>Flow</b></span></span>
+      <h1>Send, request and manage money in seconds.</h1>
+      <p>A practice digital wallet for Playwright page objects. Every balance and payment stays in your browser.</p>
+      <ul class="perks">
+        <li>Instant transfers to your contacts</li>
+        <li>Requests you can pay or decline</li>
+        <li>A virtual card you can freeze any time</li>
+      </ul>
+    </section>
+    <main class="auth-panel">
+      <div class="card auth-card">
+        <h2>Log in to PayFlow</h2>
+        <p class="muted">Welcome back. Use the demo account to explore.</p>
+        <div class="demo-box" data-testid="demo-credentials">
+          <span>Demo account: <code>demo@payflow.test</code> / <code>PayFlow123!</code></span>
+          <button type="button" class="btn btn-outline btn-sm" data-testid="fill-demo-button">Fill Demo Account</button>
+        </div>
+        <form class="form" data-testid="login-form" aria-label="Log in" novalidate>
+          <div class="field">
+            <label class="field-label" for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="username" placeholder="you@example.com" data-testid="email-input">
+          </div>
+          <div class="field">
+            <label class="field-label" for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" data-testid="password-input">
+          </div>
+          <p class="alert alert-error" role="alert" data-testid="login-error" hidden></p>
+          <button type="submit" class="btn btn-primary btn-block" data-testid="login-button">Log In</button>
+        </form>
+      </div>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>
