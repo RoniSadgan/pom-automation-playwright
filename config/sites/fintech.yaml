@@ -1,0 +1,68 @@
+# PayFlow: a local practice wallet app in this repo (sites/fintech/app/), served by sites/fintech/server.py.
+# pytest starts the server itself, on a free port. For pom-scan, start it first: .venv/bin/python -m sites.fintech.server
+# All app data lives in the browser's localStorage and every state runs in a fresh browser context, so
+# states may send money, pay requests or freeze the card freely: each one starts from the seed data.
+base_url: http://127.0.0.1:8766  # override with FINTECH_BASE_URL
+local: true  # served from this repo, not a live site: the daily drift check skips it
+
+pages:
+  login:
+    path: /login
+    states:
+      bad_login:
+        - fill: {target: {strategy: test_id, value: email-input}, value: nobody@payflow.test}
+        - fill: {target: {strategy: test_id, value: password-input}, value: wrong-password}
+        - click: {strategy: test_id, value: login-button}
+  dashboard:
+    path: /dashboard
+    auth: true
+    states:
+      send_rejected:  # empty form: the send error banner
+        - click: {strategy: test_id, value: send-button}
+      sent:
+        - fill: {target: {strategy: test_id, value: recipient-input}, value: Maya Chen}
+        - fill: {target: {strategy: test_id, value: amount-input}, value: '12.50'}
+        - click: {strategy: test_id, value: send-button}
+      funds_rejected:
+        - click: {strategy: test_id, value: add-funds-button}
+      funds_added:
+        - fill: {target: {strategy: test_id, value: add-funds-input}, value: '100'}
+        - click: {strategy: test_id, value: add-funds-button}
+  activity:
+    path: /activity
+    auth: true
+    states:
+      no_results:
+        - fill: {target: {strategy: test_id, value: activity-search-input}, value: no such payment}
+      request_paid:  # pays the first pending request (Daniel Levi, newest first)
+        - click: {strategy: css, value: '[data-testid="pay-request-button"] >> nth=0'}
+      pay_blocked:  # frozen card: paying a request shows the activity error banner
+        from: wallet
+        steps:
+          - click: {strategy: test_id, value: freeze-toggle-button}
+          - click: {strategy: test_id, value: nav-activity}
+          - click: {strategy: css, value: '[data-testid="pay-request-button"] >> nth=0'}
+      request_rejected:
+        - click: {strategy: test_id, value: request-button}
+      requested:
+        - fill: {target: {strategy: test_id, value: request-from-input}, value: Sofia Rossi}
+        - fill: {target: {strategy: test_id, value: request-amount-input}, value: '30'}
+        - click: {strategy: test_id, value: request-button}
+  wallet:
+    path: /wallet
+    auth: true
+    states:
+      frozen:
+        - click: {strategy: test_id, value: freeze-toggle-button}
+      saved:
+        - click: {strategy: test_id, value: save-preferences-button}
+      preferences_rejected:
+        - fill: {target: {strategy: test_id, value: holder-name-input}, value: ''}
+        - click: {strategy: test_id, value: save-preferences-button}
+
+# Fixed demo account, documented on the login page. Not a secret: the app is local-only.
+default_user: standard
+users:
+  standard:
+    username: {env: FINTECH_EMAIL, default: demo@payflow.test}
+    password: {env: FINTECH_PASSWORD, default: PayFlow123!}

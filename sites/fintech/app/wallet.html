@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cards &amp; Settings · PayFlow</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body data-page="wallet">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/dashboard" data-testid="brand-link" aria-label="PayFlow home"><img class="brand-mark" src="/favicon.svg" alt=""><span aria-hidden="true">Pay<b>Flow</b></span></a>
+      <nav class="nav" aria-label="Main">
+        <a href="/dashboard" data-testid="nav-dashboard">Dashboard</a>
+        <a href="/activity" data-testid="nav-activity">Activity</a>
+        <a href="/wallet" data-testid="nav-wallet" aria-current="page">Cards &amp; Settings</a>
+      </nav>
+      <div class="account">
+        <span class="user-badge" data-testid="user-badge">
+          <span class="avatar" data-testid="user-avatar" aria-hidden="true"></span>
+          <span class="user-name" data-testid="user-name"></span>
+          <span class="currency-pill" data-testid="currency-badge" title="Display currency"></span>
+        </span>
+        <button type="button" class="btn btn-ghost" data-testid="logout-button">Log Out</button>
+      </div>
+    </div>
+  </header>
+  <main class="container">
+    <div class="page-head">
+      <div>
+        <p class="muted">Your virtual card and wallet preferences</p>
+        <h1>Cards &amp; Settings</h1>
+      </div>
+      <p class="balance-chip"><span class="muted">Balance</span> <strong data-testid="wallet-balance"></strong></p>
+    </div>
+
+    <div class="grid wallet-grid">
+      <section class="card" aria-labelledby="card-heading">
+        <div class="card-head">
+          <h2 id="card-heading">Virtual Debit Card</h2>
+        </div>
+        <div class="vcard" data-testid="virtual-card" role="img" aria-label="PayFlow virtual debit card">
+          <div class="vcard-top">
+            <span class="vcard-brand">PayFlow</span>
+            <span class="badge" data-testid="card-status"></span>
+          </div>
+          <span class="chip-icon" aria-hidden="true"></span>
+          <span class="vcard-number" data-testid="card-number">•••• •••• •••• 4821</span>
+          <div class="vcard-bottom">
+            <div><small>Card holder</small><span data-testid="card-holder"></span></div>
+            <div><small>Expires</small><span data-testid="card-expiry">09/29</span></div>
+            <div><small>Network</small><span>VISA</span></div>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button type="button" class="btn btn-dark" data-testid="freeze-toggle-button"></button>
+          <button type="button" class="btn btn-danger" data-testid="reset-demo-button">Reset Demo Data</button>
+        </div>
+        <p class="alert alert-info" role="status" data-testid="card-message" style="margin-top:14px" hidden></p>
+      </section>
+
+      <section class="card" aria-labelledby="prefs-heading">
+        <h2 id="prefs-heading">Wallet Preferences</h2>
+        <form class="form" data-testid="preferences-form" aria-labelledby="prefs-heading" novalidate>
+          <div class="field">
+            <label class="field-label" for="holder-name">Account holder name</label>
+            <input id="holder-name" maxlength="40" autocomplete="name" data-testid="holder-name-input">
+          </div>
+          <div class="field">
+            <label class="field-label" for="currency">Display currency</label>
+            <select id="currency" data-testid="currency-select">
+              <option value="USD">USD · US Dollar ($)</option>
+              <option value="EUR">EUR · Euro (€)</option>
+              <option value="ILS">ILS · Israeli Shekel (₪)</option>
+            </select>
+            <span class="rate-note" data-testid="rate-note"></span>
+          </div>
+          <div class="field">
+            <label class="field-label" for="limit">Max single transfer (USD)</label>
+            <div class="money-input">
+              <span class="symbol" aria-hidden="true">$</span>
+              <input id="limit" inputmode="decimal" autocomplete="off" data-testid="limit-input">
+            </div>
+            <span class="field-hint">Transfers and paid requests above this amount are blocked.</span>
+          </div>
+          <p class="alert alert-error" role="alert" data-testid="preferences-error" hidden></p>
+          <p class="alert alert-success" role="status" data-testid="preferences-success" hidden></p>
+          <button type="submit" class="btn btn-primary" data-testid="save-preferences-button">Save Preferences</button>
+        </form>
+      </section>
+    </div>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

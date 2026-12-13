@@ -5,8 +5,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Project overview
 
 Page Object Model framework for Playwright (Python sync API) + pytest. It has a locator scanner (`scanner/`)
-and a scaffolding generator (`generator/`), demonstrated on saucedemo.com, the-internet.herokuapp.com
-and MockSocial, a local app in `sites/mocksocial/app/` (`.venv/bin/python -m sites.mocksocial.server`; pytest starts it).
+and a scaffolding generator (`generator/`), demonstrated on saucedemo.com, the-internet.herokuapp.com and two local apps that pytest starts itself:
+MockSocial in `sites/mocksocial/app/` (`.venv/bin/python -m sites.mocksocial.server`, port 8765) and
+PayFlow, a wallet app in `sites/fintech/app/` (`.venv/bin/python -m sites.fintech.server`, port 8766).
 See README.md for the workflow and design decisions.
 
 ## Environment
@@ -22,7 +23,7 @@ See README.md for the workflow and design decisions.
 ```bash
 .venv/bin/pytest                                  # all tests (unit + live sites)
 .venv/bin/pytest tests/unit                       # offline scanner/generator tests
-.venv/bin/pytest -m "not live"                    # skip tests that hit real websites (MockSocial `local` tests still run)
+.venv/bin/pytest -m "not live"                    # skip tests that hit real websites (MockSocial and PayFlow `local` tests still run)
 .venv/bin/pytest -m "not users"                   # skip the slow SauceDemo multi-user matrix
 .venv/bin/pytest -m users -rxX                    # only the matrix, with xfail reasons
 .venv/bin/pytest path/to/test_file.py::test_name  # single test

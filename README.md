@@ -5,19 +5,28 @@
 A Page Object Model test framework for Python that **discovers locators automatically** and **scaffolds
 page objects and tests** for any website, instead of hand-coding everything for one site.
 
-It's demonstrated on two practice sites with different markup styles, plus a local mock app:
+It's demonstrated on two practice sites with different markup styles, plus two local mock apps:
 
 | Site | Markup style | What the scanner picked |
 |---|---|---|
 | [saucedemo.com](https://www.saucedemo.com) | `data-test` attributes everywhere | test ids |
 | [the-internet.herokuapp.com](https://the-internet.herokuapp.com) | no test ids, plain HTML | role + accessible name, labels |
 | MockSocial (local, `sites/mocksocial/app/`) | `data-testid` plus semantic roles and labels | test ids, card component |
+| PayFlow (local, `sites/fintech/app/`) | `data-testid` plus semantic roles and labels | test ids, activity-item component |
 
 MockSocial is a small social app served from this repo: sign in, post to a feed of several mock users, like/unlike
 posts, comment under them and save settings, all kept in the browser's localStorage, so every fresh browser starts from the same seed data.
 Demo account: `demo@mocksocial.test` / `Demo123!`. pytest starts the server itself. Start it yourself to open it
 in a browser or to run `pom-scan` (`.venv/bin/python -m sites.mocksocial.server`, http://127.0.0.1:8765).
 Its tests are marked `local` (not `live`), so `pytest -m "not live"` runs them offline.
+
+PayFlow is a small PayPal-style wallet served from this repo: log in, send money and add funds (with overdraft,
+spending-limit and frozen-card checks), search/filter/sort activity, request money and pay or decline requests,
+freeze the virtual card and switch the display currency (USD/EUR/ILS). Everything is kept in the browser's
+localStorage, so every fresh browser starts from the same seed wallet. Demo account: `demo@payflow.test` / `PayFlow123!`.
+pytest starts the server itself on a free port. Start it yourself to open it in a browser or to run `pom-scan`
+(`.venv/bin/python -m sites.fintech.server`, http://127.0.0.1:8766). Its tests are marked `local` (not `live`),
+so `pytest -m "not live"` runs them offline.
 
 ## How it works
 
