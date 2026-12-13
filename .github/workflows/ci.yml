@@ -1,0 +1,67 @@
+name: CI
+
+# Offline, deterministic pipeline: locator drift check on the two local apps (served from this repo), then
+# every test that needs no network (unit, MockSocial, PayFlow and API), with a self-contained HTML report
+# uploaded as an artifact on every run. Live-site tests and the multi-Python unit matrix live in tests.yml.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Drift check + local tests (HTML report)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-playwright  # Python, the project (incl. pytest-html), cached Chromium
+
+      - name: Serve MockSocial and PayFlow for pom-scan
+        run: |
+          python -m sites.mocksocial.server --port 8765 &
+          python -m sites.fintech.server --port 8766 &
+          for port in 8765 8766; do
+            for _ in $(seq 1 30); do
+              curl -fsS "http://127.0.0.1:$port/health" > /dev/null 2>&1 && continue 2
+              sleep 1
+            done
+            echo "::error::app on port $port did not become healthy"; exit 1
+          done
+
+      - name: Verify committed locators (no drift)
+        run: |
+          status=0  # check both sites even if the first one drifted
+          pom-scan --site mocksocial --verify || status=1
+          pom-scan --site fintech --verify || status=1
+          exit $status
+
+      - name: Run local tests (unit + MockSocial + PayFlow + API)
+        if: ${{ !cancelled() }}  # still produce the report when the drift check failed
+        run: pytest -m "not live" --html=reports/report.html --self-contained-html -rfE
+
+      - name: Upload HTML test report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: reports/report.html
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload screenshots and traces of failed tests
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7

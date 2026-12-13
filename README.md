@@ -1,6 +1,10 @@
 # POM Automation with Playwright + pytest
 
+[![CI](https://github.com/RoniSadgan/pom-automation-playwright/actions/workflows/ci.yml/badge.svg)](https://github.com/RoniSadgan/pom-automation-playwright/actions/workflows/ci.yml)
 [![Tests](https://github.com/RoniSadgan/pom-automation-playwright/actions/workflows/tests.yml/badge.svg)](https://github.com/RoniSadgan/pom-automation-playwright/actions/workflows/tests.yml)
+![Python](https://img.shields.io/badge/python-3.11%2B-blue)
+![Playwright](https://img.shields.io/badge/playwright-python-2EAD33)
+![Test count](https://img.shields.io/badge/tests-433-informational)
 
 A Page Object Model test framework for Python that **discovers locators automatically** and **scaffolds
 page objects and tests** for any website, instead of hand-coding everything for one site.
@@ -27,6 +31,138 @@ localStorage, so every fresh browser starts from the same seed wallet. Demo acco
 pytest starts the server itself on a free port. Start it yourself to open it in a browser or to run `pom-scan`
 (`.venv/bin/python -m sites.fintech.server`, http://127.0.0.1:8766). Its tests are marked `local` (not `live`),
 so `pytest -m "not live"` runs them offline.
+
+## Highlights
+
+- **Locators are discovered, not hand-written.** `pom-scan` crawls a page (and its post-action *states*), ranks
+  candidate locators and keeps only ones that match exactly one element. Page objects read them from YAML.
+- **Drift detection.** `pom-scan --verify` re-checks every committed locator against the running site, and
+  `--fix` proposes a reviewable YAML diff. A daily workflow keeps one `locator-drift` issue in step.
+- **433 tests across four layers:** unit (scanner/generator), UI page-object suites for four sites, an
+  HTTP/API layer with API+UI state checks, and a multi-user bug matrix with strict xfails.
+- **Deterministic by default.** The two practice apps are served from this repo, so 345 tests run fully offline
+  (`pytest -m "not live"`) in about 2.5 minutes, with no network and no shared state between tests.
+- **CI on every push and PR**, with a drift gate and a self-contained HTML test report as a build artifact.
+
+## Screenshots
+
+The two practice apps in this repo, captured with Playwright (`docs/screenshots/`).
+
+**PayFlow** (wallet: transfers, requests, card controls, currency switch)
+
+| Dashboard | Activity | Cards & settings | Mobile |
+|---|---|---|---|
+| ![PayFlow dashboard](docs/screenshots/fintech-dashboard-desktop.png) | ![PayFlow activity](docs/screenshots/fintech-activity-desktop.png) | ![PayFlow wallet](docs/screenshots/fintech-wallet-desktop.png) | ![PayFlow dashboard on mobile](docs/screenshots/fintech-dashboard-mobile.png) |
+
+**MockSocial** (social feed: posts, likes, comments, hashtags, settings)
+
+| Feed | Settings | Login | Mobile |
+|---|---|---|---|
+| ![MockSocial feed](docs/screenshots/mocksocial-feed-desktop.png) | ![MockSocial settings](docs/screenshots/mocksocial-settings-desktop.png) | ![MockSocial login](docs/screenshots/mocksocial-login-desktop.png) | ![MockSocial feed on mobile](docs/screenshots/mocksocial-feed-mobile.png) |
+
+<details>
+<summary>PayFlow login</summary>
+
+![PayFlow login](docs/screenshots/fintech-login-desktop.png)
+</details>
+
+## Architecture
+
+```
+                         config/sites/<site>.yaml   (base URL, pages, page states, users)
+                                      │
+           ┌──────────────────────────┼───────────────────────────────┐
+           ▼                          ▼                               ▼
+   scanner/  pom-scan        generator/  pom-generate         framework/  (site-agnostic)
+   find + rank locators      scaffold page objects            BasePage · BaseComponent
+   replay page states        and smoke tests (once)           LocatorSpec · SiteConfig · auth
+   --verify / --fix drift              │                               │
+           │                           ▼                               │
+           └──► sites/<site>/locators/*.yaml ──► sites/<site>/pages/*_page.py ◄┘
+                    (locators as data)             (actions only, no selectors)
+                                                           │
+                    ┌──────────────────────────────────────┼─────────────────────────┐
+                    ▼                                      ▼                         ▼
+           sites/<site>/tests/                     tests/api/                  tests/unit/
+           UI behaviour + smoke tests              HTTP contract, locator      scanner, generator,
+           (pytest-playwright)                     contract, API+UI state      config, drift
+                    │                                      │
+                    ▼                                      ▼
+   live sites: saucedemo, the-internet     local apps served from this repo:
+                                           MockSocial (sites/mocksocial/server.py, :8765)
+                                           PayFlow    (sites/fintech/server.py,    :8766)
+
+   CI (.github/workflows):  ci.yml     drift gate on local apps → `not live` tests → HTML report artifact
+                            tests.yml  unit tests on Python 3.11 + latest → live-site tests + drift check
+                            drift.yml  daily drift check of live sites → one `locator-drift` issue / fix PR
+```
+
+| Piece | Where | What it does |
+|---|---|---|
+| Locator scanner | `scanner/` (`pom-scan`) | Extracts visible interactive elements, ranks test id › role › label › placeholder › text › CSS, keeps unique ones, groups repeated cards into components, replays configured page states for elements that appear after an action. |
+| Drift verifier | `scanner/verify.py`, `fix.py`, `report.py` | `--verify` checks every committed locator still resolves to one element (exit 1 on drift); `--fix` rewrites the YAML from vetted fallbacks, keeping comments. |
+| POM generator | `generator/` (`pom-generate`) | Jinja2 templates that scaffold page objects and smoke tests from the YAML, once; humans own them afterwards. |
+| Page objects | `sites/<site>/pages/` | Typed properties over `self.loc(name)`, actions that return the next page object, `BaseComponent` subclasses for cards and rows. |
+| Local apps | `sites/mocksocial/`, `sites/fintech/` | Static HTML/JS apps with seeded data in localStorage, served by a tiny Python server with clean routes and `GET /health`. |
+| API tests | `tests/api/` | Playwright `APIRequestContext` tests for routes, headers, payloads and errors, a locator-vs-markup contract, and API+UI state checks. |
+| CI | `.github/workflows/`, `.github/actions/setup-playwright` | Shared setup with a cached Chromium; drift gate, tests, HTML report and failure traces as artifacts. |
+
+## Test suite
+
+| Suite | Location | Tests | Runs offline | What it covers |
+|---|---|---:|:---:|---|
+| SauceDemo | `sites/saucedemo/tests/` | 75 | – (`live`) | Login, inventory sort, cart, checkout, product details, menu; 35-test multi-user bug matrix with strict xfails |
+| The Internet | `sites/the_internet/tests/` | 9 | – (`live`) | Form auth and checkboxes on a site with no test ids |
+| MockSocial | `sites/mocksocial/tests/` | 78 | ✅ (`local`) | Login/session, posting, likes, comments, hashtags, char counters, settings, persistence, keyboard, responsive layout |
+| PayFlow | `sites/fintech/tests/` | 80 | ✅ (`local`) | Transfers, overdraft/limit validation, requests, activity search/filter, card freeze, currencies, cross-page flows |
+| API & API+UI | `tests/api/` | 29 | ✅ 25 · 4 `live` | Routes, `/health` payload, content types, caching headers, 404s, path traversal, HEAD/GET parity, 501 on writes, locator contract, client-side auth guard, stateless server vs UI state |
+| Unit | `tests/unit/` | 162 | ✅ | Scanner ranking and uniqueness, components, page states, drift verify/fix, generator, config, CLI |
+| **Total** | | **433** | **345** | |
+
+```bash
+pytest -m "not live"                                   # the 345 offline tests (what ci.yml runs)
+pytest -m "not live" --html=reports/report.html --self-contained-html   # same, plus the HTML report
+pytest tests/api -m "not live"                         # API layer only (~5 s)
+pytest -m api                                          # API layer incl. the live HTTP checks
+```
+
+## API tests (`tests/api/`)
+
+The API layer talks to the two local apps over HTTP with Playwright's `APIRequestContext` (no extra HTTP
+library). `tests/api/conftest.py` serves both apps on free ports and points each site's config at them, so
+the same page objects drive the browser side of the API+UI tests.
+
+- **HTTP contract** (`test_http_contract.py`): every page in `config/sites/<site>.yaml` has a route that
+  serves its HTML with the right `<title>` and `data-page`; `GET /health` returns JSON listing every route;
+  `/`, trailing slashes and query strings resolve; assets have the right `Content-Type`, `Content-Length`
+  and `Cache-Control: no-store`; unknown paths are 404; raw `../` and encoded traversal never leak
+  `server.py`; `HEAD` matches `GET`; `POST`/`PUT`/`DELETE`/`PATCH` are 501.
+- **Locator contract** (`test_locator_contract.py`): every `test_id` in the committed locator YAML is
+  shipped by the server, in the page's HTML or in `app.js`. A renamed `data-testid` fails here in
+  milliseconds instead of as a UI timeout.
+- **API + UI state** (`test_api_ui_state.py`): protected pages are a plain 200 over HTTP while the browser
+  redirects to login (the auth guard is client-side); a signed-in page load makes only same-origin,
+  successful, `no-store` requests with no console errors; a PayFlow transfer or a MockSocial post changes the
+  UI and survives a reload while the server's response stays byte-for-byte identical, and a second browser
+  still sees the seed data.
+- **Live HTTP checks** (`test_live_endpoints.py`, marked `live`): status-code endpoints on
+  the-internet.herokuapp.com and the SauceDemo app shell.
+
+Writing these tests turned up a real server bug: only `GET` went through the route map, so `HEAD /dashboard`
+returned 404 and `HEAD /` returned a directory listing of the app folder. `HEAD` now uses the same routing,
+and `test_head_matches_get_and_write_methods_are_rejected` guards it.
+
+## Continuous integration
+
+| Workflow | Trigger | Steps |
+|---|---|---|
+| [`ci.yml`](.github/workflows/ci.yml) | push to `main`, pull requests | Cached Python + Chromium → serve both local apps (waits on `/health`) → `pom-scan --verify` on MockSocial and PayFlow (fails on drift) → `pytest -m "not live" --html=reports/report.html --self-contained-html` → upload `test-report` (14 days) and, on failure, screenshots/traces (7 days) |
+| [`tests.yml`](.github/workflows/tests.yml) | push to `main`, pull requests | Unit tests on Python 3.11 and latest → live-site tests → drift check of SauceDemo and The Internet |
+| [`drift.yml`](.github/workflows/drift.yml) | daily, manual | Checks live sites for locator drift and keeps one `locator-drift` issue (and optional fix PR) in step |
+
+**Viewing the HTML report:** open a run under *Actions → CI*, download the `test-report` artifact from the
+run summary, unzip it and open `report.html` in a browser (it's self-contained: no other files needed). Or
+with the GitHub CLI: `gh run download --name test-report` and open `report.html`.
 
 ## How it works
 
@@ -318,6 +454,9 @@ sites/<site>/
   auth.py                    log_in(page, site, user): how to log in to this site
   conftest.py                site fixtures (e.g. logged-in `inventory_page`)
 tests/unit/                  offline tests for config, scanner, redirect guard and generator
+tests/api/                   HTTP + API/UI tests against the local apps (Playwright APIRequestContext)
+docs/screenshots/            README screenshots of MockSocial and PayFlow
+.github/workflows/           ci.yml (drift gate + offline tests + HTML report), tests.yml, drift.yml
 conftest.py                  `site_config` (from the test's folder), `login_as`, `logged_in_page`
 ```
 
@@ -336,6 +475,8 @@ playwright install chromium
 pytest
 pytest tests/unit            # offline only
 pytest -m "not live"         # skip tests that hit real websites
+pytest -m "not live" --html=reports/report.html --self-contained-html   # + HTML report
+pytest tests/api             # API and API+UI tests
 pytest -m "not users"        # skip the multi-user matrix (the slowest part, ~90 s)
 pytest -m users -rxX         # only the matrix, listing each expected failure's reason
 pytest sites/saucedemo --headed --slowmo 300   # watch it run

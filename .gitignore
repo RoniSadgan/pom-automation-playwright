@@ -32,3 +32,6 @@ graphify-out/.graphify_*
 .idea/
 .vscode/
 .DS_Store
+
+# HTML test report (pytest --html) and drift JSON reports
+reports/

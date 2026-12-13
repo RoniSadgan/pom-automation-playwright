@@ -25,6 +25,8 @@ See README.md for the workflow and design decisions.
 .venv/bin/pytest tests/unit                       # offline scanner/generator tests
 .venv/bin/pytest -m "not live"                    # skip tests that hit real websites (MockSocial and PayFlow `local` tests still run)
 .venv/bin/pytest -m "not users"                   # skip the slow SauceDemo multi-user matrix
+.venv/bin/pytest tests/api -m "not live"          # API + API/UI tests against both local apps (~5 s)
+.venv/bin/pytest -m "not live" --html=reports/report.html --self-contained-html   # what ci.yml runs (reports/ is gitignored)
 .venv/bin/pytest -m users -rxX                    # only the matrix, with xfail reasons
 .venv/bin/pytest path/to/test_file.py::test_name  # single test
 .venv/bin/pom-scan --site <site> --page <page>    # writes sites/<site>/locators/<page>.yaml (--flat: no components)
@@ -60,6 +62,12 @@ See README.md for the workflow and design decisions.
 - Users come from `site_config.user(name)`. Never hard-code credentials in tests.
 - In `sites/saucedemo/tests/test_users.py`, add an `xfail(strict=True)` only for a failure you have seen on the live site,
   and give it a reason.
+- `tests/api/` serves both local apps itself on free ports (`tests/api/conftest.py`, `LocalApp.site` is the site config
+  pointed there) and never sets `*_BASE_URL`, so it can't clash with the site conftests. Its sessions come from
+  `signed_in_state`, not `storage_state_for` (that cache is keyed by site name, not origin). A new local site needs
+  an `APP_SPECS` entry there. Keep `pytest -m "not live"` network-free: mark anything that leaves localhost `live`.
+- `.github/workflows/ci.yml` gates on `pom-scan --verify` for the local apps, then runs `-m "not live"` and uploads
+  `reports/report.html` (pytest-html). Live sites stay in `tests.yml` and `drift.yml`.
 - Page objects for lists that render after navigation should wait for content in `wait_until_loaded()`
   (see `InventoryPage`), because list reads like `all_inner_texts()` don't auto-wait.
 
