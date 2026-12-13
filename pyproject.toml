@@ -15,6 +15,7 @@ dependencies = [
     "pyyaml>=6",
     "ruamel.yaml>=0.18",  # comment-preserving YAML edits for `pom-scan --verify --fix`
     "jinja2>=3.1",
+    "pytest-html>=4.1",  # self-contained HTML test report (CI artifact): pytest --html=reports/report.html
 ]
 
 [project.scripts]
@@ -41,5 +42,6 @@ markers = [
     "smoke: generated smoke tests (page loads, key elements visible)",
     "live: tests that hit a real website over the network",
     "local: tests against an app served from this repo (sites/mocksocial, sites/fintech), no network needed",
+    "api: HTTP-level tests (tests/api/): server routes, headers, payloads and API+UI state checks",
     "users: the SauceDemo multi-user matrix (known bugs are strict xfails)",
 ]

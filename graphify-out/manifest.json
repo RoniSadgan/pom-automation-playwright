@@ -66,9 +66,9 @@
     "semantic_hash": ""
   },
   "pyproject.toml": {
-    "mtime": 1797153701.7955317,
-    "seen": 1797153710.043249,
-    "ast_hash": "47e41a1349b4e51c50d53e0ae43af49c",
+    "mtime": 1797154557.3263004,
+    "seen": 1797154740.1080909,
+    "ast_hash": "d858b467ff804d551797c1566be599a3",
     "semantic_hash": ""
   },
   "scanner/__init__.py": {
@@ -282,15 +282,15 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1797153701.7954016,
-    "seen": 1797153710.0433788,
-    "ast_hash": "ffd4cbf7cb15cb73ec234bf991fafb27",
+    "mtime": 1797154733.653615,
+    "seen": 1797154740.108347,
+    "ast_hash": "3041033b611b0d98043b577c3b7d4bc5",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797153707.7074082,
-    "seen": 1797153710.0433788,
-    "ast_hash": "2d549a134549ff9b1106e10a16d96ae5",
+    "mtime": 1797154733.629638,
+    "seen": 1797154740.108348,
+    "ast_hash": "7db3a96a5cbdee29888d4e1e074790fe",
     "semantic_hash": ""
   },
   "generator/templates/page.py.j2": {
@@ -564,9 +564,9 @@
     "semantic_hash": ""
   },
   "sites/fintech/server.py": {
-    "mtime": 1797153688.406363,
-    "seen": 1797153710.043278,
-    "ast_hash": "437671174fc9fd43b1d587cd1871b950",
+    "mtime": 1797154595.7642643,
+    "seen": 1797154740.108172,
+    "ast_hash": "9ca389c7290df9aae3ff40f526d6f186",
     "semantic_hash": ""
   },
   "sites/fintech/tests/__init__.py": {
@@ -750,9 +750,9 @@
     "semantic_hash": ""
   },
   "sites/mocksocial/server.py": {
-    "mtime": 1797153688.2377412,
-    "seen": 1797153710.0433002,
-    "ast_hash": "d7830147ff9b4b3ec5270f10b867ed54",
+    "mtime": 1797154478.1136951,
+    "seen": 1797154740.108199,
+    "ast_hash": "dff98fa6829d4565760ce0a2fa2e2297",
     "semantic_hash": ""
   },
   "sites/mocksocial/tests/__init__.py": {
@@ -963,6 +963,102 @@
     "mtime": 1797153688.2341373,
     "seen": 1797153710.043396,
     "ast_hash": "89afb815e4d0f319b745f4e49c28958f",
+    "semantic_hash": ""
+  },
+  ".github/workflows/ci.yml": {
+    "mtime": 1797154649.5085497,
+    "seen": 1797154740.1080692,
+    "ast_hash": "55f410a177528a479d22f62c100fbc05",
+    "semantic_hash": ""
+  },
+  "tests/api/__init__.py": {
+    "mtime": 1797154547.1761448,
+    "seen": 1797154740.108325,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "tests/api/conftest.py": {
+    "mtime": 1797154494.8682709,
+    "seen": 1797154740.108327,
+    "ast_hash": "516fb69f052a2885ec89afb70d67205f",
+    "semantic_hash": ""
+  },
+  "tests/api/test_api_ui_state.py": {
+    "mtime": 1797154574.0554378,
+    "seen": 1797154740.1083279,
+    "ast_hash": "6a199ab7c5ad0c2d830e4fac7cc7a003",
+    "semantic_hash": ""
+  },
+  "tests/api/test_http_contract.py": {
+    "mtime": 1797154517.2075615,
+    "seen": 1797154740.10833,
+    "ast_hash": "3d65bbff390d29eae9e3376f090d1a94",
+    "semantic_hash": ""
+  },
+  "tests/api/test_live_endpoints.py": {
+    "mtime": 1797154557.1625636,
+    "seen": 1797154740.108331,
+    "ast_hash": "52a6db0bd3cd4a29ca259547255973d2",
+    "semantic_hash": ""
+  },
+  "tests/api/test_locator_contract.py": {
+    "mtime": 1797154541.9235616,
+    "seen": 1797154740.108332,
+    "ast_hash": "6b6b500d8742b44f07cbd33d54b94dc3",
+    "semantic_hash": ""
+  },
+  "docs/screenshots/fintech-activity-desktop.png": {
+    "mtime": 1797154657.5047011,
+    "seen": 1797154740.108365,
+    "ast_hash": "b870a0fd9dc8b3a8bf004f4a7584d950",
+    "semantic_hash": ""
+  },
+  "docs/screenshots/fintech-dashboard-desktop.png": {
+    "mtime": 1797154656.425724,
+    "seen": 1797154740.108366,
+    "ast_hash": "353884188072611537d14351a6295b05",
+    "semantic_hash": ""
+  },
+  "docs/screenshots/fintech-dashboard-mobile.png": {
+    "mtime": 1797154659.7068434,
+    "seen": 1797154740.1083672,
+    "ast_hash": "d22a41c8987fb3687ba438636bca9cf7",
+    "semantic_hash": ""
+  },
+  "docs/screenshots/fintech-login-desktop.png": {
+    "mtime": 1797154655.3398592,
+    "seen": 1797154740.1083689,
+    "ast_hash": "513d3d18d65ff42120e423a749ad8261",
+    "semantic_hash": ""
+  },
+  "docs/screenshots/fintech-wallet-desktop.png": {
+    "mtime": 1797154658.5646222,
+    "seen": 1797154740.1083698,
+    "ast_hash": "7989b36bb1d55edee9d767ffec5057ba",
+    "semantic_hash": ""
+  },
+  "docs/screenshots/mocksocial-feed-desktop.png": {
+    "mtime": 1797154652.0825326,
+    "seen": 1797154740.108371,
+    "ast_hash": "5c8cd3bad44192ef6e7cf7d779444330",
+    "semantic_hash": ""
+  },
+  "docs/screenshots/mocksocial-feed-mobile.png": {
+    "mtime": 1797154654.3034866,
+    "seen": 1797154740.108372,
+    "ast_hash": "3ccaa8ebee4efc490dd8dfc4c7bffbb5",
+    "semantic_hash": ""
+  },
+  "docs/screenshots/mocksocial-login-desktop.png": {
+    "mtime": 1797154650.9874907,
+    "seen": 1797154740.108373,
+    "ast_hash": "28fa4863af23e151d16c65c621001722",
+    "semantic_hash": ""
+  },
+  "docs/screenshots/mocksocial-settings-desktop.png": {
+    "mtime": 1797154653.141247,
+    "seen": 1797154740.108374,
+    "ast_hash": "bb544dc08dda5c3b1564374383154d40",
     "semantic_hash": ""
   }
 }
