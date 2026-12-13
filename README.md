@@ -68,33 +68,40 @@ The two practice apps in this repo, captured with Playwright (`docs/screenshots/
 
 ## Architecture
 
+```text
+                        config/sites/<site>.yaml
+                 (base URL, pages, page states, users)
+                                  │
+         ┌────────────────────────┼────────────────────────┐
+         ▼                        ▼                        ▼
+  scanner/  pom-scan      generator/  pom-generate   framework/  (site-agnostic)
+  find + rank locators    scaffold page objects      BasePage · BaseComponent
+  replay page states      and smoke tests (once)     LocatorSpec · SiteConfig
+  --verify / --fix drift                             auth
+         │                        │                        │
+         ▼                        ▼                        │
+  sites/<site>/locators/  ──► sites/<site>/pages/  ◄───────┘
+  *.yaml                      *_page.py
+  (locators as data)          (actions only, no selectors)
+                                  │
+         ┌────────────────────────┼────────────────────────┐
+         ▼                        ▼                        ▼
+  sites/<site>/tests/     tests/api/                 tests/unit/
+  UI behaviour + smoke    HTTP contract, locator     scanner, generator,
+  (pytest-playwright)     contract, API+UI state     config, drift
+         │                        │
+         ▼                        ▼
+  live sites:             local apps served from this repo:
+  saucedemo,              MockSocial  (sites/mocksocial/server.py, :8765)
+  the-internet            PayFlow     (sites/fintech/server.py,    :8766)
 ```
-                         config/sites/<site>.yaml   (base URL, pages, page states, users)
-                                      │
-           ┌──────────────────────────┼───────────────────────────────┐
-           ▼                          ▼                               ▼
-   scanner/  pom-scan        generator/  pom-generate         framework/  (site-agnostic)
-   find + rank locators      scaffold page objects            BasePage · BaseComponent
-   replay page states        and smoke tests (once)           LocatorSpec · SiteConfig · auth
-   --verify / --fix drift              │                               │
-           │                           ▼                               │
-           └──► sites/<site>/locators/*.yaml ──► sites/<site>/pages/*_page.py ◄┘
-                    (locators as data)             (actions only, no selectors)
-                                                           │
-                    ┌──────────────────────────────────────┼─────────────────────────┐
-                    ▼                                      ▼                         ▼
-           sites/<site>/tests/                     tests/api/                  tests/unit/
-           UI behaviour + smoke tests              HTTP contract, locator      scanner, generator,
-           (pytest-playwright)                     contract, API+UI state      config, drift
-                    │                                      │
-                    ▼                                      ▼
-   live sites: saucedemo, the-internet     local apps served from this repo:
-                                           MockSocial (sites/mocksocial/server.py, :8765)
-                                           PayFlow    (sites/fintech/server.py,    :8766)
 
-   CI (.github/workflows):  ci.yml     drift gate on local apps → `not live` tests → HTML report artifact
-                            tests.yml  unit tests on Python 3.11 + latest → live-site tests + drift check
-                            drift.yml  daily drift check of live sites → one `locator-drift` issue / fix PR
+CI (`.github/workflows/`):
+
+```text
+ci.yml     drift gate on local apps → "not live" tests → HTML report artifact
+tests.yml  unit tests on Python 3.11 + latest → live-site tests + drift check
+drift.yml  daily drift check of live sites → one locator-drift issue / fix PR
 ```
 
 | Piece | Where | What it does |
@@ -120,10 +127,17 @@ The two practice apps in this repo, captured with Playwright (`docs/screenshots/
 | **Total** | | **433** | **345** | |
 
 ```bash
-pytest -m "not live"                                   # the 345 offline tests (what ci.yml runs)
-pytest -m "not live" --html=reports/report.html --self-contained-html   # same, plus the HTML report
-pytest tests/api -m "not live"                         # API layer only (~5 s)
-pytest -m api                                          # API layer incl. the live HTTP checks
+# the 345 offline tests (what ci.yml runs)
+pytest -m "not live"
+
+# same, plus the self-contained HTML report
+pytest -m "not live" --html=reports/report.html --self-contained-html
+
+# API layer only (~5 s)
+pytest tests/api -m "not live"
+
+# API layer incl. the live HTTP checks
+pytest -m api
 ```
 
 ## API tests (`tests/api/`)
@@ -166,10 +180,18 @@ with the GitHub CLI: `gh run download --name test-report` and open `report.html`
 
 ## How it works
 
-```
- pom-scan                    review              pom-generate                 you
- ────────►  locators/*.yaml  ───────►  (edit YAML)  ──────────►  pages/ + tests/  ───►  add actions
- (live page)   (data)                                (scaffolded once)          + behaviour tests
+```text
+live page
+   │  1. pom-scan
+   ▼
+locators/*.yaml          (locators as data)
+   │  2. you review and edit the YAML
+   │  3. pom-generate
+   ▼
+pages/ + tests/          (scaffolded once)
+   │  4. you add actions
+   ▼
+page objects + behaviour tests that you own
 ```
 
 1. **`pom-scan`** opens a page, finds every visible interactive element, builds candidate locators,
@@ -222,10 +244,12 @@ scanner now groups them into one component instead (16 page-level entries + 1 co
 ```yaml
 components:
   inventory_item:
-    root: {strategy: test_id, value: inventory-item, attribute: data-test}  # every card, nothing else
+    # matches every card, nothing else
+    root: {strategy: test_id, value: inventory-item, attribute: data-test}
     matches: 6
-    locators:                      # resolved inside ONE card, and the same for every card
-      name:  {strategy: test_id, value: inventory-item-name, attribute: data-test, unique: true}
+    # resolved inside ONE card, and the same for every card
+    locators:
+      name: {strategy: test_id, value: inventory-item-name, attribute: data-test, unique: true}
       image: {strategy: role, value: img, unique: true}
       add_to_cart_button: {strategy: role, value: button, name: Add to cart, unique: true}
 ```
@@ -266,21 +290,23 @@ pages:
     path: /
     states:
       empty_submit:
-        - click: login_button                  # a locator name from the page's YAML
+        - click: login_button          # a locator name from the page's YAML
   inventory:
     path: /inventory.html
     auth: true
     states:
       item_in_cart:
-        - click: {component: inventory_item, target: add_to_cart_button}   # inside the first card
+        # inside the first card
+        - click: {component: inventory_item, target: add_to_cart_button}
   secure:
     path: /secure
     auth: true
     states:
-      after_login:                             # starts on another page, must end on this one
+      after_login:                     # starts on another page, must end on this one
         from: login
         steps:
-          - fill: {target: username_input, user: standard, field: username}   # no credentials in config
+          # user + field: no credentials written into the config
+          - fill: {target: username_input, user: standard, field: username}
           - fill: {target: password_input, user: standard, field: password}
           - click: login_button
 ```
@@ -309,7 +335,7 @@ pages:
 Sites change after the YAML was reviewed. `pom-scan --verify` re-checks the committed locator files
 (and the page objects that use them) against the live page, without rewriting anything:
 
-```
+```console
 $ pom-scan --site saucedemo --page login --verify
 saucedemo/login  https://www.saucedemo.com/
   ~ changed    username_input  placeholder="Username"  ->  data-test="username"
@@ -353,15 +379,16 @@ it), and `--markdown` prints Markdown tables for job summaries, issues and pull 
 Two locator file keys keep the baseline clean:
 
 ```yaml
-ignore:                  # elements left out on purpose: never reported as new (descendants included)
-- '#page-footer'         # a plain string is CSS; a {strategy: ...} mapping works too
+# elements left out on purpose: never reported as new (descendants included)
+ignore:
+  - '#page-footer'       # a plain string is CSS; a {strategy: ...} mapping works too
 locators:
   flash_message:
     strategy: css
     value: '#flash'
     unique: true
     dynamic: true        # only appears after an action, so being absent isn't drift
-    state: bad_login     # ...and it's checked by replaying this state (config/sites, pages.login.states)
+    state: bad_login     # ...checked by replaying this state (pages.login.states)
 ```
 
 Elements inside something a list entry or a component root matches belong to it and aren't reported as
@@ -374,8 +401,10 @@ as new component locators by the same rules `pom-scan` uses (`+ new  inventory_i
 not in every instance), and `--fix` adds them to the component. A broken component locator whose element is
 suggested under the same name (a renamed test id) is fixed instead of reported as broken + new. List
 elements you left out of a component on purpose under that component's own `ignore:` (resolved inside each
-instance), e.g. `ignore: [.inventory_item_img a]`, so they aren't suggested again. `--fix` edits YAML with ruamel.yaml's round-trip mode, so
-comments, key order and quoting survive and the diff shows only real changes. It never deletes a broken
+instance), e.g. `ignore: [.inventory_item_img a]`, so they aren't suggested again.
+
+`--fix` edits YAML with ruamel.yaml's round-trip mode, so comments, key order and quoting survive and
+the diff shows only real changes. It never deletes a broken
 entry and never edits page objects: it prints `@property` stubs for new entries instead.
 
 ### Drift monitoring (scheduled)
@@ -383,15 +412,19 @@ entry and never edits page objects: it prints `@property` stubs for new entries 
 `.github/workflows/drift.yml` runs `pom-scan --verify` (with state replay) for every site in `config/sites/`
 (except `local: true` ones) once a day, so drift shows up even in a week nobody pushes:
 
-```
-⏰ daily 06:17 UTC, or "Run workflow" (with an optional `fix` box)
- └─ pom-scan --site <each site> --verify --json      (a site with drift or errors is retried once after 30 s)
+```text
+⏰ daily 06:17 UTC, or "Run workflow" (with an optional "fix" box)
+ └─ pom-scan --site <each site> --verify --json
+    (a site with drift or errors is retried once after 30 s)
      ├─ Markdown report → the run's job summary, and the JSON reports as an artifact
-     ├─ drift      → open, or update, one issue labelled `locator-drift`
-     ├─ no drift   → close that issue as resolved
-     ├─ a page couldn't be checked (site down, redirected) → comment on the issue if one is open;
-     │                                                         never opens or closes it on that alone
-     └─ fix: true and drift → pom-scan --verify --fix → pull request from `drift/fix-<date>`
+     ├─ drift     → open, or update, one issue labelled "locator-drift"
+     ├─ no drift  → close that issue as resolved
+     ├─ a page couldn't be checked (site down, redirected)
+     │            → comment on the issue if one is open;
+     │              never opens or closes it on that alone
+     └─ fix: true and drift
+                  → pom-scan --verify --fix
+                  → pull request from drift/fix-<date>
 ```
 
 - **One issue, kept in step:** its body holds the latest report and is only edited when the report changes.
@@ -433,31 +466,38 @@ Why `xfail(strict=True)` and not separate "assert the bug exists" tests:
 
 ## Project layout
 
-```
-config/sites/<site>.yaml     base URL, page paths, credential env vars. Everything site-specific starts here
-framework/                   site-agnostic core
-  base_page.py               BasePage: open(), wait_until_loaded(), loc(name), components
-  base_component.py          BaseComponent: one repeated structure (card, row); loc(name) inside its root
-  naming.py                  what a component's members are called in generated page objects
-  locator_spec.py            LocatorSpec: strategy + value -> Playwright Locator; YAML loading
-  config.py                  SiteConfig + load_site(): pages, protected pages, named users
-  auth.py                    log in + save storage state; `pom-auth` command
-scanner/                     locator discovery (extract.py -> rank.py -> YAML) + redirect guard
-  components.py              groups repeated structures into components
-  verify.py, fix.py, report.py   drift detection (`--verify`), comment-preserving YAML fixes, report
-generator/                   Jinja2 templates + render.py
+```text
+config/sites/<site>.yaml      base URL, page paths, credential env vars;
+                              everything site-specific starts here
+framework/                    site-agnostic core
+  base_page.py                BasePage: open(), wait_until_loaded(), loc(name), components
+  base_component.py           BaseComponent: one repeated structure (card, row);
+                              loc(name) resolves inside its root
+  naming.py                   what a component's members are called in generated page objects
+  locator_spec.py             LocatorSpec: strategy + value -> Playwright Locator; YAML loading
+  config.py                   SiteConfig + load_site(): pages, protected pages, named users
+  auth.py                     log in + save storage state; pom-auth command
+scanner/                      locator discovery (extract.py -> rank.py -> YAML)
+                              + redirect guard
+  components.py               groups repeated structures into components
+  verify.py                   drift detection (--verify)
+  fix.py                      comment-preserving YAML fixes (--fix)
+  report.py                   drift report output
+generator/                    Jinja2 templates + render.py
 sites/<site>/
-  locators/<page>.yaml       locator data (scanned, then reviewed)
-  pages/<page>_page.py       page objects: locators + actions, no assertions
-  tests/test_<page>_smoke.py generated smoke tests
-  tests/test_<page>.py       hand-written behaviour tests
-  auth.py                    log_in(page, site, user): how to log in to this site
-  conftest.py                site fixtures (e.g. logged-in `inventory_page`)
-tests/unit/                  offline tests for config, scanner, redirect guard and generator
-tests/api/                   HTTP + API/UI tests against the local apps (Playwright APIRequestContext)
-docs/screenshots/            README screenshots of MockSocial and PayFlow
-.github/workflows/           ci.yml (drift gate + offline tests + HTML report), tests.yml, drift.yml
-conftest.py                  `site_config` (from the test's folder), `login_as`, `logged_in_page`
+  locators/<page>.yaml        locator data (scanned, then reviewed)
+  pages/<page>_page.py        page objects: locators + actions, no assertions
+  tests/test_<page>_smoke.py  generated smoke tests
+  tests/test_<page>.py        hand-written behaviour tests
+  auth.py                     log_in(page, site, user): how to log in to this site
+  conftest.py                 site fixtures (e.g. logged-in inventory_page)
+tests/unit/                   offline tests for config, scanner, redirect guard and generator
+tests/api/                    HTTP + API/UI tests against the local apps
+                              (Playwright APIRequestContext)
+docs/screenshots/             README screenshots of MockSocial and PayFlow
+.github/workflows/            ci.yml (drift gate + offline tests + HTML report),
+                              tests.yml, drift.yml
+conftest.py                   site_config (from the test's folder), login_as, logged_in_page
 ```
 
 ## Setup
@@ -473,30 +513,42 @@ playwright install chromium
 ```bash
 # Run everything (unit + live site tests)
 pytest
-pytest tests/unit            # offline only
-pytest -m "not live"         # skip tests that hit real websites
-pytest -m "not live" --html=reports/report.html --self-contained-html   # + HTML report
-pytest tests/api             # API and API+UI tests
-pytest -m "not users"        # skip the multi-user matrix (the slowest part, ~90 s)
-pytest -m users -rxX         # only the matrix, listing each expected failure's reason
-pytest sites/saucedemo --headed --slowmo 300   # watch it run
+pytest tests/unit                # offline only
+pytest -m "not live"             # skip tests that hit real websites
+pytest tests/api                 # API and API+UI tests
+pytest -m "not users"            # skip the multi-user matrix (the slowest part, ~90 s)
+pytest -m users -rxX             # only the matrix, listing each expected failure's reason
+
+# Offline tests plus the HTML report
+pytest -m "not live" --html=reports/report.html --self-contained-html
+
+# Watch it run
+pytest sites/saucedemo --headed --slowmo 300
 
 # Add a new page or site
-pom-scan --site the_internet --page login      # writes sites/the_internet/locators/login.yaml
-pom-scan --site saucedemo --page inventory     # `auth: true` page: logs in first
+pom-scan --site the_internet --page login    # writes sites/the_internet/locators/login.yaml
+pom-scan --site saucedemo --page inventory   # `auth: true` page: logs in first
 pom-scan --site saucedemo --page inventory --user visual   # scan as another user
 pom-scan --site saucedemo --page inventory --flat          # no component grouping
-pom-scan --site saucedemo --page login --state empty_submit   # only one configured state (--no-states: none)
-pom-scan --site saucedemo --page login --out /tmp/login.yaml  # compare with the committed file
-pom-generate --site the_internet               # scaffolds missing page objects + smoke tests
+
+# Only one configured state (--no-states: none)
+pom-scan --site saucedemo --page login --state empty_submit
+
+# Write elsewhere, to compare with the committed file
+pom-scan --site saucedemo --page login --out /tmp/login.yaml
+
+# Scaffold missing page objects + smoke tests
+pom-generate --site the_internet
 
 # Check committed locators against the live site (exit 1 on drift)
-pom-scan --site saucedemo --verify             # every page with a locator file
-pom-scan --site saucedemo --page login --verify --fix   # update the YAML, keep comments
-pom-scan --site saucedemo --verify --strict --json      # list size changes count too; JSON report
-pom-scan --site saucedemo --verify --markdown           # Markdown tables (as in the drift issue)
-python -m scanner.drift_issue summary saucedemo.json   # Markdown from saved --json output
-pom-auth --site saucedemo [--user problem] [--manual]      # just save a login session
+pom-scan --site saucedemo --verify                       # every page with a locator file
+pom-scan --site saucedemo --page login --verify --fix    # update the YAML, keep comments
+pom-scan --site saucedemo --verify --strict --json       # list size changes count too; JSON
+pom-scan --site saucedemo --verify --markdown            # Markdown tables (as in the issue)
+python -m scanner.drift_issue summary saucedemo.json     # Markdown from saved --json output
+
+# Just save a login session
+pom-auth --site saucedemo [--user problem] [--manual]
 ```
 
 To add a **new site**: create `config/sites/<name>.yaml` with `base_url`, `pages` and `users`. For pages
