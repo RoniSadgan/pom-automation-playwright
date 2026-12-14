@@ -9,6 +9,33 @@
 A Page Object Model test framework for Python that **discovers locators automatically** and **scaffolds
 page objects and tests** for any website, instead of hand-coding everything for one site.
 
+## Quick start
+
+You need **Python 3.11+** and **Git**. Then, from a terminal:
+
+```bash
+# 1. Get the code
+git clone https://github.com/RoniSadgan/pom-automation-playwright.git
+cd pom-automation-playwright
+
+# 2. Create a virtual environment and install the project + Chromium
+python3 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -e .
+playwright install chromium
+
+# 3. Run the 345 offline tests (no internet needed, about 2.5 minutes)
+pytest -m "not live"
+
+# 4. Optional: the same run with an HTML report
+pytest -m "not live" --html=reports/report.html --self-contained-html
+```
+
+Open `reports/report.html` in a browser to see the results. To watch the tests run in a real browser window,
+add `--headed --slowmo 300`, for example `pytest sites/fintech --headed --slowmo 300`.
+`pytest` with no options runs all 433 tests, including the ones against the live practice sites.
+More commands are under [Usage](#usage).
+
 It's demonstrated on two practice sites with different markup styles, plus two local mock apps:
 
 | Site | Markup style | What the scanner picked |
