@@ -21,11 +21,6 @@ htmlcov/
 # Secrets and local settings
 .env
 .env.*
-.claude/settings.local.json
-
-# graphify knowledge graph and local Claude Code hooks (machine-specific, kept local only)
-graphify-out/
-.claude/settings.json
 
 # Editors / OS
 .idea/

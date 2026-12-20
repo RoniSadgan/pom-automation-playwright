@@ -587,6 +587,8 @@ Users are named in the site config (`site_config.user("locked_out")`). Any value
 
 ## Design decisions
 
+The working rules for changing the project are in [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).
+
 - **Locators are data, not code.** A UI change means rescanning and reviewing a small YAML diff,
   not editing Python. Page objects never contain raw selectors.
 - **Generate once, then own it.** Always regenerating would wipe out hand-written actions. The
